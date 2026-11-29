@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>층위 증명 체계 SPN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes: true },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+/* Layout: 단일 컬럼 기호 원고. M(메타) → L1…L6, 위에서 아래로. EDM 계열 어두운 금·청 단일 테마 */
+:root {
+  color-scheme: dark;
+  --bg: #07080c; --card: #0d0f17; --ink: #ebe7df; --dim: #a39d93; --faint: #6a645a;
+  --gold: #d4af37; --gold-dim: #a8892e; --cool: #7fa9c4; --red: #c25454; --green: #6fae86;
+  --line-gold: rgba(212,175,55,.2); --line-cool: rgba(127,169,196,.18);
+  --f-disp: "Cormorant Garamond", "Gowun Batang", Georgia, serif;
+  --f-body: "EB Garamond", "Gowun Batang", Georgia, serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(1100px 560px at 50% -8%, rgba(127,169,196,.07), transparent 55%), var(--bg);
+  color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 960px; margin: 0 auto; padding-block: 40px 80px; }
+header { padding-block: 16px 28px; border-bottom: 1px solid var(--line-gold); }
+.tag { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .34em; text-transform: uppercase; color: var(--gold); }
+h1 { font-family: var(--f-disp); font-weight: 500; font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 10px 0 0; }
+h1 em { color: var(--gold); font-style: italic; }
+.gloss { color: var(--faint); font-size: 14.5px; font-style: italic; margin: 6px 0 0; }
+section { margin-top: 44px; }
+.lh { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; border-left: 3px solid var(--gold); padding-left: 12px; margin-bottom: 12px; }
+.lh.m { border-left-color: var(--cool); }
+.lh.w { border-left-color: var(--red); }
+.lid { font-family: var(--f-mono); font-size: 13px; color: var(--gold); letter-spacing: .12em; }
+.lh.m .lid { color: var(--cool); }
+.lh.w .lid { color: var(--red); }
+.lname { font-family: var(--f-disp); font-size: 24px; font-weight: 500; }
+.box { border: 1px solid var(--gold); border-radius: 6px; padding: 14px 20px; margin: 12px 0; background: linear-gradient(180deg, rgba(212,175,55,.05), transparent); overflow-x: auto; }
+.box.cool { border-color: var(--cool); background: linear-gradient(180deg, rgba(127,169,196,.05), transparent); }
+.tw { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line-cool); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-cool); }
+th { font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--cool); font-weight: 500; background: rgba(127,169,196,.04); white-space: nowrap; }
+td { color: var(--ink); }
+td.n { font-family: var(--f-mono); color: var(--gold); white-space: nowrap; font-size: 13.5px; }
+td.r { font-family: var(--f-mono); color: var(--dim); font-size: 12.5px; white-space: nowrap; }
+td.g { color: var(--faint); font-size: 14px; font-style: italic; }
+tr:last-child td { border-bottom: 0; }
+tr.key td { background: rgba(212,175,55,.06); }
+.b { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 0 7px; border-radius: 10px; border: 1px solid; white-space: nowrap; }
+.b.i { color: var(--green); border-color: rgba(111,174,134,.5); }
+.b.c { color: var(--gold); border-color: rgba(212,175,55,.5); }
+.b.x { color: var(--red); border-color: rgba(194,84,84,.55); }
+.b.e { color: var(--cool); border-color: rgba(127,169,196,.5); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--dim); margin-top: 14px; }
+pre { margin: 12px 0; padding: 14px 18px; background: var(--card); border: 1px solid var(--line-gold); border-radius: 4px; overflow-x: auto; font-family: var(--f-mono); font-size: 13px; line-height: 1.6; color: var(--ink); }
+pre .k { color: var(--gold); } pre .c { color: var(--faint); }
+.note { color: var(--faint); font-size: 14.5px; font-style: italic; margin: 6px 0 0; }
+.refs p { font-size: 14.5px; color: var(--dim); padding-left: 2em; text-indent: -2em; margin: 0 0 8px; }
+.refs a { color: var(--cool); }
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-gold); font-family: var(--f-mono); font-size: 11.5px; color: var(--faint); letter-spacing: .08em; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="tag">SPN v0.2 · Stratified Proof Notation</div>
+  <h1>$\sqrt2\notin\mathbb{Q}$ <em>· 층위 증명</em></h1>
+  <p class="gloss">M(메타) → L1 판정 → L2 공리 → L3 정의 → L4 보조정리 → L5 유도 → L6 경계. 위층일수록 신뢰 가정, 아래층일수록 기계 검사.</p>
+  <div class="legend">
+    <span><span class="b i">I</span> 직관주의</span><span><span class="b c">C</span> LEM·DNE</span><span><span class="b x">AC</span> 선택공리</span><span><span class="b e">Ext</span> T 밖 공리</span><span><span class="b x">✗</span> sorry</span>
+  </div>
+</header>
+
+<!-- ───────── M ───────── -->
+<section>
+  <div class="lh m"><span class="lid">M</span><span class="lname">메타층</span></div>
+  <p class="gloss">무모순성은 증명 못 한다(Gödel II). 대신 "무엇을 믿으면 충분한가"를 가장 약한 형태로 내린다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>항목</th><th>값</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td class="n">M0</td><td>형식 매체</td><td>$\square_{\mathsf{Lean}}\,\mathrm{Th}$, &nbsp;axioms $=\{\texttt{propext},\texttt{Quot.sound}\}$, &nbsp;Classical $=\varnothing$</td><td class="r">#print axioms (CI ✓)</td></tr>
+      <tr><td class="n">M1</td><td>산술 위계</td><td>$\mathrm{Th}\equiv\forall q\,\forall p{\le}2q.\ \neg(0{\lt}q\wedge p^2{=}2q^2)\ \in\Pi^0_1$</td><td class="r">유계 양화</td></tr>
+      <tr><td class="n">M2</td><td>최소 이론</td><td>$\mathsf{I\Sigma_1}\vdash\mathrm{Th}$, &nbsp;$|\mathsf{I\Sigma_1}|=\omega^\omega$</td><td class="r">L4.3 = Π₁-Ind 1회</td></tr>
+      <tr class="key"><td class="n">M3.1</td><td>반사</td><td>$\mathrm{Con}(\mathsf{I\Sigma_1})\wedge\square_{\mathsf{I\Sigma_1}}\mathrm{Th}\ \Rightarrow\ \mathrm{Th}$</td><td class="r">EA ⊢ Con(T) ↔ RFN<sub>Π₁</sub>(T)</td></tr>
+      <tr><td class="n">M3.2</td><td>정초</td><td>$\mathsf{PRA}+\mathrm{TI}(\omega^\omega)\vdash\mathrm{Con}(\mathsf{I\Sigma_1})$</td><td class="r">서수 분석</td></tr>
+      <tr><td class="n">M3.3</td><td>상위 사슬</td><td>$\mathsf{PA}\vdash\mathrm{Con}(\mathsf{I\Sigma_1})$, &nbsp;$\mathsf{PRA}+\mathrm{TI}(\varepsilon_0)\vdash\mathrm{Con}(\mathsf{PA})$</td><td class="r">Gentzen 1936</td></tr>
+      <tr><td class="n">M3.4</td><td>커널</td><td>$\mathsf{ZFC}+\{\kappa_n\text{ 도달불가능}\}_{n\lt \omega}\vdash\mathrm{Con}(\mathsf{Lean})$</td><td class="r">Carneiro 2019</td></tr>
+      <tr><td class="n">M4.1</td><td>벽</td><td>$T\nvdash\mathrm{Con}(T)$ &nbsp;($T\in\{\mathsf{I\Sigma_1},\mathsf{PA},\mathsf{ZFC},\mathsf{Lean}\}$) &nbsp;⇐ $\mathsf{GL}\vdash\Diamond\top\to\neg\square\Diamond\top$</td><td class="r">Gödel II</td></tr>
+      <tr><td class="n">M4.2</td><td>벽</td><td>$T\vdash\square\varphi\to\varphi\iff T\vdash\varphi$; &nbsp;$\mathsf{GL}\nvdash\square\varphi\to\varphi$</td><td class="r">Löb 1955</td></tr>
+      <tr><td class="n">M5</td><td>품질 벡터</td><td>$\mathfrak{M}(\mathrm{Th})=\langle\Pi^0_1,\ \mathsf{I\Sigma_1},\ \omega^\omega,\ \mathbf{I},\ \{\texttt{propext},\texttt{Quot.sound}\}\rangle$</td><td class="r">사전식, 낮을수록 좋음</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box cool">$$\boxed{\ \mathrm{Th}\ \text{참}\ \Longleftarrow\ \mathsf{PRA}+\mathrm{TI}(\omega^\omega)\ \ (\text{M3.1}\circ\text{M3.2})\ }$$</div>
+  <p class="note">M3.1은 Π₁ 문장에서만 성립한다. 판정 대상이 Π₂ 이상이면 Con(T) 대신 더 강한 반사 원리가 필요하고, M5의 첫 성분이 그것을 기록한다.</p>
+</section>
+
+<!-- ───────── L0/L1 ───────── -->
+<section>
+  <div class="lh"><span class="lid">L0 · L1</span><span class="lname">틀과 판정</span></div>
+  <div class="box">
+  $$\textbf{L0}\quad\langle\ \mathcal{L}=\mathsf{IL}^1,\ \ T=\mathsf{I\Sigma_1}\ (\subset\mathsf{HA}\subset\mathsf{PA}),\ \ \square=\mathrm{Prov}_{\mathsf{PA}}\ /\ \mathsf{GL}\ \rangle$$
+  $$\textbf{L1}\quad \mathrm{Th}:\ \ \square\ \neg\exists q\,\exists p\ \big(0\lt q\ \wedge\ p\cdot p=2\cdot(q\cdot q)\big)\qquad[\,\mathbf{I}\,]$$
+  $$\phantom{\textbf{L1}}\quad \mathrm{Cor}:\ \ \square_{\mathsf{ZF}}\ \mathrm{Irr}(\sqrt2)\qquad[\,\mathbf{I}+\mathrm{Ext}\,]$$
+  </div>
+</section>
+
+<!-- ───────── L2 ───────── -->
+<section>
+  <div class="lh"><span class="lid">L2</span><span class="lname">공리 (사용분만)</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>id</th><th>공리</th><th>강도</th></tr></thead>
+    <tbody>
+      <tr><td class="n">A1</td><td>$(\mathbb{N},+,\cdot,0,1,\lt )$ 이산 순서 반환 공리, &nbsp;$2a=2b\to a=b$</td><td><span class="b i">I</span></td></tr>
+      <tr><td class="n">A2</td><td>$\Pi_1\text{-Ind}:\ \psi(0)\wedge\forall N(\psi(N)\to\psi(N{+}1))\to\forall N\,\psi(N)$, &nbsp;$\psi\in\Pi_1$</td><td><span class="b i">I</span></td></tr>
+      <tr><td class="n">A3</td><td>$\mathbb{R}$ 완비 순서체 $\Rightarrow\exists!\,x{>}0.\ x^2=2$</td><td><span class="b e">Ext</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ───────── L3 ───────── -->
+<section>
+  <div class="lh"><span class="lid">L3</span><span class="lname">정의</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>id</th><th>정의</th><th></th></tr></thead>
+    <tbody>
+      <tr><td class="n">D1</td><td>$\mathrm{Ev}(n):\equiv n\bmod 2=0$</td><td class="g">Δ₀, 결정가능</td></tr>
+      <tr><td class="n">D2</td><td>$\mathrm{Sol}(q,p):\equiv 0\lt q\wedge p\cdot p=2\cdot(q\cdot q)$</td><td class="g">Δ₀ ($p\le2q$)</td></tr>
+      <tr><td class="n">D3</td><td>$\mathrm{Irr}(x):\equiv\neg\exists p\in\mathbb{Z}\,\exists q{>}0.\ x=p/q$</td><td class="g">$T'=\mathsf{ZF}$</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ───────── L4 ───────── -->
+<section>
+  <div class="lh"><span class="lid">L4</span><span class="lname">보조정리</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>id</th><th>진술</th><th>의존</th><th>강도</th><th>Lean</th></tr></thead>
+    <tbody>
+      <tr><td class="n">L4.0</td><td>$\forall n.\ n\bmod2=0\ \vee\ n\bmod2=1$</td><td class="r">A1</td><td><span class="b i">I</span></td><td class="r">Nat.mod_two_eq_zero_or_one</td></tr>
+      <tr><td class="n">L4.1</td><td>$\mathrm{Ev}(n^2)\to\mathrm{Ev}(n)$</td><td class="r">L4.0, A1</td><td><span class="b i">I</span></td><td class="r">even_of_sq</td></tr>
+      <tr><td class="n">L4.2</td><td>$\mathrm{Sol}(q,p)\to\mathrm{Sol}(\lfloor q/2\rfloor,\lfloor p/2\rfloor)\wedge\lfloor q/2\rfloor\lt q$</td><td class="r">L4.1, A1</td><td><span class="b i">I</span></td><td class="r">descent</td></tr>
+      <tr><td class="n">L4.3</td><td>$\forall N\,\forall q{\lt}N\,\forall p.\ \neg\mathrm{Sol}(q,p)$</td><td class="r">L4.2, A2</td><td><span class="b i">I</span></td><td class="r">no_sol_below</td></tr>
+      <tr><td class="n">L4.4</td><td>$\mathrm{Irr}(\sqrt2)\leftrightarrow\neg\exists q\,p.\ \mathrm{Sol}(q,p)$</td><td class="r">A3, D3</td><td><span class="b i">I</span><span class="b e">Ext</span></td><td class="r">—</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ───────── L5 ───────── -->
+<section>
+  <div class="lh"><span class="lid">L5</span><span class="lname">유도 · L4.2 descent</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>판단 &nbsp;$\Gamma\vdash\varphi$</th><th>규칙 ; 의존</th><th>항</th></tr></thead>
+    <tbody>
+      <tr><td class="n">[1]</td><td>$hq:\ 0\lt q$</td><td class="r">Hyp</td><td class="r">hq</td></tr>
+      <tr><td class="n">[2]</td><td>$hpq:\ p\cdot p=2(q\cdot q)$</td><td class="r">Hyp</td><td class="r">hpq</td></tr>
+      <tr><td class="n">[3]</td><td>$p\cdot p\bmod 2=0$</td><td class="r">Alg ; 2</td><td class="r">h3</td></tr>
+      <tr><td class="n">[4]</td><td>$p=2\lfloor p/2\rfloor$</td><td class="r">L4.1, Alg ; 3</td><td class="r">h4</td></tr>
+      <tr><td class="n">[5]</td><td>$q\cdot q=2(\lfloor p/2\rfloor^2)$</td><td class="r">Alg(A1 소거) ; 2, 4</td><td class="r">h5</td></tr>
+      <tr><td class="n">[6]</td><td>$q\cdot q\bmod2=0$</td><td class="r">Alg ; 5</td><td class="r">h6</td></tr>
+      <tr><td class="n">[7]</td><td>$q=2\lfloor q/2\rfloor$</td><td class="r">L4.1, Alg ; 6</td><td class="r">h7</td></tr>
+      <tr><td class="n">[8]</td><td>$0\lt \lfloor q/2\rfloor\lt q$</td><td class="r">Alg ; 1, 7</td><td class="r">h8</td></tr>
+      <tr><td class="n">[9]</td><td>$\lfloor p/2\rfloor^2=2\lfloor q/2\rfloor^2$</td><td class="r">Alg(A1 소거) ; 5, 7</td><td class="r">h9</td></tr>
+      <tr class="key"><td class="n">∎</td><td>$\mathrm{Sol}(\lfloor q/2\rfloor,\lfloor p/2\rfloor)\wedge\lfloor q/2\rfloor\lt q$</td><td class="r">∧I ; 8, 9</td><td class="r">⟨h8.1, h8.2, h9⟩</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="lh" style="margin-top:28px"><span class="lid">L5</span><span class="lname">유도 · L4.3 → Th</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th><th>항</th></tr></thead>
+    <tbody>
+      <tr><td class="n">[1]</td><td>$\forall q{\lt}0\ \forall p.\ \neg\mathrm{Sol}(q,p)$</td><td class="r">A1 ($q\lt 0$ ⊥)</td><td class="r">zero</td></tr>
+      <tr><td class="n">[2]</td><td>$ih:\ \forall q{\lt}N\,\forall p.\ \neg\mathrm{Sol}(q,p)$</td><td class="r">Hyp(Ind)</td><td class="r">ih</td></tr>
+      <tr><td class="n">[3]</td><td>$q\lt N{+}1,\ \mathrm{Sol}(q,p)$</td><td class="r">Hyp</td><td class="r">hN hq hpq</td></tr>
+      <tr><td class="n">[4]</td><td>$\mathrm{Sol}(\lfloor q/2\rfloor,\lfloor p/2\rfloor)$, $\lfloor q/2\rfloor\lt N$</td><td class="r">L4.2, Alg ; 3</td><td class="r">d, hlt</td></tr>
+      <tr><td class="n">[5]</td><td>$\bot$</td><td class="r">→E ; 2, 4</td><td class="r">ih …</td></tr>
+      <tr><td class="n">[6]</td><td>$\forall N\,\forall q{\lt}N\,\forall p.\ \neg\mathrm{Sol}(q,p)$</td><td class="r">Ind(A2) ; 1, 2–5</td><td class="r">no_sol_below</td></tr>
+      <tr><td class="n">[7]</td><td>$h:\ \exists q\,p.\ \mathrm{Sol}(q,p)$</td><td class="r">Hyp</td><td class="r">h</td></tr>
+      <tr><td class="n">[8]</td><td>$\bot$</td><td class="r">∃E, →E ; 6 ($N{=}q{+}1$), 7</td><td class="r">h.elim …</td></tr>
+      <tr class="key"><td class="n">[9]</td><td>$\vdash\neg\exists q\,p.\ \mathrm{Sol}(q,p)$ &nbsp;(Th)</td><td class="r">¬I, 7 해제 ; 8</td><td class="r">fun h =&gt; …</td></tr>
+      <tr class="key"><td class="n">[10]</td><td>$\vdash_{\mathsf{ZF}}\mathrm{Irr}(\sqrt2)$ &nbsp;(Cor)</td><td class="r">L4.4 ; 9</td><td class="r">—</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">[9]는 ¬I이다. DNE(귀류법)가 아니므로 배지는 I.</p>
+</section>
+
+<!-- ───────── L6 ───────── -->
+<section>
+  <div class="lh w"><span class="lid">L6</span><span class="lname">경계</span></div>
+  <div class="tw"><table>
+    <tbody>
+      <tr><td class="n">B1</td><td>$\square\mathrm{Th}\nRightarrow_T\mathrm{Th}$; 외부 가정은 M3.1–M3.2로 $\mathsf{PRA}+\mathrm{TI}(\omega^\omega)$까지 내림</td></tr>
+      <tr><td class="n">B2</td><td>Ext: Cor만 A3 의존. $\mathbb{R}$ 없이 Th까지가 내용</td></tr>
+      <tr><td class="n">B3</td><td>M0의 $\square_{\mathsf{Lean}}\to\square_{\mathsf{I\Sigma_1}}$은 기계 번역이 아니라 수작업 대조</td></tr>
+      <tr><td class="n">B3′</td><td><code>omega</code> 사용 시 Classical.choice 유입 → 배지 <span class="b c">C</span> (CI 1차). 제거 후 <span class="b i">I</span> (CI 2차)</td></tr>
+      <tr><td class="n">B4</td><td>Mathlib <code>irrational_sqrt_two</code>는 $\mathbb{R}$ 구성에 Classical.choice 사용 → 같은 정리라도 배지 <span class="b x">AC</span>. 배지는 수학이 아닌 형식 산출물의 강도</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ───────── Lean ───────── -->
+<section>
+  <div class="lh m"><span class="lid">Lean2SPN</span><span class="lname">Lean → SPN 변환</span></div>
+<pre><span class="c">-- proof-notation/Examples/Sqrt2.lean  (코어 Lean 4.15, Mathlib 없음)</span>
+<span class="k">theorem</span> Th : ¬ ∃ q p : Nat, 0 &lt; q ∧ p * p = 2 * (q * q) :=
+  fun h =&gt; h.elim fun q hq =&gt; hq.elim fun p hp =&gt;
+    no_sol_below (q + 1) q p (Nat.lt_succ_self q) hp.1 hp.2
+
+<span class="k">#spn</span> SPN.Sqrt2.Th =&gt; "out/sqrt2.spn.json"</pre>
+  <div class="tw"><table>
+    <thead><tr><th>층</th><th>추출 위치</th></tr></thead>
+    <tbody>
+      <tr><td class="n">M0</td><td><code>collectAxioms</code> + Classical.* 도달 → I / C / AC / ✗</td></tr>
+      <tr><td class="n">M1–M5</td><td><code>*.meta.json</code> (수기)</td></tr>
+      <tr><td class="n">L1–L4</td><td>대상 · 커널공리/로컬 axiom · 로컬 def · 전이적 로컬 theorem</td></tr>
+      <tr><td class="n">L5</td><td>증명항 척추: λ → Hyp, <code>have</code>(letFun) → 스텝, 끝 항 → ∎</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">github.com/Milkcastle/Hydrogen-orbitals-visualizer · PR #2 · proof-notation/</p>
+</section>
+
+<section class="refs">
+  <div class="lh m"><span class="lid">REF</span><span class="lname">APA</span></div>
+  <p>Artemov, S. N. (2001). Explicit provability and constructive semantics. <em>Bulletin of Symbolic Logic, 7</em>(1), 1–36. <a href="https://doi.org/10.2307/2687821">https://doi.org/10.2307/2687821</a></p>
+  <p>Boolos, G. (1993). <em>The logic of provability</em>. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511625183">https://doi.org/10.1017/CBO9780511625183</a></p>
+  <p>Carneiro, M. (2019). <em>The type theory of Lean</em> [Master's thesis, Carnegie Mellon University]. <a href="https://github.com/digama0/lean-type-theory">https://github.com/digama0/lean-type-theory</a></p>
+  <p>Gentzen, G. (1936). Die Widerspruchsfreiheit der reinen Zahlentheorie. <em>Mathematische Annalen, 112</em>, 493–565. <a href="https://doi.org/10.1007/BF01565428">https://doi.org/10.1007/BF01565428</a></p>
+  <p>Hájek, P., &amp; Pudlák, P. (1993). <em>Metamathematics of first-order arithmetic</em>. Springer. <a href="https://doi.org/10.1007/978-3-662-22156-3">https://doi.org/10.1007/978-3-662-22156-3</a> (IΣ₁, Π₁-반사, PA ⊢ Con(IΣₙ))</p>
+  <p>Löb, M. H. (1955). Solution of a problem of Leon Henkin. <em>Journal of Symbolic Logic, 20</em>(2), 115–118. <a href="https://doi.org/10.2307/2266895">https://doi.org/10.2307/2266895</a></p>
+  <p>Solovay, R. M. (1976). Provability interpretations of modal logic. <em>Israel Journal of Mathematics, 25</em>, 287–304. <a href="https://doi.org/10.1007/BF02757006">https://doi.org/10.1007/BF02757006</a></p>
+  <p style="text-indent:0;padding-left:0;color:var(--faint)">서지는 기억 기반, 웹 대조 안 함. M3.2(|IΣ₁|=ω^ω 기반 정초)는 표준 결과로 알고 있으나 정확한 출처 페이지 미확인.</p>
+</section>
+
+<footer>SPN v0.2 · M0–M5 → L0–L6 · Lean2SPN</footer>
+</div>
+
+</body>
+</html>

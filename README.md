@@ -1,4 +1,13 @@
-# proof-notation · Lean2SPN
+# SPN · Stratified Proof Notation
+
+모든 증명을 메타층(M0–M5)과 대상층(L0–L6)으로 요약하는 표기 체계와, Lean 4 증명에서 그 층을 자동으로 뽑는 **Lean2SPN**.
+
+- 설명서: 프로젝트 Claude Doc "SPN 층위 증명 체계 설명서"
+- 예시 페이지: `docs/sqrt2.html` (√2 ∉ ℚ, Π₁ · IΣ₁ · I), `docs/godel.html` (괴델–스콧 / Anderson 존재론적 논증)
+
+이 저장소는 `Milkcastle/Hydrogen-orbitals-visualizer` 의 `proof-notation/` 에서 커밋 이력을 보존해 분리했다.
+
+## Lean2SPN
 
 Lean 4 선언 → **SPN**(층위 증명 체계) JSON → 기호 위주 HTML.
 
@@ -23,3 +32,5 @@ python3 render/spn_render.py out/sqrt2.spn.json --meta Examples/Sqrt2.meta.json 
 한계: L5 는 최상위 `have` 사슬만 펼친다. `obtain`/`match`/`induction` 내부는 한 스텝으로 접힌다.
 배지는 형식 산출물의 강도다. Lean 에서 `em` 은 `choice` 에서 유도되므로 C 와 AC 는 Classical 상수 이름으로만 구분한다.
 CI: `.github/workflows/lean2spn.yml` (Mathlib 불필요, 코어 Lean 4.15).
+
+MIT License.
