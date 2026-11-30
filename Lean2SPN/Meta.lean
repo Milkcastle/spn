@@ -48,19 +48,19 @@ end Lv
 def isNat (e : Expr) : Bool := e.consumeMData.isConstOf ``Nat
 
 /-- ℕ 으로 Δ₀ 부호화되는 타입: ℕ, ℤ, ℚ, Bool, 그리고 이들의 List·곱·Σ. 이 위의 양화는 ℕ 양화와 같은 층. -/
-partial def isCodable (e : Expr) : Bool :=
+partial def isCodable (e : Expr) (param : Bool := false) : Bool :=
   let e := e.consumeMData
-  isNat e || e.isConstOf ``Int || e.isConstOf ``Bool || e.isConstOf `Rat ||
+  (param && e.isFVar) || isNat e || e.isConstOf ``Int || e.isConstOf ``Bool || e.isConstOf `Rat ||
   e.isAppOfArity ``Fin 1 || e.isAppOfArity `ZMod 1 ||
-  (e.isAppOfArity ``List 1 && isCodable e.appArg!) ||
-  (e.isAppOfArity ``Prod 2 && isCodable e.appFn!.appArg! && isCodable e.appArg!) ||
-  ((e.isAppOfArity ``PSigma 2 || e.isAppOfArity ``Sigma 2) && isCodable e.appFn!.appArg! &&
+  (e.isAppOfArity ``List 1 && isCodable e.appArg! param) ||
+  (e.isAppOfArity ``Prod 2 && isCodable e.appFn!.appArg! param && isCodable e.appArg! param) ||
+  ((e.isAppOfArity ``PSigma 2 || e.isAppOfArity ``Sigma 2) && isCodable e.appFn!.appArg! param &&
     (match e.appArg!.consumeMData with
-     | .lam _ _ b _ => !b.hasLooseBVars && isCodable b
+     | .lam _ _ b _ => !b.hasLooseBVars && isCodable b param
      | _ => false))
 
 /-- 원자 술어의 운반 타입: 부호화 가능하거나, 매개 타입 변수(†: 모노이드·환 등 일반 구조). -/
-def isCarrier (t : Expr) : Bool := isCodable t || t.consumeMData.isFVar
+def isCarrier (t : Expr) : Bool := isCodable t (param := true)
 
 /-- `x < t` 또는 `x ≤ t` (t 에 x 없음) 인가. -/
 def isBoundOn (x : Expr) (e : Expr) : Bool :=
@@ -126,6 +126,12 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
     | _ => return none
   match e with
   | .forallE n ty b bi =>
+    if b.hasLooseBVars && (← isProp ty) then
+      -- 증명에 대한 양화 ∀ h : P, Q h  ≡  P → Q  (증명 무관성)
+      let some a ← classify ty | return none
+      return ← withLocalDecl n bi ty fun x => do
+        let some c ← classify (b.instantiate1 x) | return none
+        return some (a.imp c)
     if b.hasLooseBVars then
       unless isCodable ty do return none
       withLocalDecl n bi ty fun x => do
@@ -303,6 +309,14 @@ def isOtherRec (env : Environment) (n : Name) : Bool :=
    | some (.inductInfo i) => i.isRec
    | _ => false)
 
+/-- `fun … => T.below …` : 구조적 재귀가 만드는 보조 동기. 귀납이 아니다. -/
+partial def isBelowMotive (m : Expr) : Bool :=
+  match m.consumeMData with
+  | .lam _ _ b _ => isBelowMotive b
+  | b => match b.getAppFn with
+    | .const c _ => (lastStr c).endsWith "below"
+    | _ => false
+
 /-- 증명항을 바인더 아래까지 내려가며 ℕ 귀납 사용을 기록. -/
 partial def scanExpr (decl : Name) (loc : Bool) (e : Expr) : ScanM Unit := do
   match e with
@@ -326,7 +340,9 @@ partial def scanExpr (decl : Name) (loc : Bool) (e : Expr) : ScanM Unit := do
           unless ok do modify fun st => { st with wf := st.wf.insert decl }
       else if isOtherRec env n || (lastStr n == "brecOn" && isOtherRec env (n.getPrefix ++ `rec)) then
         -- ℕ 밖 귀납자: 부호화 가능한 유한 대상의 귀납 → 같은 층 (최소 Σ₁)
+        -- 구조적 재귀의 내부 장치(`x.below` 를 만드는 rec)는 귀납이 아님
         if let some (.recInfo r) := env.find? (n.getPrefix ++ `rec) then
+         if !(e.getAppArgs[r.numParams]?.map isBelowMotive).getD false then
           let ok ← recordInd decl loc e r.numParams (bump := true)
           unless ok do
             -- 진단: 왜 분류 못 했는지 이름에 붙여 남긴다
