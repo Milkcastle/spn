@@ -66,6 +66,23 @@ modal:
 - Lean2SPN 자동 출력은 `provenance: kernel`, `✗`(sorry) 행은 `open`.
 - M 절 끝에 사다리 전체에 대한 검증률 막대가 자동으로 붙는다.
 
+## 중첩 유도 (L5 분기)
+
+표 행은 `sub: [{summary, rows, open}]` 를 가질 수 있다. 렌더러는 그 행 아래에 접힌 `<details>` 로 하위 표를 그린다 (같은 열 구성, 임의 깊이).
+Lean2SPN 은 증명항 꼬리가 `f a₁ … aₙ` 이고 aᵢ 가 증명인 λ 일 때(귀납·cases·match·∃/∨ 소거) 각 aᵢ 를 분기로 내려가 편다 (최대 깊이 4).
+
+## M6 역수학
+
+`revmath: {system, why, ref, kind}` — M 절 끝에 한 줄로 붙는다. Lean 자동 출력은 `render/revmath.py` 가 계산한다:
+1. `render/revmath.yaml` (Simpson 2009 의 Big Five 결과) 에 이름이 있으면 그 체계
+2. 산술 진술 + M2 상한 확정이면 보존성으로 상한 체계 (IΣ₁ → RCA₀, 그 이상 → ACA₀)
+3. 2계 진술이면 Lean 의 `classifyA` 가 준 Σ¹ₙ/Π¹ₙ 만 적고 체계는 미상
+4. 나머지는 미상. "필요" 방향(역방향)은 증명 하나로 계산할 수 없다.
+
+## 증명 비교
+
+`python3 render/spn_compare.py A.yaml B.yaml --names A B -o out.html` — M 표(같은 #·항목끼리), 사다리 통계, 출처, 그래프 깊이, 양상 선언을 맞대고 다른 칸을 노랗게 칠한다. CI 는 `Examples/Sqrt2.lean` 과 `Examples/Sqrt2b.lean`(배중률 + 정초 귀납)을 비교한다.
+
 ## 명령
 
 ```
