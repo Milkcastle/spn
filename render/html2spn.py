@@ -98,25 +98,53 @@ def heading(n: Node) -> dict:
 _SRC = re.compile(r'<sup class="src [khex]" title="[^"]*"(?: data-src="(\w+)")?>.</sup>')
 
 
+def raw(tbody: Node) -> list:
+    """tbody → [(key, [(class, 값)], [(summary, open, 하위 raw)])]. tr.sub 는 앞 행의 분기."""
+    out = []
+    for tr in tbody.elems():
+        c = (tr.cls or "").split()
+        if "sub" in c:
+            det = find(tr, lambda k: k.tag == "details")
+            summ = find(det, lambda k: k.tag == "summary")
+            inner = find(det, lambda k: k.tag == "tbody")
+            out[-1][2].append((tidy(summ.inner()), "open" in det.attrs, raw(inner)))
+            continue
+        out.append(("key" in c, [(td.cls, tidy(td.inner())) for td in tr.elems()], []))
+    return out
+
+
+def enc(rows: list, cols: list) -> list:
+    res = []
+    for key, cells, subs in rows:
+        cs = [v if i < len(cols) and cl == cols[i] else {"c": cl, "v": v} for i, (cl, v) in enumerate(cells)]
+        if not key and not subs:
+            res.append(cs)
+            continue
+        r = {"key": True} if key else {}
+        r["cells"] = cs
+        if subs:
+            r["sub"] = [{"summary": sm, "rows": enc(rr, cols), **({"open": True} if op else {})}
+                        for sm, op, rr in subs]
+        res.append(r)
+    return res
+
+
 def table(n: Node) -> dict:
     t = find(n, lambda k: k.tag == "table")
     thead = find(t, lambda k: k.tag == "thead")
     head = [tidy(th.inner()) for th in thead.elems()[0].elems()] if thead else None
     tbody = find(t, lambda k: k.tag == "tbody")
-    raw_rows = []
-    for tr in tbody.elems():
-        tds = tr.elems()
-        raw_rows.append(("key" in (tr.cls or "").split(), [(td.cls, tidy(td.inner())) for td in tds]))
-    ncol = max((len(c) for _, c in raw_rows), default=0)
+    raw_rows = raw(tbody)
+    ncol = max((len(c) for _, c, _ in raw_rows), default=0)
     cols = []
     for i in range(ncol):
-        cnt = Counter(c[i][0] for _, c in raw_rows if i < len(c))
+        cnt = Counter(c[i][0] for _, c, _ in raw_rows if i < len(c))
         cols.append(cnt.most_common(1)[0][0] if cnt else "")
     # 정리 사다리
     if head and [h.lower() for h in head[:4]] == ["id", "진술", "의존", "강도"]:
         rows = []
-        for key, cells in raw_rows:
-            if len(cells) != len(head):
+        for key, cells, subs in raw_rows:
+            if len(cells) != len(head) or subs:
                 break
             bds = re.findall(r"\{\{(I|C|AC|Ext|✗)\}\}", cells[3][1])
             if not bds or re.sub(r"\{\{.+?\}\}", "", cells[3][1]).strip():
@@ -136,11 +164,7 @@ def table(n: Node) -> dict:
             if len(head) > 4:
                 lad = {"head": head, "extra_cols": cols[4:], **lad}
             return {"ladder": lad}
-    rows = []
-    for key, cells in raw_rows:
-        cs = [v if cl == cols[i] else {"c": cl, "v": v} for i, (cl, v) in enumerate(cells)]
-        rows.append({"key": True, "cells": cs} if key else cs)
-    out = {"rows": rows}
+    out = {"rows": enc(raw_rows, cols)}
     if head is not None:
         out = {"head": head, **out}
     if any(cols):

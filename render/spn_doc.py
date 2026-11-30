@@ -13,7 +13,7 @@ usage:
     - class: refs                 # (선택) <section class=…>
       blocks:
         - heading: {lid: L4, name: 정리 사다리, kind: m|w|"", style: "…"}
-        - table:  {head: [...], cols: [n, "", r, …], rows: [[…], {key: true, cells: […]}]}
+        - table:  {head: [...], cols: [n, "", r, …], rows: [[…], {key: true, cells: […], sub: [{summary, rows, open}]}]}
         - ladder: {rows: [{id, stmt, deps, badge, key}]}      # 의존 그래프의 원천
         - graph:  {title: "…"}     # 문서 안의 모든 ladder 로 DAG 를 그린다
         - box:    {cool: false, lines: ["$$…$$", …]}
@@ -63,6 +63,10 @@ td.lib { font-family: var(--f-mono); color: var(--faint); font-size: 11.5px; }
 .dag .ed { fill: none; stroke: rgba(127,169,196,.38); stroke-width: 1.2; }
 .dag .ah { fill: rgba(127,169,196,.55); }
 .dag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--f-mono); font-size: 11.5px; color: var(--dim); margin-top: 8px; }
+tr.sub > td { padding: 4px 0 6px 14px; border-left: 2px solid var(--cool); background: rgba(127,169,196,.025); }
+tr.sub details > summary { cursor: pointer; font-size: 14px; color: var(--dim); padding: 4px 8px; list-style-position: inside; }
+tr.sub details[open] > summary { color: var(--cool); }
+tr.sub .tw { margin: 2px 0 0; border: 0; }
 sup.src { font-family: var(--f-mono); font-size: 10px; margin-left: 3px; cursor: help; }
 sup.src.k { color: var(--green); } sup.src.h { color: var(--gold); } sup.src.e { color: var(--cool); } sup.src.x { color: var(--red); }
 .srcbar { display: inline-flex; width: 140px; height: 8px; border-radius: 4px; overflow: hidden; vertical-align: 0; margin: 0 8px; background: rgba(127,169,196,.15); }
@@ -106,19 +110,30 @@ def r_cell(c, col_cls: str) -> str:
     return f"<td{attr('class', cls)}>{inline(v)}</td>"
 
 
-def r_table(b: dict) -> str:
-    head = b.get("head")
-    cols = b.get("cols") or []
-    out = ['<div class="tw"><table>']
-    if head:
-        out.append("<thead><tr>" + "".join(f"<th>{inline(h)}</th>" for h in head) + "</tr></thead>")
-    out.append("<tbody>")
-    for row in b.get("rows", []):
+def r_rows(rows: list, cols: list, ncol: int) -> str:
+    out = []
+    for row in rows:
         key = isinstance(row, dict) and row.get("key")
         cells = row["cells"] if isinstance(row, dict) else row
         tds = "".join(r_cell(c, cols[i] if i < len(cols) else "") for i, c in enumerate(cells))
         out.append(f'<tr{attr("class", "key" if key else None)}>{tds}</tr>')
-    out.append("</tbody></table></div>")
+        for sub in (row.get("sub") or []) if isinstance(row, dict) else []:
+            # 분기: 접힌 하위 유도. 같은 열 구성을 그대로 쓴다.
+            out.append(f'<tr class="sub"><td colspan="{ncol}"><details{" open" if sub.get("open") else ""}>'
+                       f'<summary>{inline(sub["summary"])}</summary><div class="tw"><table><tbody>'
+                       f'{r_rows(sub.get("rows", []), cols, ncol)}</tbody></table></div></details></td></tr>')
+    return "".join(out)
+
+
+def r_table(b: dict) -> str:
+    head = b.get("head")
+    cols = b.get("cols") or []
+    rows = b.get("rows", [])
+    ncol = len(head) if head else max((len(r["cells"] if isinstance(r, dict) else r) for r in rows), default=1)
+    out = ['<div class="tw"><table>']
+    if head:
+        out.append("<thead><tr>" + "".join(f"<th>{inline(h)}</th>" for h in head) + "</tr></thead>")
+    out.append("<tbody>" + r_rows(rows, cols, ncol) + "</tbody></table></div>")
     return "".join(out)
 
 

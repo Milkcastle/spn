@@ -24,7 +24,7 @@ import spn_doc  # noqa: E402
 HERE = Path(__file__).resolve().parent
 BADGE_CLS = {"I": "i", "C": "c", "AC": "x", "✗": "x", "Ext": "e"}
 LAYER_NAME = {"L1": "판정", "L2": "공리", "L3": "정의", "L4": "정리 사다리"}
-RULE = {"var": "Var", "hyp": "Hyp", "let": "Def", "have": "⊢", "qed": "∎"}
+RULE = {"var": "Var", "hyp": "Hyp", "let": "Def", "have": "⊢", "qed": "∎", "case": "분기"}
 
 def esc(s: object) -> str:
     return html.escape(str(s))
@@ -128,18 +128,36 @@ def to_doc(spn: dict, meta: dict, use_tex: bool = True) -> dict:
     for d in decls:
         if not d["steps"]:
             continue
-        rows = []
-        for i, st in enumerate(d["steps"], 1):
+        def judg(st: dict) -> str:
             if st["kind"] == "var":
-                j = (f'${esc(tex_name(st["name"]))}\\in {esc(lean2tex(st["stmt"]))}$' if use_tex
-                     else esc(f'{st["name"]} : {st["stmt"]}'))
-            elif st["kind"] == "qed":
-                j = r.m(st["stmt"])
-            else:
-                j = f'<span class="doc">{esc(st["name"])}</span> : {r.m(st["stmt"])}'
-            cells = [f"[{i}]", j, f'{RULE[st["kind"]]} ; {esc(", ".join(st["deps"]) or "—")}',
-                     esc(", ".join(short(x) for x in st["rules"]) or "—")]
-            rows.append({"key": True, "cells": cells} if st["kind"] == "qed" else cells)
+                return (f'${esc(tex_name(st["name"]))}\\in {esc(lean2tex(st["stmt"]))}$' if use_tex
+                        else esc(f'{st["name"]} : {st["stmt"]}'))
+            if st["kind"] == "qed":
+                return r.m(st["stmt"])
+            return f'<span class="doc">{esc(st["name"])}</span> : {r.m(st["stmt"])}'
+
+        def tree(steps: list, i: int, dep: int, path: str) -> tuple[list, int]:
+            """평평한 스텝 열(depth 표시) → 중첩 행. case 는 앞 qed 행의 sub 가 된다."""
+            out, n = [], 0
+            while i < len(steps) and steps[i].get("depth", 0) == dep and steps[i]["kind"] != "case":
+                st, i, n = steps[i], i + 1, n + 1
+                idx = f"{path}{n}"
+                row = {"cells": [f"[{idx}]", judg(st), f'{RULE[st["kind"]]} ; {esc(", ".join(st["deps"]) or "—")}',
+                                 esc(", ".join(short(x) for x in st["rules"]) or "—")]}
+                if st["kind"] == "qed":
+                    row["key"] = True
+                    subs, c = [], 0
+                    while i < len(steps) and steps[i]["kind"] == "case" and steps[i].get("depth", 0) == dep + 1:
+                        cs, c = steps[i], c + 1
+                        kids, i = tree(steps, i + 1, dep + 1, f"{idx}.{c}.")
+                        subs.append({"summary": f'<span class="doc">분기 {idx}.{c} · {esc(cs["name"])}</span>'
+                                                f' : {r.m(cs["stmt"])}', "rows": kids})
+                    if subs:
+                        row["sub"] = subs
+                out.append(row if len(row) > 1 else row["cells"])
+            return out, i
+
+        rows, _ = tree(d["steps"], 0, 0, "")
         sections.append(sec("L5", f"유도 · {short(d['name'])}",
                             {"table": {"head": ["#", "판단", "규칙 ; 의존", "라이브러리"],
                                        "cols": ["n", "m", "r", "lib"], "rows": rows}}))

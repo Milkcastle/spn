@@ -27,10 +27,11 @@ open Lean Elab Command Meta
 
 structure Step where
   name  : String
-  kind  : String          -- "var" | "hyp" | "have" | "let" | "qed"
+  kind  : String          -- "var" | "hyp" | "have" | "let" | "qed" | "case"
   stmt  : String
   deps  : Array String    -- 앞 스텝(지역 변수) 이름
   rules : Array String    -- 쓰인 라이브러리 정리
+  depth : Nat := 0        -- 0 = 본문. "case" = 바로 앞 qed 의 분기; 그 아래 스텝도 같은 depth
   deriving ToJson
 
 structure Decl where
@@ -88,7 +89,7 @@ def badgeOf (env : Environment) (c : Name) (axs : Array Name) : String :=
   else if !found.isEmpty then "C" else "I"
 
 def pp (e : Expr) : MetaM String := do
-  return toString (← ppExpr (← instantiateMVars e))
+  return toString (← ppExpr (← Core.betaReduce (← instantiateMVars e)))
 
 /-- 현재 지역 문맥에서 e 가 참조하는 지역 변수 이름. -/
 def fvarDeps (e : Expr) : MetaM (Array String) := do
@@ -113,17 +114,29 @@ def ruleDeps (e : Expr) (k : Nat := 6) : MetaM (Array String) := do
   if extra > 0 then out := out.push s!"+{extra}"
   return out
 
-partial def walk (e : Expr) (acc : Array Step) : MetaM (Array Step) := do
+/-- 상수 타입의 ∀-binder 이름 (분기 이름표용). -/
+def binderNames : Expr → Array Name → Array Name
+  | .forallE n _ b _, acc => binderNames b (acc.push n)
+  | _, acc => acc
+
+/-- 최대 중첩 깊이. 이보다 깊은 분기는 qed 한 줄로 남는다. -/
+def maxDepth : Nat := 4
+
+/-- 증명항을 스텝 열로 편다. 꼬리(qed)가 `f a₁ … aₙ` 이고 aᵢ 가 증명인 λ 이면
+    (귀납·cases·match·∃/∨-소거의 분기) 각 aᵢ 를 "case" 로 표시하고 depth+1 에서 다시 편다. -/
+partial def walk (e : Expr) (acc : Array Step) (d : Nat := 0) : MetaM (Array Step) := do
   let e := e.consumeMData
   match e with
   | .lam n ty body bi =>
     let kind := if ← isProp ty then "hyp" else "var"
-    let s : Step := { name := n.eraseMacroScopes.toString, kind, stmt := ← pp ty, deps := #[], rules := #[] }
-    withLocalDecl n bi ty fun x => walk (body.instantiate1 x) (acc.push s)
+    let s : Step := { name := n.eraseMacroScopes.toString, kind, stmt := ← pp ty,
+                      deps := #[], rules := #[], depth := d }
+    withLocalDecl n bi ty fun x => walk (body.instantiate1 x) (acc.push s) d
   | .letE n ty v body _ =>
     let s : Step := { name := n.eraseMacroScopes.toString, kind := "let",
-                      stmt := s!"{← pp ty} := {← pp v}", deps := ← fvarDeps v, rules := ← ruleDeps v }
-    withLetDecl n ty v fun x => walk (body.instantiate1 x) (acc.push s)
+                      stmt := s!"{← pp ty} := {← pp v}", deps := ← fvarDeps v, rules := ← ruleDeps v,
+                      depth := d }
+    withLetDecl n ty v fun x => walk (body.instantiate1 x) (acc.push s) d
   | _ =>
     if e.isAppOfArity ``letFun 4 then
       let args := e.getAppArgs
@@ -132,12 +145,24 @@ partial def walk (e : Expr) (acc : Array Step) : MetaM (Array Step) := do
       match args[3]!.consumeMData with
       | .lam n _ b bi =>
         let s : Step := { name := n.eraseMacroScopes.toString, kind := "have",
-                          stmt := ← pp ty, deps := ← fvarDeps v, rules := ← ruleDeps v }
-        return ← withLocalDecl n bi ty fun x => walk (b.instantiate1 x) (acc.push s)
+                          stmt := ← pp ty, deps := ← fvarDeps v, rules := ← ruleDeps v, depth := d }
+        return ← withLocalDecl n bi ty fun x => walk (b.instantiate1 x) (acc.push s) d
       | _ => pure ()
     let ty ← inferType e
-    return acc.push { name := "∎", kind := "qed", stmt := ← pp ty,
-                      deps := ← fvarDeps e, rules := ← ruleDeps e }
+    let mut out := acc.push { name := "∎", kind := "qed", stmt := ← pp ty,
+                              deps := ← fvarDeps e, rules := ← ruleDeps e, depth := d }
+    if d < maxDepth then
+      if let .const f _ := e.getAppFn then
+        let names := binderNames (← getConstInfo f).type #[]
+        let args := e.getAppArgs
+        for i in [0:args.size] do
+          let a := args[i]!.consumeMData
+          if a.isLambda && (← isProof a) then
+            let lbl := s!"{f} · {(names[i]?.getD Name.anonymous).eraseMacroScopes}"
+            out := out.push { name := lbl, kind := "case", stmt := ← pp (← inferType a),
+                              deps := ← fvarDeps a, rules := #[], depth := d + 1 }
+            out ← walk a out (d + 1)
+    return out
 
 /-- 대상에서 전이적으로 도달하는 로컬 선언(대상 포함), 의존 순서. -/
 partial def localClosure (env : Environment) (root : Name) : StateM (NameSet × Array Name) Unit := do

@@ -56,6 +56,20 @@ class Doc(unittest.TestCase):
                          ["kernel", "cite", "hand"])
         self.assertIn("<b>33%</b>", spn_doc.src_share(doc))
 
+    def test_nested_rows_roundtrip(self):
+        t = {"head": ["#", "판단"], "cols": ["n", ""], "rows": [
+            ["[1]", "a"],
+            {"key": True, "cells": ["[2]", "∎"], "sub": [
+                {"summary": "분기 2.1", "rows": [["[2.1.1]", "b"], {"key": True, "cells": ["[2.1.2]", "∎"],
+                                                    "sub": [{"summary": "분기 2.1.2.1", "open": True,
+                                                             "rows": [["[x]", "c"]]}]}]},
+                {"summary": "분기 2.2", "rows": [["[2.2.1]", "d"]]}]}]}
+        doc = {"title": "t", "header": {"h1": "h", "legend": None},
+               "sections": [{"blocks": [{"heading": {"lid": "L5", "name": "n"}}, {"table": t}]}]}
+        html_ = spn_doc.render(doc)
+        self.assertEqual(html_.count("<details"), 3)
+        self.assertEqual(convert(html_)["sections"], doc["sections"])
+
     def test_badge_markup(self):
         self.assertEqual(spn_doc.inline("{{I}}{{Ext}}"),
                          '<span class="b i">I</span><span class="b e">Ext</span>')
