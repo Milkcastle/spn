@@ -186,7 +186,8 @@ def collect_graph(doc: dict) -> tuple[dict, list[tuple[str, str]]]:
 
 
 def layout(nodes: dict, edges: list[tuple[str, str]]) -> tuple[dict, dict]:
-    """최장 경로 층 배치 + 무게중심 정렬 (Sugiyama 축약판)."""
+    """Sugiyama 배치: 최장 경로 층 → 긴 간선에 가상 노드 → 무게중심 정렬.
+    가상 노드가 자리를 차지하므로 여러 층을 건너는 간선이 다른 노드를 관통하지 않는다."""
     preds: dict[str, list[str]] = {n: [] for n in nodes}
     succs: dict[str, list[str]] = {n: [] for n in nodes}
     for a, b in edges:
@@ -208,23 +209,47 @@ def layout(nodes: dict, edges: list[tuple[str, str]]) -> tuple[dict, dict]:
     for n in nodes:
         if not preds[n] and succs[n]:
             layer[n] = max(0, min(layer[c] for c in succs[n]) - 1)
+    # 긴 간선 → 가상 노드 사슬
+    P = {n: list(v) for n, v in preds.items()}
+    S = {n: list(v) for n, v in succs.items()}
+    chains: dict[tuple[str, str], list[str]] = {}
+    for a, c in edges:
+        span = layer[c] - layer[a]
+        if span <= 1:
+            continue
+        vs = [f"\x00{a}>{c}#{i}" for i in range(1, span)]
+        chains[(a, c)] = vs
+        seq = [a, *vs, c]
+        S[a].remove(c)
+        P[c].remove(a)
+        for i, v in enumerate(vs, 1):
+            layer[v] = layer[a] + i
+            P[v], S[v] = [seq[i - 1]], [seq[i + 1]]
+        S[a].append(vs[0])
+        P[c].append(vs[-1])
     nl = max(layer.values(), default=0) + 1
     rows: list[list[str]] = [[] for _ in range(nl)]
-    for n in nodes:                    # 문서 순서 유지가 초기 순서
+    for n in layer:                    # 문서 순서(가상 노드는 뒤) 가 초기 순서
         rows[layer[n]].append(n)
     pos = {n: float(i) for row in rows for i, n in enumerate(row)}
-    for _ in range(6):                 # 위→아래, 아래→위 무게중심 반복
-        for rng, nb in ((range(1, nl), preds), (range(nl - 2, -1, -1), succs)):
+    for _ in range(8):                 # 위→아래, 아래→위 무게중심 반복
+        for rng, nb in ((range(1, nl), P), (range(nl - 2, -1, -1), S)):
             for li in rng:
                 row = rows[li]
                 bc = {n: (sum(pos[p] for p in nb[n]) / len(nb[n]) if nb[n] else pos[n]) for n in row}
                 row.sort(key=lambda n: (bc[n], pos[n]))
                 for i, n in enumerate(row):
                     pos[n] = float(i)
-    return layer, {"rows": rows}
+    return layer, {"rows": rows, "chains": chains}
+
+
+def is_virtual(n: str) -> bool:
+    return n.startswith("\x00")
 
 
 def node_w(label: str) -> float:
+    if is_virtual(label):
+        return 10.0
     return max(46.0, 7.4 * len(label) + 20)
 
 
@@ -254,24 +279,36 @@ def r_graph(doc: dict, b: dict) -> str:
            f'aria-label="{html.escape(b.get("title", "의존 그래프"))}">',
            '<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">'
            '<path class="ah" d="M0,0 L8,4 L0,8 z"/></marker></defs>']
-    # 간선 끝점을 노드 폭에 고르게 분산 (상대 노드의 x 순서대로)
-    port: dict[tuple[str, str, str], float] = {}
-    for n in xy:
+    chains = lay["chains"]
+    hops = {e: [e[0], *chains.get(e, []), e[1]] for e in edges}
+    # 간선 끝점을 노드 폭에 고르게 분산 (첫·마지막 경유점의 x 순서대로)
+    port: dict[tuple[str, str, tuple], float] = {}
+    for n in nodes:
         w = node_w(n) * 0.7
-        ins = sorted((a for a, c in edges if c == n), key=lambda a: xy[a][0])
-        outs = sorted((c for a, c in edges if a == n), key=lambda c: xy[c][0])
+        ins = sorted((e for e in edges if e[1] == n), key=lambda e: xy[hops[e][-2]][0])
+        outs = sorted((e for e in edges if e[0] == n), key=lambda e: xy[hops[e][1]][0])
         for side, lst in (("in", ins), ("out", outs)):
-            for i, m in enumerate(lst):
-                port[(side, n, m)] = xy[n][0] - w / 2 + w * (i + 1) / (len(lst) + 1)
-    for a, c in edges:
-        x1, y1 = port[("out", a, c)], xy[a][1]
-        x2, y2 = port[("in", c, a)], xy[c][1]
-        y1 += H / 2
-        y2 -= H / 2 + 1
-        my = (y1 + y2) / 2
-        out.append(f'<path class="ed" d="M{x1:.1f},{y1:.1f} C{x1:.1f},{my:.1f} {x2:.1f},{my:.1f} {x2:.1f},{y2:.1f}" '
-                   f'marker-end="url(#ah)"/>')
+            for i, e in enumerate(lst):
+                port[(side, n, e)] = xy[n][0] - w / 2 + w * (i + 1) / (len(lst) + 1)
+    for e in edges:
+        a, c = e
+        pts = [(port[("out", a, e)], xy[a][1] + H / 2)]
+        for v in chains.get(e, []):
+            vx, vy = xy[v]
+            pts += [(vx, vy - H / 2), (vx, vy + H / 2)]
+        pts.append((port[("in", c, e)], xy[c][1] - H / 2 - 1))
+        d = f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"
+        for i in range(1, len(pts)):
+            (x0, y0), (x1, y1) = pts[i - 1], pts[i]
+            if i % 2 == 0:             # 가상 노드 안: 수직 직선
+                d += f" L{x1:.1f},{y1:.1f}"
+            else:                      # 층 사이: 수직 접선 3차 곡선
+                my = (y0 + y1) / 2
+                d += f" C{x0:.1f},{my:.1f} {x1:.1f},{my:.1f} {x1:.1f},{y1:.1f}"
+        out.append(f'<path class="ed" d="{d}" marker-end="url(#ah)"/>')
     for n, (x, y) in xy.items():
+        if is_virtual(n):
+            continue
         d = nodes[n]
         w = node_w(n)
         cls = "nd" + (" key" if d["key"] else "") + (f' {d["kind"]}' if d["kind"] != "th" else "")

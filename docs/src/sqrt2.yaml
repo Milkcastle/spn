@@ -184,6 +184,22 @@ sections:
         - Ext
         extra:
         - —
+      - id: Th
+        stmt: $\neg\exists q\,\exists p\ \big(0\lt q\ \wedge\ p\cdot p=2\cdot(q\cdot q)\big)$ &nbsp;<span class="doc">(L1)</span>
+        deps: L4.3
+        badge: I
+        key: true
+        extra:
+        - Th
+      - id: Cor
+        stmt: $\square_{\mathsf{ZF}}\ \mathrm{Irr}(\sqrt2)$ &nbsp;<span class="doc">(L1)</span>
+        deps: Th, L4.4
+        badge:
+        - I
+        - Ext
+        key: true
+        extra:
+        - —
 - blocks:
   - heading:
       lid: DAG
