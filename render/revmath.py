@@ -49,11 +49,13 @@ def derive(target: str, meta: dict) -> dict:
     cls = str(meta.get("class", ""))
     T = str(meta.get("min_theory", ""))
     arith = cls.startswith(("Σ", "Π", "Δ"))
+    cond = [m for m in "†‡" if any(m in str(c) for c in meta.get("caveats", []))]
+    tail = f" · 조건부 {''.join(cond)} (M 주의 참조)" if cond else ""
     if arith and "미상" not in T:
         if T.startswith(("IΔ", "EA", "IΣ1", "IΣ₁")):
-            return {"system": "RCA0", "why": f"{cls} 진술 · 상한 {T} ⊆ RCA₀ ⟹ RCA₀ 에서 증명 가능 (상한)",
+            return {"system": "RCA0", "why": f"{cls} 진술 · 상한 {T} ⊆ RCA₀ ⟹ RCA₀ 에서 증명 가능 (상한){tail}",
                     "ref": REF_RCA, "kind": "derived"}
-        return {"system": "ACA0", "why": f"{cls} 진술 · 상한 {T} ⊆ PA ⟹ ACA₀ 에서 증명 가능 (상한)",
+        return {"system": "ACA0", "why": f"{cls} 진술 · 상한 {T} ⊆ PA ⟹ ACA₀ 에서 증명 가능 (상한){tail}",
                 "ref": REF_ACA, "kind": "derived"}
     an = meta.get("analytic")
     if an:
