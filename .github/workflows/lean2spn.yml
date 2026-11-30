@@ -27,13 +27,13 @@ jobs:
         run: python3 -m unittest discover -s render -p 'test_*.py'
       - name: Render HTML
         run: python3 render/spn_render.py out/sqrt2.spn.json --meta Examples/Sqrt2.meta.json -o out/sqrt2.spn.html
+      - name: Dump full SPN JSON
+        run: for f in out/*.spn.json; do echo "== $f"; cat "$f"; echo; done
       - name: Show meta layer
         run: |
           for f in out/*.spn.json; do
-            python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(sys.argv[1], json.dumps(d['meta'], ensure_ascii=False, indent=1))" "$f"
+            python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(sys.argv[1], json.dumps({k:d['meta']['auto'].get(k) for k in ('vector','scan','inductions','caveats')}, ensure_ascii=False))" "$f"
           done
-      - name: Dump full SPN JSON
-        run: for f in out/*.spn.json; do echo "== $f"; cat "$f"; echo; done
       - uses: actions/upload-artifact@v4
         with:
           name: spn-sqrt2
