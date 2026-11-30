@@ -150,6 +150,7 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
   if isNatAtom e then return some Lv.atom
   -- 귀납 술어 (List.Sublist, List.Perm, Nat.le …): 유도 존재 = Σ₁ (보수적 상한)
   if let .const c _ := e.getAppFn then
+    if finiteRels.contains c then return some Lv.atom
     if let some (.inductInfo _) := (← getEnv).find? c then
       if (← isProp e) && c != ``And && c != ``Or && c != ``Exists && c != ``Iff && c != ``Eq then
         -- 유한 리스트 관계·순서는 부호 위 유계 검색으로 결정 (Δ₀)
@@ -177,7 +178,7 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
         let bnd := (body.consumeMData.isAppOfArity ``And 2 &&
                     isBoundOn x body.consumeMData.appFn!.appArg!) ||
                    isImplicitBound x body
-        return some (if bnd && a.isD0 then Lv.atom else a.ex)
+        return some (if bnd then a else a.ex)   -- 유계 양화는 층을 올리지 않음 (IΣₙ ⊢ BΣₙ)
     | _ => return none
   match e with
   | .forallE n ty b bi =>
@@ -199,7 +200,7 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
         let bnd := match body.consumeMData with
           | .forallE _ dom rest _ => !rest.hasLooseBVars && (isBoundOn x dom || boundLater x rest)
           | _ => false
-        return some (if bnd && a.isD0 then Lv.atom else a.all)
+        return some (if bnd then a else a.all)
     else
       let some a ← classify ty | return none
       let some c ← classify b | return none
