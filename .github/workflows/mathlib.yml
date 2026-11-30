@@ -1,0 +1,41 @@
+name: lean2spn-mathlib
+
+on:
+  push:
+    paths: ["Lean2SPN/**", "mathlib/**", "render/**", ".github/workflows/mathlib.yml"]
+  workflow_dispatch:
+
+jobs:
+  flt4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mathlib
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib cache
+        run: |
+          lake update
+          lake exe cache get
+      - name: Build Lean2SPN
+        run: lake build Lean2SPN
+      - name: Export fermatLastTheoremFour
+        run: time lake env lean MathlibExamples/FLT4.lean > /dev/null
+      - name: Render
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 ../render/spn_render.py out/flt4.spn.json --yaml out/flt4.spn.yaml -o out/flt4.spn.html
+      - name: Dump full SPN JSON
+        run: cat out/flt4.spn.json
+      - name: Show meta layer
+        run: python3 -c "import json; d=json.load(open('out/flt4.spn.json')); print(json.dumps({k:d['meta']['auto'].get(k) for k in ('vector','scan','inductions','caveats')}, ensure_ascii=False)); print([x['name'] for x in d['decls']])"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spn-flt4
+          path: mathlib/out/

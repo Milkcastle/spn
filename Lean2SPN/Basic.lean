@@ -46,9 +46,10 @@ structure Decl where
   steps  : Array Step
   deriving ToJson
 
-/-- 이 파일(현재 모듈)에서 선언된 사용자 상수인가. -/
-def isLocal (env : Environment) (c : Name) : Bool :=
-  (env.getModuleIdxFor? c).isNone && !c.isInternal &&
+/-- 대상과 같은 모듈(`home`; 현재 파일이면 none)에서 선언된 사용자 상수인가.
+    Mathlib 정리를 대상으로 하면 그 정리의 파일이 "로컬"이 된다. -/
+def isLocal (env : Environment) (c : Name) (home : Option ModuleIdx := none) : Bool :=
+  env.getModuleIdxFor? c == home && !c.isInternal &&
   (match c with
    | .str _ s => !(s.startsWith "proof_" || s.startsWith "match_" || s.startsWith "eq_")
    | _ => true) &&
@@ -99,14 +100,14 @@ def fvarDeps (e : Expr) : MetaM (Array String) := do
     then acc.push d.userName.eraseMacroScopes.toString else acc
 
 /-- e 가 쓰는 라이브러리 정리(로컬 아님, theorem 만). 최대 `k` 개. -/
-def ruleDeps (e : Expr) (k : Nat := 6) : MetaM (Array String) := do
+def ruleDeps (home : Option ModuleIdx) (e : Expr) (k : Nat := 6) : MetaM (Array String) := do
   let env ← getEnv
   let mut out : Array String := #[]
   let mut extra := 0
   for c in e.getUsedConstants do
     match env.find? c with
     | some (.thmInfo _) =>
-      if isLocal env c then
+      if isLocal env c home then
         out := out.push c.toString
       else if out.size < k then out := out.push c.toString
       else extra := extra + 1
@@ -124,19 +125,19 @@ def maxDepth : Nat := 4
 
 /-- 증명항을 스텝 열로 편다. 꼬리(qed)가 `f a₁ … aₙ` 이고 aᵢ 가 증명인 λ 이면
     (귀납·cases·match·∃/∨-소거의 분기) 각 aᵢ 를 "case" 로 표시하고 depth+1 에서 다시 편다. -/
-partial def walk (e : Expr) (acc : Array Step) (d : Nat := 0) : MetaM (Array Step) := do
+partial def walk (home : Option ModuleIdx) (e : Expr) (acc : Array Step) (d : Nat := 0) : MetaM (Array Step) := do
   let e := e.consumeMData
   match e with
   | .lam n ty body bi =>
     let kind := if ← isProp ty then "hyp" else "var"
     let s : Step := { name := n.eraseMacroScopes.toString, kind, stmt := ← pp ty,
                       deps := #[], rules := #[], depth := d }
-    withLocalDecl n bi ty fun x => walk (body.instantiate1 x) (acc.push s) d
+    withLocalDecl n bi ty fun x => walk home (body.instantiate1 x) (acc.push s) d
   | .letE n ty v body _ =>
     let s : Step := { name := n.eraseMacroScopes.toString, kind := "let",
-                      stmt := s!"{← pp ty} := {← pp v}", deps := ← fvarDeps v, rules := ← ruleDeps v,
+                      stmt := s!"{← pp ty} := {← pp v}", deps := ← fvarDeps v, rules := ← ruleDeps home v,
                       depth := d }
-    withLetDecl n ty v fun x => walk (body.instantiate1 x) (acc.push s) d
+    withLetDecl n ty v fun x => walk home (body.instantiate1 x) (acc.push s) d
   | _ =>
     if e.isAppOfArity ``letFun 4 then
       let args := e.getAppArgs
@@ -145,33 +146,46 @@ partial def walk (e : Expr) (acc : Array Step) (d : Nat := 0) : MetaM (Array Ste
       match args[3]!.consumeMData with
       | .lam n _ b bi =>
         let s : Step := { name := n.eraseMacroScopes.toString, kind := "have",
-                          stmt := ← pp ty, deps := ← fvarDeps v, rules := ← ruleDeps v, depth := d }
-        return ← withLocalDecl n bi ty fun x => walk (b.instantiate1 x) (acc.push s) d
+                          stmt := ← pp ty, deps := ← fvarDeps v, rules := ← ruleDeps home v, depth := d }
+        return ← withLocalDecl n bi ty fun x => walk home (b.instantiate1 x) (acc.push s) d
       | _ => pure ()
     let ty ← inferType e
+    -- 분기 = 증명인 λ 인자. 있으면 qed 의 규칙 칸에는 머리 상수만 (나머지는 분기 안에서 보인다)
+    let (head, args) := (e.getAppFn, e.getAppArgs)
+    let mut brs : Array Nat := #[]
+    if d < maxDepth && head.isConst then
+      for i in [0:args.size] do
+        let a := args[i]!.consumeMData
+        if a.isLambda && (← isProof a) then brs := brs.push i
+    let rules ← if brs.isEmpty then ruleDeps home e else do
+      -- 분기 λ 를 True 로 가린 항 = 머리 + 주 전제 등 (True 는 정리가 아니라 집계되지 않음)
+      let mut masked : Array Expr := #[]
+      for i in [0:args.size] do
+        masked := masked.push (if brs.contains i then mkConst ``True else args[i]!)
+      let rest := mkAppN head masked
+      let r ← ruleDeps home rest
+      pure (if r.contains head.constName!.toString then r else #[head.constName!.toString] ++ r)
     let mut out := acc.push { name := "∎", kind := "qed", stmt := ← pp ty,
-                              deps := ← fvarDeps e, rules := ← ruleDeps e, depth := d }
-    if d < maxDepth then
-      if let .const f _ := e.getAppFn then
-        let names := binderNames (← getConstInfo f).type #[]
-        let args := e.getAppArgs
-        for i in [0:args.size] do
-          let a := args[i]!.consumeMData
-          if a.isLambda && (← isProof a) then
-            let lbl := s!"{f} · {(names[i]?.getD Name.anonymous).eraseMacroScopes}"
-            out := out.push { name := lbl, kind := "case", stmt := ← pp (← inferType a),
-                              deps := ← fvarDeps a, rules := #[], depth := d + 1 }
-            out ← walk a out (d + 1)
+                              deps := ← fvarDeps e, rules, depth := d }
+    if !brs.isEmpty then
+      let names := binderNames (← getConstInfo head.constName!).type #[]
+      for i in brs do
+        let a := args[i]!.consumeMData
+        let lbl := s!"{head.constName!} · {(names[i]?.getD Name.anonymous).eraseMacroScopes}"
+        out := out.push { name := lbl, kind := "case", stmt := ← pp (← inferType a),
+                          deps := ← fvarDeps a, rules := #[], depth := d + 1 }
+        out ← walk home a out (d + 1)
     return out
 
 /-- 대상에서 전이적으로 도달하는 로컬 선언(대상 포함), 의존 순서. -/
-partial def localClosure (env : Environment) (root : Name) : StateM (NameSet × Array Name) Unit := do
+partial def localClosure (env : Environment) (home : Option ModuleIdx) (root : Name) :
+    StateM (NameSet × Array Name) Unit := do
   let (seen, _) ← get
   if seen.contains root then return
   modify fun (s, o) => (s.insert root, o)
   if let some ci := env.find? root then
     for d in usedConsts ci do
-      if isLocal env d && d != root then localClosure env d
+      if isLocal env d home && d != root then localClosure env home d
   modify fun (s, o) => (s, o.push root)
 
 def mkDecl (target c : Name) : MetaM Decl := do
@@ -184,16 +198,16 @@ def mkDecl (target c : Name) : MetaM Decl := do
     | .axiomInfo _ => ("axiom", "L2")
     | _            => ("other", "L3")
   let steps ← match ci with
-    | .thmInfo t => walk t.value #[]
+    | .thmInfo t => walk (env.getModuleIdxFor? target) t.value #[]
     | _ => pure #[]
-  let uses := (usedConsts ci).filter (fun d => isLocal env d && d != c) |>.map (·.toString)
+  let uses := (usedConsts ci).filter (fun d => isLocal env d (env.getModuleIdxFor? target) && d != c) |>.map (·.toString)
   return { name := c.toString, layer, kind, stmt := ← pp ci.type,
            doc := ← findDocString? env c, badge := badgeOf env c axs,
            axioms := axs.map (·.toString), uses, steps }
 
 def build (target : Name) : MetaM Json := do
   let env ← getEnv
-  let ((), (_, order)) := (localClosure env target).run ({}, #[])
+  let ((), (_, order)) := (localClosure env (env.getModuleIdxFor? target) target).run ({}, #[])
   let decls ← order.mapM (mkDecl target)
   let axs ← collectAxioms target
   let badge := badgeOf env target axs
