@@ -326,9 +326,16 @@ partial def scanExpr (decl : Name) (loc : Bool) (e : Expr) : ScanM Unit := do
           unless ok do modify fun st => { st with wf := st.wf.insert decl }
       else if isOtherRec env n || (lastStr n == "brecOn" && isOtherRec env (n.getPrefix ++ `rec)) then
         -- ℕ 밖 귀납자: 부호화 가능한 유한 대상의 귀납 → 같은 층 (최소 Σ₁)
-        let some (.recInfo r) := env.find? (n.getPrefix ++ `rec) | pure ()
-        let ok ← recordInd decl loc e r.numParams (bump := true)
-        unless ok do modify fun st => { st with otherRec := st.otherRec.insert n }
+        if let some (.recInfo r) := env.find? (n.getPrefix ++ `rec) then
+          let ok ← recordInd decl loc e r.numParams (bump := true)
+          unless ok do
+            -- 진단: 왜 분류 못 했는지 이름에 붙여 남긴다
+            let why ← match e.getAppArgs[r.numParams]? with
+              | none => pure "인자 부족"
+              | some m => do
+                let t := toString (← ppExpr m)
+                pure (if t.length > 60 then (t.take 60) ++ "…" else t)
+            modify fun st => { st with otherRec := st.otherRec.insert (Name.mkSimple s!"{n} ⟨{why}⟩") }
     unless fn.isConst do scanExpr decl loc fn
     for a in e.getAppArgs do scanExpr decl loc a
   | .lam n t b bi =>
