@@ -23,6 +23,8 @@ jobs:
         run: |
           lake env lean Examples/Sqrt2.lean
           lake env lean Examples/Classes.lean > /dev/null
+      - name: Test lean2tex
+        run: python3 -m unittest discover -s render -p 'test_*.py'
       - name: Render HTML
         run: python3 render/spn_render.py out/sqrt2.spn.json --meta Examples/Sqrt2.meta.json -o out/sqrt2.spn.html
       - name: Show meta layer

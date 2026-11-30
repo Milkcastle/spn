@@ -29,6 +29,8 @@ python3 render/spn_render.py out/sqrt2.spn.json --meta Examples/Sqrt2.meta.json 
 | L4 | 대상이 전이적으로 쓰는 로컬 `theorem` |
 | L5 | 증명항 척추: `λ` → Hyp/Var, `have`(letFun) → 중간 판단, 끝 항 → ∎ |
 
+렌더러는 `render/lean2tex.py` 로 Lean 식을 LaTeX 로 번역해 MathJax 로 조판한다 (`--plain` 이면 Lean 원문). Nat 의 `/` 는 ⌊a/b⌋, `%` 는 mod, `x * x` 는 x² 로 쓴다. 파싱하지 못한 식은 `\texttt` 로 남는다.
+
 한계: L5 는 최상위 `have` 사슬만 펼친다. `obtain`/`match`/`induction` 내부는 한 스텝으로 접힌다.
 배지는 형식 산출물의 강도다. Lean 에서 `em` 은 `choice` 에서 유도되므로 C 와 AC 는 Classical 상수 이름으로만 구분한다.
 CI: `.github/workflows/lean2spn.yml` (Mathlib 불필요, 코어 Lean 4.15).
