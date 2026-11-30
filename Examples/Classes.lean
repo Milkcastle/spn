@@ -13,7 +13,7 @@ theorem na : ∀ l : List Nat, l ++ [] = l := List.append_nil
 end SPN.Classes
 
 /-- 2계: 함수 f 에 대한 ∀ → Π¹₁ (classifyA). -/
-theorem so1 : ∀ f : Nat → Nat, ∃ n, f n ≤ f (n + 0) := fun f => ⟨0, Nat.le_refl _⟩
+theorem SPN.Classes.so1 : ∀ f : Nat → Nat, ∃ n, f n ≤ f (n + 0) := fun f => ⟨0, Nat.le_refl _⟩
 
 #spn SPN.Classes.so1 => "out/so1.spn.json"
 #spn SPN.Classes.d0 => "out/d0.spn.json"
