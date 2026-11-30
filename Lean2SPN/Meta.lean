@@ -129,7 +129,7 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
 /-- 2계 대상: `Set ℕ`, `ℕ → ℕ`, `ℕ → Prop`, `ℕ → Bool`, `ℝ`(코시 열 = 집합으로 부호화). -/
 def isSecondOrder (ty : Expr) : Bool :=
   let ty := ty.consumeMData
-  (ty.isAppOfArity ``Set 1 && isNat ty.appArg!) || ty.isConstOf `Real ||
+  (ty.isAppOfArity `Set 1 && isNat ty.appArg!) || ty.isConstOf `Real ||
   (match ty with
    | .forallE _ d b _ => isNat d && !b.hasLooseBVars && (isNat b || b.isProp || b.isConstOf ``Bool)
    | _ => false)
