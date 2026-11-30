@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>순환 증명 · 짝홀</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes: true },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+/* Layout: 단일 컬럼 기호 원고. M(메타) → L1…L6, 위에서 아래로. EDM 계열 어두운 금·청 단일 테마 */
+:root {
+  color-scheme: dark;
+  --bg: #07080c; --card: #0d0f17; --ink: #ebe7df; --dim: #a39d93; --faint: #6a645a;
+  --gold: #d4af37; --gold-dim: #a8892e; --cool: #7fa9c4; --red: #c25454; --green: #6fae86;
+  --line-gold: rgba(212,175,55,.2); --line-cool: rgba(127,169,196,.18);
+  --f-disp: "Cormorant Garamond", "Gowun Batang", Georgia, serif;
+  --f-body: "EB Garamond", "Gowun Batang", Georgia, serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(1100px 560px at 50% -8%, rgba(127,169,196,.07), transparent 55%), var(--bg);
+  color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 960px; margin: 0 auto; padding-block: 40px 80px; }
+header { padding-block: 16px 28px; border-bottom: 1px solid var(--line-gold); }
+.tag { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .34em; text-transform: uppercase; color: var(--gold); }
+h1 { font-family: var(--f-disp); font-weight: 500; font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 10px 0 0; }
+h1 em { color: var(--gold); font-style: italic; }
+.gloss { color: var(--faint); font-size: 14.5px; font-style: italic; margin: 6px 0 0; }
+section { margin-top: 44px; }
+.lh { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; border-left: 3px solid var(--gold); padding-left: 12px; margin-bottom: 12px; }
+.lh.m { border-left-color: var(--cool); }
+.lh.w { border-left-color: var(--red); }
+.lid { font-family: var(--f-mono); font-size: 13px; color: var(--gold); letter-spacing: .12em; }
+.lh.m .lid { color: var(--cool); }
+.lh.w .lid { color: var(--red); }
+.lname { font-family: var(--f-disp); font-size: 24px; font-weight: 500; }
+.box { border: 1px solid var(--gold); border-radius: 6px; padding: 14px 20px; margin: 12px 0; background: linear-gradient(180deg, rgba(212,175,55,.05), transparent); overflow-x: auto; }
+.box.cool { border-color: var(--cool); background: linear-gradient(180deg, rgba(127,169,196,.05), transparent); }
+.tw { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line-cool); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-cool); }
+th { font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--cool); font-weight: 500; background: rgba(127,169,196,.04); white-space: nowrap; }
+td { color: var(--ink); }
+td.n { font-family: var(--f-mono); color: var(--gold); white-space: nowrap; font-size: 13.5px; }
+td.r { font-family: var(--f-mono); color: var(--dim); font-size: 12.5px; white-space: nowrap; }
+td.g { color: var(--faint); font-size: 14px; font-style: italic; }
+tr:last-child td { border-bottom: 0; }
+tr.key td { background: rgba(212,175,55,.06); }
+.b { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 0 7px; border-radius: 10px; border: 1px solid; white-space: nowrap; }
+.b.i { color: var(--green); border-color: rgba(111,174,134,.5); }
+.b.c { color: var(--gold); border-color: rgba(212,175,55,.5); }
+.b.x { color: var(--red); border-color: rgba(194,84,84,.55); }
+.b.e { color: var(--cool); border-color: rgba(127,169,196,.5); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--dim); margin-top: 14px; }
+pre { margin: 12px 0; padding: 14px 18px; background: var(--card); border: 1px solid var(--line-gold); border-radius: 4px; overflow-x: auto; font-family: var(--f-mono); font-size: 13px; line-height: 1.6; color: var(--ink); }
+pre .k { color: var(--gold); } pre .c { color: var(--faint); }
+.note { color: var(--faint); font-size: 14.5px; font-style: italic; margin: 6px 0 0; }
+.refs p { font-size: 14.5px; color: var(--dim); padding-left: 2em; text-indent: -2em; margin: 0 0 8px; }
+.refs a { color: var(--cool); }
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-gold); font-family: var(--f-mono); font-size: 11.5px; color: var(--faint); letter-spacing: .08em; }
+
+td.m { font-size: 16px; }
+td.lib { font-family: var(--f-mono); color: var(--faint); font-size: 11.5px; }
+.doc { color: var(--faint); font-size: 13.5px; font-style: italic; }
+.dag { margin: 12px 0; border: 1px solid var(--line-cool); border-radius: 4px; padding: 10px; overflow-x: auto;
+       background: linear-gradient(180deg, rgba(127,169,196,.03), transparent); }
+.dag svg { display: block; margin: 0 auto; height: auto; }
+.dag .nd rect { fill: var(--card); stroke-width: 1.3; }
+.dag .nd text { font-family: var(--f-mono); font-size: 12px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.dag .nd.key rect { stroke-width: 2.4; }
+.dag .nd.ax rect { stroke-dasharray: 4 3; }
+.dag .nd.ax text, .dag .nd.df text { fill: var(--dim); }
+.dag .ed { fill: none; stroke: rgba(127,169,196,.38); stroke-width: 1.2; }
+.dag .ah { fill: rgba(127,169,196,.55); }
+.dag .nd.open rect { stroke-dasharray: 4 3; }
+.dag .nd.front rect { filter: drop-shadow(0 0 4px var(--red)); }
+.dag .nd.cond { opacity: .55; }
+.dag .nd.prog rect { rx: 13; }
+.dag .ed.back { stroke: var(--cool); stroke-dasharray: 5 4; stroke-width: 1.4; }
+.dag .ahb { fill: var(--cool); }
+.dag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--f-mono); font-size: 11.5px; color: var(--dim); margin-top: 8px; }
+tr.sub > td { padding: 4px 0 6px 14px; border-left: 2px solid var(--cool); background: rgba(127,169,196,.025); }
+tr.sub details > summary { cursor: pointer; font-size: 14px; color: var(--dim); padding: 4px 8px; list-style-position: inside; }
+tr.sub details[open] > summary { color: var(--cool); }
+tr.sub .tw { margin: 2px 0 0; border: 0; }
+sup.src { font-family: var(--f-mono); font-size: 10px; margin-left: 3px; cursor: help; }
+sup.prog { color: var(--cool); font-size: 11px; margin-left: 2px; cursor: help; }
+sup.src.k { color: var(--green); } sup.src.h { color: var(--gold); } sup.src.e { color: var(--cool); } sup.src.x { color: var(--red); }
+.srcbar { display: inline-flex; width: 140px; height: 8px; border-radius: 4px; overflow: hidden; vertical-align: 0; margin: 0 8px; background: rgba(127,169,196,.15); }
+.srcbar i { display: block; height: 100%; } .srcbar .k { background: var(--green); } .srcbar .h { background: var(--gold); } .srcbar .e { background: var(--cool); } .srcbar .x { background: var(--red); }
+.dag-legend i { display: inline-block; width: 12px; height: 10px; border: 1.5px solid; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<div class="wrap"><header>
+  <div class="tag">SPN v0.3 · 순환 증명 모드</div>
+  <h1>$N\,x\vdash E\,x\vee O\,x$ <em>· 순환 증명</em></h1>
+  <p class="gloss">귀납 규칙 없이, 증명 그래프의 되돌이 간선과 진행점(↻)만으로 성립하는 증명. 모든 순환이 진행점을 지나면 무한 하강으로 건전하다.</p>
+  <div class="legend">
+    <span><span class="b i">I</span> 직관주의</span><span><span class="b c">C</span> LEM·DNE</span><span><span class="b x">AC</span> 선택공리</span><span><span class="b e">Ext</span> T 밖 공리</span><span><span class="b x">✗</span> sorry</span>
+  </div>
+</header>
+<section>
+  <div class="lh m"><span class="lid">M</span><span class="lname">메타층</span></div>
+  <p class="gloss">순환 증명은 "자기 자신을 가정한다". 그래서 M층은 이 순환이 순환 논증이 아니라 무한 하강임을 기계적으로 확인하는 일부터 한다.</p>
+  <div class="tw"><table><thead><tr><th>#</th><th>항목</th><th>값</th><th>근거</th></tr></thead><tbody><tr><td class="n">M0</td><td>형식 매체</td><td>손 증명 · 순환 시퀀트 계산 $\mathsf{LKID}^\omega$ (유한 그래프)</td><td class="r">Brotherston 2005</td></tr><tr><td class="n">M1</td><td>산술 위계</td><td>$\forall x\,(N x\to E x\vee O x)\in\Pi^0_2$ (N·E·O 는 Σ₁ 정의가능)</td><td class="r">—</td></tr><tr class="key"><td class="n">M3.1</td><td>건전성</td><td>전역 추적 조건 — 모든 무한 경로에 진행점을 무한히 지나는 추적이 있음 $\Rightarrow$ 결론 참</td><td class="r">무한 하강 (ℕ 정초)</td></tr><tr><td class="n">M3.2</td><td>번역</td><td>$\mathsf{CA}=\mathsf{PA}$; &nbsp;$\mathsf{C\Sigma_n}\equiv_{\Pi_{n+1}}\mathsf{I\Sigma_{n+1}}$</td><td class="r">Simpson 2017; Das 2020</td></tr></tbody></table></div>
+  <p class="note">렌더러의 린트는 "각 강연결성분에서 진행점 행을 지우면 순환이 사라지는가"만 본다. 이것은 전역 추적 조건의 단일 추적 근사로, 통과하면 충분조건이지만 진짜 조건(추적이 경로마다 달라도 됨)보다 엄격하다.</p>
+  <p class="note auto" data-default="hand"><b>M5′ 검증률</b> (L4 사다리 4행) <span class="srcbar"><i class="h" style="width:100.0%"></i></span><b>0%</b> 커널 검증 &nbsp;|&nbsp; ✓ 커널 0 · ✎ 손 4 · ↗ 외부 0 · ○ 미증명 0</p>
+  <p class="note auto" data-revmath="{&quot;system&quot;: &quot;RCA0&quot;, &quot;why&quot;: &quot;Π⁰₂ 진술 · 순환 증명 안의 논리식이 모두 Σ₁ 이하이므로 CΣ₁ ⊆ IΣ₂ (Das, 2020); 실제로는 Δ₀ 귀납으로 충분&quot;, &quot;ref&quot;: &quot;Das (2020), Thm 7.3; Simpson (2017)&quot;, &quot;kind&quot;: &quot;derived&quot;}"><b>M6 역수학</b> &nbsp;$\mathsf{RCA_0}$ &nbsp;·&nbsp; Π⁰₂ 진술 · 순환 증명 안의 논리식이 모두 Σ₁ 이하이므로 CΣ₁ ⊆ IΣ₂ (Das, 2020); 실제로는 Δ₀ 귀납으로 충분 <span class="doc">— Das (2020), Thm 7.3; Simpson (2017)</span></p>
+  <p class="note auto"><b>M8 순환</b> &nbsp;되돌이 간선 1 (C0→C3) · 강연결성분 1 · 진행점 ↻ C0 — 모든 순환이 진행점을 지나므로 무한 하강 논증으로 건전(단일 추적 근사 검사). 귀납 번역: CA ≡ PA (Simpson, 2017); CΣₙ 와 IΣₙ₊₁ 은 Πₙ₊₁ 정리가 같다 (Das, 2020).</p>
+</section>
+<section>
+  <div class="lh"><span class="lid">L0 · L1</span><span class="lname">틀과 판정</span></div>
+  <div class="box">$$\textbf{L0}\quad\langle\ \mathcal{L}=\mathsf{LKID}^\omega,\ \ T=\{N,E,O\}\ \text{귀납 정의},\ \ \square_{\mathsf{CA}}\ \rangle$$
+  $$\textbf{L1}\quad \mathrm{Th}:\ \ \square_{\mathsf{CA}}\ \big(N\,x\vdash E\,x\vee O\,x\big)\qquad[\,\mathbf{I}\,]$$</div>
+  <div class="tw auto" data-auto="modal"><table><thead><tr><th>양상</th><th>읽기</th><th>논리</th><th>쌍대</th></tr></thead><tbody><tr data-sym="\square_{\mathsf{CA}}"><td class="n">$\square_{\mathsf{CA}}$</td><td>순환 산술 CA 에서 (전역 추적 조건을 만족하는) 순환 증명이 있음</td><td class="r">GL (CA ≡ PA, Simpson 2017)</td><td>—</td></tr></tbody></table></div>
+</section>
+<section>
+  <div class="lh"><span class="lid">L3</span><span class="lname">귀납 정의</span></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>생성 규칙</th><th></th></tr></thead><tbody><tr><td class="n">DN</td><td>$N\,0$; &nbsp;$N\,y\Rightarrow N(sy)$</td><td class="g">자연수</td></tr><tr><td class="n">DE</td><td>$E\,0$; &nbsp;$O\,y\Rightarrow E(sy)$</td><td class="g">짝수</td></tr><tr><td class="n">DO</td><td>$E\,y\Rightarrow O(sy)$</td><td class="g">홀수</td></tr></tbody></table></div>
+</section>
+<section>
+  <div class="lh"><span class="lid">L4</span><span class="lname">순환 사다리 (아래에서 위로)</span></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>진술</th><th>의존</th><th>강도</th></tr></thead><tbody><tr><td class="n">C1<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$\vdash E\,0\vee O\,0$ &nbsp;<span class="doc">(x=0 가지)</span></td><td class="r">DE</td><td><span class="b i">I</span></td></tr><tr><td class="n">C3<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$N\,y\vdash E\,y\vee O\,y$ &nbsp;<span class="doc">(봉오리 · x:=y 로 C0 재사용)</span></td><td class="r">C0</td><td><span class="b i">I</span></td></tr><tr><td class="n">C2<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$N\,y\vdash E(sy)\vee O(sy)$ &nbsp;<span class="doc">(x=sy 가지 · ∨E 후 DO·DE)</span></td><td class="r">C3, DE, DO</td><td><span class="b i">I</span></td></tr><tr class="key"><td class="n">C0<sup class="src h" title="손 증명 · 미검증">✎</sup><sup class="prog" title="진행점: 순환이 이 행을 지날 때마다 측도가 엄격히 줄어든다">↻</sup></td><td>$N\,x\vdash E\,x\vee O\,x$ &nbsp;<span class="doc">(L1 · N x 경우 나눔)</span></td><td class="r">C1, C2, DN</td><td><span class="b i">I</span></td></tr></tbody></table></div>
+</section>
+<section>
+  <div class="lh"><span class="lid">DAG</span><span class="lname">증명 그래프</span></div>
+  <div class="dag"><svg viewBox="0 0 234 224" width="234" style="width:100%;max-width:234px;min-width:234px" role="img" aria-label="순환 증명 그래프 (점선 호 = 되돌이 간선)"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L8,4 L0,8 z"/></marker><marker id="ahb" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0,0 L8,4 L0,8 z"/></marker></defs><path class="ed" d="M29.6,40.0 C29.6,68.5 35.0,68.5 35.0,97.0" marker-end="url(#ah)"/><path class="ed" d="M97.0,40.0 C97.0,68.5 97.0,68.5 97.0,97.0" marker-end="url(#ah)"/><path class="ed" d="M40.4,40.0 C40.4,68.5 89.0,68.5 89.0,97.0" marker-end="url(#ah)"/><path class="ed" d="M159.0,40.0 C159.0,68.5 105.1,68.5 105.1,97.0" marker-end="url(#ah)"/><path class="ed" d="M35.0,126.0 C35.0,154.5 89.0,154.5 89.0,183.0" marker-end="url(#ah)"/><path class="ed" d="M97.0,126.0 C97.0,154.5 97.0,154.5 97.0,183.0" marker-end="url(#ah)"/><path class="ed" d="M159.0,126.0 C159.0,154.5 105.1,154.5 105.1,183.0" marker-end="url(#ah)"/><path class="ed back" d="M120.0,198.0 C198.0,198.0 198.0,26.0 121.0,26.0" marker-end="url(#ahb)"/><g class="nd df"><title>DE</title><rect x="12.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="35.0" y="26.0">DE</text></g><g class="nd"><title>C3: $N\,y\vdash E\,y\vee O\,y$  (봉오리 · x:=y 로 C0 재사용)</title><rect x="74.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="97.0" y="26.0">C3</text></g><g class="nd df"><title>DO</title><rect x="136.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="159.0" y="26.0">DO</text></g><g class="nd"><title>C1: $\vdash E\,0\vee O\,0$  (x=0 가지)</title><rect x="12.0" y="98.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="35.0" y="112.0">C1</text></g><g class="nd"><title>C2: $N\,y\vdash E(sy)\vee O(sy)$  (x=sy 가지 · ∨E 후 DO·DE)</title><rect x="74.0" y="98.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="97.0" y="112.0">C2</text></g><g class="nd df"><title>DN</title><rect x="136.0" y="98.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="159.0" y="112.0">DN</text></g><g class="nd key prog"><title>C0: $N\,x\vdash E\,x\vee O\,x$  (L1 · N x 경우 나눔)</title><rect x="74.0" y="184.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="97.0" y="198.0">C0 ↻</text></g></svg></div><div class="dag-legend"><span><i style="border-color:var(--green)"></i>I</span><span><i style="border-color:var(--gold)"></i>C</span><span><i style="border-color:var(--red)"></i>AC · ✗</span><span><i style="border-color:var(--cool)"></i>Ext</span><span><i style="border-color:var(--cool);border-style:dashed"></i>공리</span><span><i style="border-color:var(--faint)"></i>정의</span><span><i style="border-color:var(--cool);border-radius:10px"></i>↻ 진행점 · 점선 호 = 되돌이</span><span>굵은 테두리 = 핵심 정리 · 화살표 = 의존 → 사용</span></div>
+</section>
+<section>
+  <div class="lh"><span class="lid">L5</span><span class="lname">추적</span></div>
+  <div class="tw"><table><thead><tr><th>경로</th><th>추적</th><th>진행</th></tr></thead><tbody><tr><td class="n">C0 → C2 → C3 → C0</td><td>$N\,x\ \leadsto\ N\,y\ \leadsto\ N\,y\ \leadsto\ N\,x[y/x]$</td><td>C0 에서 $N x$ 를 $x=sy$ 로 펼침 ↻</td></tr><tr class="key"><td class="n">∎</td><td>무한 경로마다 ↻ 를 무한히 지나는 추적 ⟹ $N$ 의 무한 하강 $x\succ y\succ\cdots$ — 불가능</td><td>전역 추적 조건</td></tr></tbody></table></div>
+</section>
+<footer>손 페이지 예시. 문헌 — Brotherston, J. (2005). Cyclic proofs for first-order logic with inductive definitions. TABLEAUX 2005, LNCS 3702, 78–92. https://doi.org/10.1007/11554554_8 · Simpson (2017) · Das (2020).</footer></div>
+</body>
+</html>

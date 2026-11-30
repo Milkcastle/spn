@@ -38,6 +38,31 @@ class Doc(unittest.TestCase):
         svg = spn_doc.r_graph(doc, {})
         self.assertEqual(svg.count('class="ed"'), 4)
 
+    @staticmethod
+    def _lad(rows):
+        return {"sections": [{"blocks": [{"heading": {"lid": "L4", "name": ""}}, {"ladder": {"rows": rows}}]}]}
+
+    def test_cycle(self):
+        rows = [{"id": "b", "stmt": "", "deps": "r", "badge": "I"},
+                {"id": "s", "stmt": "", "deps": "b", "badge": "I"},
+                {"id": "r", "stmt": "", "deps": "s", "badge": "I"}]
+        with self.assertRaisesRegex(ValueError, "순환 논증"):
+            spn_doc.cycle_check(self._lad(rows))
+        rows[2]["progress"] = True
+        st = spn_doc.cycle_check(self._lad(rows))
+        self.assertEqual((st["back"], st["progress"]), ([("r", "b")], ["r"]))
+        self.assertIsNone(spn_doc.cycle_check(self._lad(rows[:2])))
+        self.assertIn('class="ed back"', spn_doc.r_graph(self._lad(rows), {}))
+
+    def test_open_state(self):
+        rows = [{"id": "h", "stmt": "", "badge": "I", "src": "open"},
+                {"id": "g", "stmt": "", "deps": "h", "badge": "I", "src": "open"},
+                {"id": "a", "stmt": "", "badge": "C"},
+                {"id": "t", "stmt": "", "deps": "g, a", "badge": "I"}]
+        st = spn_doc.open_state(self._lad(rows))
+        self.assertEqual((st["holes"], st["front"], st["cond"], st["bound"]), (["h", "g"], ["h"], ["t"], "C"))
+        self.assertIsNone(spn_doc.open_state(self._lad(rows[2:3])))
+
     def test_modal_lint(self):
         doc = {"header": {"h1": "x"}, "sections": [{"blocks": [{"box": ["$\\square_T p\\to\\Diamond_T p$"]}]}]}
         with self.assertRaisesRegex(ValueError, "미선언.*□_T"):

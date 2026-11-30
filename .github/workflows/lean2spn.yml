@@ -24,6 +24,7 @@ jobs:
           lake env lean Examples/Sqrt2.lean
           lake env lean Examples/Sqrt2b.lean
           lake env lean Examples/Classes.lean > /dev/null
+          lake env lean Examples/Draft.lean > /dev/null
       - name: Python deps
         run: python3 -m pip install --quiet pyyaml
       - name: Test renderer (lean2tex, SPN/1.0, docs in sync)
@@ -36,6 +37,8 @@ jobs:
           python3 render/spn_compare.py out/sqrt2.spn.yaml out/sqrt2b.spn.yaml \
             --names "A · 유계 귀납 (Sqrt2)" "B · 배중률 + 정초 귀납 (Sqrt2b)" \
             --yaml out/sqrt2-compare.yaml -o out/sqrt2-compare.html
+      - name: Draft with sorry (incomplete mode)
+        run: python3 render/spn_render.py out/draft.spn.json --yaml out/draft.spn.yaml -o out/draft.spn.html
       - name: Dump full SPN JSON
         run: for f in out/*.spn.json; do echo "== $f"; cat "$f"; echo; done
       - name: Show meta layer

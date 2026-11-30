@@ -44,6 +44,8 @@ structure Decl where
   axioms : Array String
   uses   : Array String   -- 로컬 선언 의존
   steps  : Array Step
+  hole   : Bool := false  -- 본문이 sorryAx 를 직접 씀 (✗ 의 출처)
+  base   : String := ""   -- sorry 를 무시한 강도 (미완성 모드의 하한)
   deriving ToJson
 
 /-- 대상과 같은 모듈(`home`; 현재 파일이면 none)에서 선언된 사용자 상수인가.
@@ -83,8 +85,8 @@ def choiceLike : List Name :=
   [``Classical.choice, ``Classical.choose, ``Classical.indefiniteDescription,
    ``Classical.epsilon, ``Classical.choose_spec, ``Classical.axiomOfChoice]
 
-def badgeOf (env : Environment) (c : Name) (axs : Array Name) : String :=
-  if axs.contains ``sorryAx then "✗" else
+def badgeOf (env : Environment) (c : Name) (axs : Array Name) (ignoreSorry := false) : String :=
+  if !ignoreSorry && axs.contains ``sorryAx then "✗" else
   let found := classicalReach env c
   if choiceLike.any found.contains then "AC"
   else if !found.isEmpty then "C" else "I"
@@ -203,7 +205,8 @@ def mkDecl (target c : Name) : MetaM Decl := do
   let uses := (usedConsts ci).filter (fun d => isLocal env d (env.getModuleIdxFor? target) && d != c) |>.map (·.toString)
   return { name := c.toString, layer, kind, stmt := ← pp ci.type,
            doc := ← findDocString? env c, badge := badgeOf env c axs,
-           axioms := axs.map (·.toString), uses, steps }
+           axioms := axs.map (·.toString), uses, steps,
+           hole := (usedConsts ci).contains ``sorryAx, base := badgeOf env c axs true }
 
 def build (target : Name) : MetaM Json := do
   let env ← getEnv

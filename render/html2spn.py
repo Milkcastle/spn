@@ -96,6 +96,7 @@ def heading(n: Node) -> dict:
     return {"heading": h}
 
 
+_PROG = '<sup class="prog" title="진행점: 순환이 이 행을 지날 때마다 측도가 엄격히 줄어든다">↻</sup>'
 _SRC = re.compile(r'<sup class="src [khex]" title="[^"]*"(?: data-src="(\w+)")?>.</sup>')
 
 
@@ -151,7 +152,10 @@ def table(n: Node) -> dict:
             if not bds or re.sub(r"\{\{.+?\}\}", "", cells[3][1]).strip():
                 break
             ms = _SRC.search(cells[0][1])
-            r = {"id": _SRC.sub("", cells[0][1]), "stmt": cells[1][1], "deps": cells[2][1],
+            idc = cells[0][1]
+            prog = _PROG in idc
+            idc = idc.replace(_PROG, "")
+            r = {"id": _SRC.sub("", idc), "stmt": cells[1][1], "deps": cells[2][1],
                  "badge": bds[0] if len(bds) == 1 else bds}
             if len(cells) > 4:
                 r["extra"] = [v if cl == cols[4 + i] else {"c": cl, "v": v} for i, (cl, v) in enumerate(cells[4:])]
@@ -159,6 +163,8 @@ def table(n: Node) -> dict:
                 r["key"] = True
             if ms and ms.group(1):
                 r["src"] = ms.group(1)
+            if prog:
+                r["progress"] = True
             rows.append(r)
         else:
             lad = {"rows": rows}

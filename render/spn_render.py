@@ -115,8 +115,9 @@ def to_doc(spn: dict, meta: dict, use_tex: bool = True) -> dict:
     def lrow(d: dict, key: bool = False) -> dict:
         doc = f'<div class="doc">{esc(d["doc"].strip())}</div>' if d.get("doc") else ""
         return {"id": esc(short(d["name"])), "stmt": r.m(d["stmt"]) + doc,
-                "deps": esc(", ".join(short(u) for u in d["uses"]) or "—"), "badge": d["badge"], "key": key,
-                **({"src": "open"} if d["badge"] == "✗" else {})}
+                "deps": esc(", ".join(short(u) for u in d["uses"]) or "—"), "key": key,
+                "badge": [d["base"], "✗"] if d["badge"] == "✗" and d.get("base") else d["badge"],
+                **({"src": "open"} if d.get("hole", d["badge"] == "✗") else {})}
     if by.get("L3"):
         sections.append(sec("L3", LAYER_NAME["L3"], {"table": {"head": ["id", "정의"], "cols": ["n", "m"],
                         "rows": [[esc(short(d["name"])), r.m(d["stmt"])] for d in by["L3"]]}}))

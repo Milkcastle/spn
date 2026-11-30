@@ -63,12 +63,19 @@ td.lib { font-family: var(--f-mono); color: var(--faint); font-size: 11.5px; }
 .dag .nd.ax text, .dag .nd.df text { fill: var(--dim); }
 .dag .ed { fill: none; stroke: rgba(127,169,196,.38); stroke-width: 1.2; }
 .dag .ah { fill: rgba(127,169,196,.55); }
+.dag .nd.open rect { stroke-dasharray: 4 3; }
+.dag .nd.front rect { filter: drop-shadow(0 0 4px var(--red)); }
+.dag .nd.cond { opacity: .55; }
+.dag .nd.prog rect { rx: 13; }
+.dag .ed.back { stroke: var(--cool); stroke-dasharray: 5 4; stroke-width: 1.4; }
+.dag .ahb { fill: var(--cool); }
 .dag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--f-mono); font-size: 11.5px; color: var(--dim); margin-top: 8px; }
 tr.sub > td { padding: 4px 0 6px 14px; border-left: 2px solid var(--cool); background: rgba(127,169,196,.025); }
 tr.sub details > summary { cursor: pointer; font-size: 14px; color: var(--dim); padding: 4px 8px; list-style-position: inside; }
 tr.sub details[open] > summary { color: var(--cool); }
 tr.sub .tw { margin: 2px 0 0; border: 0; }
 sup.src { font-family: var(--f-mono); font-size: 10px; margin-left: 3px; cursor: help; }
+sup.prog { color: var(--cool); font-size: 11px; margin-left: 2px; cursor: help; }
 sup.src.k { color: var(--green); } sup.src.h { color: var(--gold); } sup.src.e { color: var(--cool); } sup.src.x { color: var(--red); }
 .srcbar { display: inline-flex; width: 140px; height: 8px; border-radius: 4px; overflow: hidden; vertical-align: 0; margin: 0 8px; background: rgba(127,169,196,.15); }
 .srcbar i { display: block; height: 100%; } .srcbar .k { background: var(--green); } .srcbar .h { background: var(--gold); } .srcbar .e { background: var(--cool); } .srcbar .x { background: var(--red); }
@@ -179,6 +186,32 @@ def src_share(doc: dict) -> str | None:
             f'<b>{100 * cnt["kernel"] / n:.0f}%</b> 커널 검증 &nbsp;|&nbsp; {parts}</p>')
 
 
+PROG = '<sup class="prog" title="진행점: 순환이 이 행을 지날 때마다 측도가 엄격히 줄어든다">↻</sup>'
+
+
+def r_open(doc: dict) -> str | None:
+    st = open_state(doc)
+    if not st:
+        return None
+    nh, nc = len(st["holes"]), len(st["cond"])
+    bound = f'{{{{{st["bound"]}}}}}' if st["bound"] else "{{I}}"
+    return inline(f'<p class="note auto"><b>M7 미완성</b> &nbsp;○ 구멍 {nh} · 전선(지금 착수 가능) '
+                  f'<b>{", ".join(st["front"])}</b> · 조건부 정리 {nc}/{st["n"]} '
+                  f'— 지금까지 쓴 원리의 강도 하한 {bound} (구멍을 채우는 방식에 따라 올라갈 수 있음). 그 전까지 M3의 "증명됨"은 '
+                  f'"구멍 ⊢ 결론"(조건부)으로만 읽는다.</p>')
+
+
+def r_cycle(doc: dict) -> str | None:
+    st = cycle_check(doc)
+    if not st:
+        return None
+    back = ", ".join(f"{a}→{b}" for a, b in st["back"])
+    return inline(f'<p class="note auto"><b>M8 순환</b> &nbsp;되돌이 간선 {len(st["back"])} ({back}) · '
+                  f'강연결성분 {len(st["sccs"])} · 진행점 ↻ {", ".join(st["progress"])} — 모든 순환이 진행점을 지나므로 '
+                  f'무한 하강 논증으로 건전(단일 추적 근사 검사). 귀납 번역: CA ≡ PA (Simpson, 2017); '
+                  f'CΣₙ 와 IΣₙ₊₁ 은 Πₙ₊₁ 정리가 같다 (Das, 2020).</p>')
+
+
 def r_revmath(doc: dict) -> str | None:
     rv = doc.get("revmath")
     if not rv:
@@ -254,7 +287,7 @@ def r_ladder(doc: dict, b: dict) -> str:
     for r in b["rows"]:
         bd = r.get("badge")
         rows.append({"key": r.get("key", False),
-                     "cells": [r["id"] + src_mark(doc, r), r["stmt"], r.get("deps", "—"),
+                     "cells": [r["id"] + src_mark(doc, r) + (PROG if r.get("progress") else ""), r["stmt"], r.get("deps", "—"),
                                "".join(badge(x) for x in ([bd] if isinstance(bd, str) else bd or []))]
                               + r.get("extra", [])})
     return r_table({"head": b.get("head", LADDER_HEAD), "cols": ["n", "", "r", ""] + b.get("extra_cols", []),
@@ -302,7 +335,9 @@ def collect_graph(doc: dict) -> tuple[dict, list[tuple[str, str]]]:
                 for r in b["ladder"]["rows"]:
                     bd = r.get("badge")
                     nodes[plain(r["id"])] = {"kind": "th", "badge": bd[-1] if isinstance(bd, list) else bd, "key": r.get("key", False),
-                                             "tip": plain(r["stmt"]), "deps_raw": r.get("deps", "")}
+                                             "tip": plain(r["stmt"]), "deps_raw": r.get("deps", ""),
+                                             "src": row_src(doc, r), "progress": bool(r.get("progress")),
+                                             "badges": badges_of(r)}
     ids = set(nodes) | set(known)
     edges: list[tuple[str, str]] = []
     for nid, n in list(nodes.items()):
@@ -313,6 +348,92 @@ def collect_graph(doc: dict) -> tuple[dict, list[tuple[str, str]]]:
                 if d not in nodes:
                     nodes[d] = {"kind": known[d], "badge": None, "key": False, "tip": "", "deps_raw": ""}
     return nodes, edges
+
+
+def split_back(nodes: dict, edges: list[tuple[str, str]]) -> tuple[list, list]:
+    """되돌이 간선 = 같은 강연결성분 안에서 문서 순서를 거스르는 간선 (봉오리 → 동반자).
+    모든 순환은 선형 순서를 한 번은 거슬러야 하므로 나머지는 DAG."""
+    order = {n: i for i, n in enumerate(nodes)}
+    comp = {n: k for k, c in enumerate(sccs(nodes, edges)) for n in c}
+    back = [(a, b) for a, b in edges if a in comp and comp.get(b) == comp[a] and order[a] >= order[b]]
+    return [e for e in edges if e not in back], back
+
+
+def sccs(nodes, edges) -> list[list[str]]:
+    """타잔 강연결성분 (크기 ≥ 2 또는 자기 고리)."""
+    succ: dict[str, list[str]] = {n: [] for n in nodes}
+    for a, b in edges:
+        succ[a].append(b)
+    idx, low, on, st, out, c = {}, {}, set(), [], [], [0]
+
+    def go(v):
+        idx[v] = low[v] = c[0]; c[0] += 1; st.append(v); on.add(v)
+        for w in succ[v]:
+            if w not in idx:
+                go(w); low[v] = min(low[v], low[w])
+            elif w in on:
+                low[v] = min(low[v], idx[w])
+        if low[v] == idx[v]:
+            comp = []
+            while True:
+                w = st.pop(); on.discard(w); comp.append(w)
+                if w == v:
+                    break
+            if len(comp) > 1 or v in succ[v]:
+                out.append(comp)
+
+    for v in nodes:
+        if v not in idx:
+            go(v)
+    return out
+
+
+def cycle_check(doc: dict) -> dict | None:
+    """순환 증명의 건전성 (단일 추적 근사): 모든 순환이 진행점(progress) 행을 지나야 한다.
+    ⟺ 각 강연결성분에서 진행점을 지운 부분그래프가 비순환. 위반 = 순환 논증 → ValueError."""
+    nodes, edges = collect_graph(doc)
+    comps = sccs(nodes, edges)
+    if not comps:
+        return None
+    for comp in comps:
+        keep = {n for n in comp if not nodes[n].get("progress")}
+        sub = [(a, b) for a, b in edges if a in keep and b in keep]
+        if sccs({n: 1 for n in keep}, sub):
+            raise ValueError(f"순환 논증: {', '.join(sorted(comp))} 의 순환 중 진행점(progress)을 지나지 않는 것이 있다")
+    _, back = split_back(nodes, edges)
+    return {"sccs": comps, "back": back,
+            "progress": sorted(n for c in comps for n in c if nodes[n].get("progress"))}
+
+
+BADGE_RANK = {"I": 0, "C": 1, "AC": 2}
+
+
+def open_state(doc: dict) -> dict | None:
+    """미완성 모드: ○(open) 행 = 구멍. 전선 = 의존이 모두 닫힌 구멍. 조건부 = 구멍에 (전이적으로) 의존."""
+    nodes, edges = collect_graph(doc)
+    holes = [n for n, d in nodes.items() if d.get("src") == "open"]
+    if not holes:
+        return None
+    preds: dict[str, set[str]] = {n: set() for n in nodes}
+    for a, b in edges:
+        preds[b].add(a)
+    memo: dict[str, bool] = {}
+
+    def tainted(n: str, seen=frozenset()) -> bool:
+        if n in memo:
+            return memo[n]
+        if n in seen:
+            return False
+        r = any(nodes[p].get("src") == "open" or tainted(p, seen | {n}) for p in preds[n])
+        memo[n] = r
+        return r
+
+    front = [h for h in holes if not tainted(h)]
+    cond = [n for n, d in nodes.items() if d["kind"] == "th" and d.get("src") != "open" and tainted(n)]
+    ths = [d for d in nodes.values() if d["kind"] == "th"]
+    worst = max((BADGE_RANK.get(b, -1) for d in ths for b in d.get("badges", [])), default=-1)
+    return {"holes": holes, "front": front, "cond": cond, "n": len(ths),
+            "bound": {v: k for k, v in BADGE_RANK.items()}.get(worst)}
 
 
 def layout(nodes: dict, edges: list[tuple[str, str]]) -> tuple[dict, dict]:
@@ -388,18 +509,22 @@ BADGE_STROKE = {"I": "var(--green)", "C": "var(--gold)", "AC": "var(--red)", "�
 
 
 def r_graph(doc: dict, b: dict) -> str:
-    nodes, edges = collect_graph(doc)
+    nodes, all_edges = collect_graph(doc)
     if not nodes:
         return ""
+    edges, back = split_back(nodes, all_edges)
+    ost = open_state(doc) or {"holes": [], "front": [], "cond": []}
     _, lay = layout(nodes, edges)
     rows = lay["rows"]
     H, VG, HG, PAD = 28.0, 58.0, 16.0, 12.0
     widths = [sum(node_w(n) for n in row) + HG * (len(row) - 1) for row in rows]
-    W = max(widths) + 2 * PAD
+    W = max(widths) + 2 * PAD + (26 + 14 * len(back) if back else 0)
     xy: dict[str, tuple[float, float]] = {}
     for li, row in enumerate(rows):
         x = PAD + (W - 2 * PAD - widths[li]) / 2
         y = PAD + li * (H + VG) + H / 2
+        if back:
+            x -= (26 + 14 * len(back)) / 2
         for n in row:
             w = node_w(n)
             xy[n] = (x + w / 2, y)
@@ -408,7 +533,9 @@ def r_graph(doc: dict, b: dict) -> str:
     out = [f'<svg viewBox="0 0 {W:.0f} {Ht:.0f}" width="{W:.0f}" style="width:100%;max-width:{W:.0f}px;min-width:{min(W, 560):.0f}px" role="img" '
            f'aria-label="{html.escape(b.get("title", "의존 그래프"))}">',
            '<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">'
-           '<path class="ah" d="M0,0 L8,4 L0,8 z"/></marker></defs>']
+           '<path class="ah" d="M0,0 L8,4 L0,8 z"/></marker>'
+           '<marker id="ahb" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">'
+           '<path class="ahb" d="M0,0 L8,4 L0,8 z"/></marker></defs>']
     chains = lay["chains"]
     hops = {e: [e[0], *chains.get(e, []), e[1]] for e in edges}
     # 간선 끝점을 노드 폭에 고르게 분산 (첫·마지막 경유점의 x 순서대로)
@@ -436,18 +563,28 @@ def r_graph(doc: dict, b: dict) -> str:
                 my = (y0 + y1) / 2
                 d += f" C{x0:.1f},{my:.1f} {x1:.1f},{my:.1f} {x1:.1f},{y1:.1f}"
         out.append(f'<path class="ed" d="{d}" marker-end="url(#ah)"/>')
+    # 되돌이 간선 (순환 증명): 오른쪽 바깥으로 돌아 올라가는 호
+    for k, (a, c) in enumerate(back):
+        xa, ya = xy[a]
+        xc, yc = xy[c]
+        ra, rc = xa + node_w(a) / 2, xc + node_w(c) / 2
+        gx = max(x_ + node_w(n_) / 2 for n_, (x_, _) in xy.items()) + 16 + 14 * k
+        out.append(f'<path class="ed back" d="M{ra:.1f},{ya:.1f} C{gx:.1f},{ya:.1f} {gx:.1f},{yc:.1f} {rc + 1:.1f},{yc:.1f}" '
+                   f'marker-end="url(#ahb)"/>')
     for n, (x, y) in xy.items():
         if is_virtual(n):
             continue
         d = nodes[n]
         w = node_w(n)
-        cls = "nd" + (" key" if d["key"] else "") + (f' {d["kind"]}' if d["kind"] != "th" else "")
+        cls = "nd" + (" key" if d["key"] else "") + (f' {d["kind"]}' if d["kind"] != "th" else "") + \
+            (" open" if n in ost["holes"] else "") + (" front" if n in ost["front"] else "") + \
+            (" cond" if n in ost["cond"] else "") + (" prog" if d.get("progress") else "")
         stroke = BADGE_STROKE.get(d["badge"], "var(--gold)") if d["kind"] == "th" else \
             ("var(--cool)" if d["kind"] == "ax" else "var(--faint)")
         tip = html.escape(f'{n}: {d["tip"]}' if d["tip"] else n)
         out.append(f'<g class="{cls}"><title>{tip}</title>'
                    f'<rect x="{x - w / 2:.1f}" y="{y - H / 2:.1f}" width="{w:.1f}" height="{H:.0f}" rx="6" '
-                   f'style="stroke:{stroke}"/><text x="{x:.1f}" y="{y:.1f}">{html.escape(n)}</text></g>')
+                   f'style="stroke:{stroke}"/><text x="{x:.1f}" y="{y:.1f}">{html.escape(n)}{" ↻" if d.get("progress") else ""}</text></g>')
     out.append("</svg>")
     legend = ('<div class="dag-legend">'
               '<span><i style="border-color:var(--green)"></i>I</span>'
@@ -456,6 +593,11 @@ def r_graph(doc: dict, b: dict) -> str:
               '<span><i style="border-color:var(--cool)"></i>Ext</span>'
               '<span><i style="border-color:var(--cool);border-style:dashed"></i>공리</span>'
               '<span><i style="border-color:var(--faint)"></i>정의</span>'
+              + ('<span><i style="border-color:var(--red);border-style:dashed"></i>○ 구멍</span>'
+                 '<span><i style="border-color:var(--red);box-shadow:0 0 4px var(--red)"></i>전선 (바로 착수)</span>'
+                 '<span><i style="border-color:var(--faint);opacity:.5"></i>조건부</span>' if ost["holes"] else "")
+              + ('<span><i style="border-color:var(--cool);border-radius:10px"></i>↻ 진행점 · 점선 호 = 되돌이</span>'
+                 if back else "") +
               '<span>굵은 테두리 = 핵심 정리 · 화살표 = 의존 → 사용</span></div>')
     return f'<div class="dag">{"".join(out)}</div>{legend}'
 
@@ -506,6 +648,7 @@ def _lid(sec: dict) -> str:
 
 def render(doc: dict) -> str:
     used = modal_lint(doc)
+    cycle_check(doc)
     secs = doc.get("sections", [])
     l0 = next((i for i, s in enumerate(secs) if "L0" in _lid(s)),
               next((i for i, s in enumerate(secs) if "L1" in _lid(s)), 0))
@@ -519,6 +662,8 @@ def render(doc: dict) -> str:
             parts.append(share)
         if i == m_sec and doc.get("revmath"):
             parts.append(r_revmath(doc))
+        if i == m_sec:
+            parts += [x for x in (r_open(doc), r_cycle(doc)) if x]
         if doc.get("modal") and i == l0:
             parts.append(r_modal(doc, used))
         inner = "\n  ".join(parts)
