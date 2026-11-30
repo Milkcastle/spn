@@ -30,6 +30,8 @@ jobs:
           for f in out/*.spn.json; do
             python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(sys.argv[1], json.dumps(d['meta'], ensure_ascii=False, indent=1))" "$f"
           done
+      - name: Dump full SPN JSON
+        run: for f in out/*.spn.json; do echo "== $f"; cat "$f"; echo; done
       - uses: actions/upload-artifact@v4
         with:
           name: spn-sqrt2
