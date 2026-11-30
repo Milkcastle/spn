@@ -1,0 +1,28 @@
+# 역수학 DB — 2계 산술 언어로 옮긴 정리가 RCA₀ 위에서 어느 체계와 동치인가 (Big Five).
+# 출처: Simpson, S. G. (2009). Subsystems of second order arithmetic (2nd ed.). Cambridge University Press.
+#       https://doi.org/10.1017/CBO9780511581007  (1장 개관에 결과 목록; 절 번호는 판마다 달라 적지 않음)
+# 키: 대표 이름 + Lean/Mathlib 이름(lean). system 은 "RCA₀ 위에서 동치" (RCA₀ 는 "증명 가능").
+# 형식화가 원래 명제와 정확히 같은 꼴인지는 따로 확인해야 한다 → 렌더러가 "이름 일치" 라고 표시.
+systems:
+  RCA0:  {tex: "\\mathsf{RCA_0}",        ordinal: "ω^ω",   note: "계산 가능 수학"}
+  WKL0:  {tex: "\\mathsf{WKL_0}",        ordinal: "ω^ω",   note: "약한 쾨니히 보조정리 · 컴팩트성"}
+  ACA0:  {tex: "\\mathsf{ACA_0}",        ordinal: "ε₀",    note: "산술적 내포 · 순차 컴팩트성"}
+  ATR0:  {tex: "\\mathsf{ATR_0}",        ordinal: "Γ₀",    note: "산술적 초한 귀납"}
+  PI11CA0: {tex: "\\Pi^1_1\\text{-}\\mathsf{CA_0}", ordinal: "ψ(Ω_ω)", note: "Π¹₁ 내포"}
+results:
+  - {name: 중간값 정리, system: RCA0, lean: [intermediate_value_Icc, intermediate_value_Icc']}
+  - {name: 베르 범주 정리 (완비 가분 거리공간), system: RCA0, lean: [BaireSpace.of_pseudoEMetricSpace_completeSpace]}
+  - {name: "하이네–보렐 ([0,1] 가산 덮개)", system: WKL0, lean: [isCompact_Icc]}
+  - {name: 브라우어 고정점 정리, system: WKL0, lean: []}
+  - {name: 괴델 완전성 정리 (가산 언어), system: WKL0, lean: []}
+  - {name: "페아노 존재 정리 (상미분방정식)", system: WKL0, lean: []}
+  - {name: "가산 가환환의 소 아이디얼 존재", system: WKL0, lean: []}
+  - {name: "한–바나흐 (가분 공간)", system: WKL0, lean: []}
+  - {name: "볼차노–바이어슈트라스", system: ACA0, lean: [tendsto_subseq_of_bounded, tendsto_subseq_of_frequently_bounded]}
+  - {name: 쾨니히 보조정리, system: ACA0, lean: []}
+  - {name: "램지 정리 (지수 ≥ 3)", system: ACA0, lean: []}
+  - {name: "가산 벡터공간의 기저 존재", system: ACA0, lean: []}
+  - {name: "가산 가환환의 극대 아이디얼 존재", system: ACA0, lean: []}
+  - {name: "가산 정렬 순서의 비교 가능성", system: ATR0, lean: []}
+  - {name: "완전집합 정리 (닫힌 집합)", system: ATR0, lean: []}
+  - {name: "칸토어–벤딕슨 (닫힌 집합)", system: PI11CA0, lean: []}

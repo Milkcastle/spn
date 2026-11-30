@@ -13,6 +13,10 @@ header:
     - 선택공리
   - - Ext
     - 해석 의존
+revmath:
+  system: null
+  why: "고차 양상 논리(HOML) 진술 — 2계 산술 언어 밖이라 역수학 위계에 놓을 대상이 아님"
+  kind: n/a
 modal:
 - sym: \square
   reading: 필연 (모든 접근 가능 세계에서 참) — 증명 가능성이 아님

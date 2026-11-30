@@ -16,6 +16,11 @@ header:
   - - ✗
     - sorry
 provenance: kernel        # L4.0–L4.3·Th 는 Examples/Sqrt2.lean 에서 CI 커널 검증
+revmath:
+  system: RCA0
+  why: "Π⁰₁ 진술 · M2 = IΣ₁ (손 분석: L4.3 의 Π₁-Ind 1회) ⊆ RCA₀ ⟹ RCA₀ 에서 증명 가능 (상한)"
+  ref: RCA₀ 는 IΣ₁ 위에서 Π¹₁-보존적 (Simpson, 2009, IX장)
+  kind: derived
 modal:
 - sym: \square
   reading: $\mathrm{Prov}_{\mathsf{PA}}$ — PA에서 증명 가능

@@ -34,7 +34,7 @@ jobs:
       - name: Dump full SPN JSON
         run: cat out/flt4.spn.json
       - name: Show meta layer
-        run: python3 -c "import json; d=json.load(open('out/flt4.spn.json')); print(json.dumps({k:d['meta']['auto'].get(k) for k in ('vector','scan','inductions','caveats')}, ensure_ascii=False)); print([x['name'] for x in d['decls']])"
+        run: python3 -c "import json; d=json.load(open('out/flt4.spn.json')); print(json.dumps({k:d['meta']['auto'].get(k) for k in ('class','analytic','vector','scan','inductions','caveats')}, ensure_ascii=False)); print([x['name'] for x in d['decls']])"
       - uses: actions/upload-artifact@v4
         with:
           name: spn-flt4

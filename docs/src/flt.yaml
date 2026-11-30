@@ -13,6 +13,11 @@ header:
     - 선택공리
   - - Ext
     - 블랙박스 인용
+revmath:
+  system: null
+  why: "Π⁰₁ 진술. 와일스 증명의 최소 체계는 미상. 유한 차수 산술로 충분 (McLarty, 2020) · EFA 충분은 추측 (Friedman) → RCA₀/WKL₀/ACA₀ 어디에 놓일지 미상"
+  ref: 'McLarty, C. (2020). The large structures of Grothendieck founded on finite-order arithmetic. <i>The Review of Symbolic Logic, 13</i>(2), 296–325. <a href="https://doi.org/10.1017/S1755020319000340" style="color:var(--cool)">doi</a>'
+  kind: unknown
 modal:
 - sym: \square
   reading: $\mathrm{Prov}_{\mathsf{FOA}}$ — 1차 산술(지수 포함)에서 증명 가능

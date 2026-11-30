@@ -23,6 +23,7 @@ usage:
   footer: "…"
   modal: [{sym: "\\square_T", reading: "Prov_T", logic: GL}, …]   # 쓰인 □·◇ 는 모두 선언 (린트)
   provenance: hand | kernel | cite        # ladder 행 기본 출처 (행마다 src: 로 덮어씀)
+  revmath: {system: RCA0|WKL0|ACA0|ATR0|PI11CA0|null, why, ref, kind}   # M6 (render/revmath.py)
 셀·문장 안에서 {{I}} {{C}} {{AC}} {{Ext}} {{✗}} 는 배지로 바뀐다. 그 밖의 인라인 HTML·$TeX$ 는 그대로 둔다.
 """
 from __future__ import annotations
@@ -176,6 +177,18 @@ def src_share(doc: dict) -> str | None:
     return (f'<p class="note auto"{attr("data-default", doc.get("provenance"))}><b>M5′ 검증률</b> '
             f'(L4 사다리 {n}행) <span class="srcbar">{bar}</span>'
             f'<b>{100 * cnt["kernel"] / n:.0f}%</b> 커널 검증 &nbsp;|&nbsp; {parts}</p>')
+
+
+def r_revmath(doc: dict) -> str | None:
+    rv = doc.get("revmath")
+    if not rv:
+        return None
+    from revmath import system_tex
+    sysm = f'${system_tex(rv["system"])}$' if rv.get("system") else "<b>미상</b>"
+    ref = f' <span class="doc">— {inline(rv["ref"])}</span>' if rv.get("ref") else ""
+    data = html.escape(json.dumps(rv, ensure_ascii=False), quote=True)
+    return (f'<p class="note auto" data-revmath="{data}"><b>M6 역수학</b> &nbsp;{sysm} &nbsp;·&nbsp; '
+            f'{inline(rv.get("why", ""))}{ref}</p>')
 
 
 # ── 양상 연산자 선언 · 린트 ───────────────────────────────────
@@ -504,6 +517,8 @@ def render(doc: dict) -> str:
         parts = [r_block(doc, b) for b in sec.get("blocks", [])]
         if i == m_sec and share:
             parts.append(share)
+        if i == m_sec and doc.get("revmath"):
+            parts.append(r_revmath(doc))
         if doc.get("modal") and i == l0:
             parts.append(r_modal(doc, used))
         inner = "\n  ".join(parts)

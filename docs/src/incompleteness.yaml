@@ -13,6 +13,11 @@ header:
     - 선택공리
   - - Ext
     - 블랙박스 인용
+revmath:
+  system: RCA0
+  why: "형식화된 G2 (Con(T) → ¬Prov_T(⌜Con_T⌝)) 는 Π⁰₁ 이고 M2 = EA 에서 증명 ⊆ RCA₀ ⟹ RCA₀ 에서 증명 가능 (상한)"
+  ref: RCA₀ 는 IΣ₁ 위에서 Π¹₁-보존적 (Simpson, 2009, IX장)
+  kind: derived
 modal:
 - sym: \square
   reading: $\mathrm{Prov}_T(\ulcorner\cdot\urcorner)$ — $T$ 에서 증명 가능

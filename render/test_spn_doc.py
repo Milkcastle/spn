@@ -20,7 +20,7 @@ class Doc(unittest.TestCase):
             doc = spn_doc.load(src)
             again = convert(spn_doc.render(doc))
             self.assertEqual(again["sections"], doc["sections"], src.name)
-            for k in ("modal", "provenance"):
+            for k in ("modal", "provenance", "revmath"):
                 self.assertEqual(again.get(k), doc.get(k), f"{src.name}: {k}")
 
     def test_layout(self):

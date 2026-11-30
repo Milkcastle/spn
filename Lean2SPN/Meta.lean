@@ -126,6 +126,58 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
         return ← classify (← whnfCore e') (fuel - 1)
     return none
 
+/-- 2계 대상: `Set ℕ`, `ℕ → ℕ`, `ℕ → Prop`, `ℕ → Bool`, `ℝ`(코시 열 = 집합으로 부호화). -/
+def isSecondOrder (ty : Expr) : Bool :=
+  let ty := ty.consumeMData
+  (ty.isAppOfArity ``Set 1 && isNat ty.appArg!) || ty.isConstOf `Real ||
+  (match ty with
+   | .forallE _ d b _ => isNat d && !b.hasLooseBVars && (isNat b || b.isProp || b.isConstOf ``Bool)
+   | _ => false)
+
+/-- 해석적 위계. (0, _) = 산술, (n, true) = Σ¹ₙ, (n, false) = Π¹ₙ. 수 양화사는 흡수 (형식 기준).
+    `none` = 2계 산술 언어로 못 옮김. -/
+partial def classifyA (e : Expr) (fuel : Nat := 8) : MetaM (Option (Nat × Bool)) := do
+  let e := e.consumeMData
+  if (← classify e).isSome then return some (0, false)
+  let join (a b : Nat × Bool) : Nat × Bool :=
+    if a.1 > b.1 then a else if b.1 > a.1 then b
+    else if a.2 == b.2 then a else (a.1 + 1, false)
+  let neg (a : Nat × Bool) : Nat × Bool := (a.1, !a.2)
+  let quant (sigma : Bool) (a : Nat × Bool) : Nat × Bool :=
+    if a.1 == 0 then (1, sigma) else if a.2 == sigma then a else (a.1 + 1, sigma)
+  if e.isAppOfArity ``Not 1 then
+    return (← classifyA e.appArg!).map neg
+  if e.isAppOfArity ``And 2 || e.isAppOfArity ``Or 2 then
+    let some a ← classifyA e.appFn!.appArg! | return none
+    let some b ← classifyA e.appArg! | return none
+    return some (join a b)
+  if e.isAppOfArity ``Exists 2 then
+    let args := e.getAppArgs
+    let ty := args[0]!
+    unless isNat ty || isSecondOrder ty do return none
+    match args[1]!.consumeMData with
+    | .lam n t b bi =>
+      return ← withLocalDecl n bi t fun x => do
+        let some a ← classifyA (b.instantiate1 x) | return none
+        return some (if isNat ty then a else quant true a)
+    | _ => return none
+  match e with
+  | .forallE n ty b bi =>
+    if b.hasLooseBVars then
+      unless isNat ty || isSecondOrder ty do return none
+      withLocalDecl n bi ty fun x => do
+        let some a ← classifyA (b.instantiate1 x) | return none
+        return some (if isNat ty then a else quant false a)
+    else
+      let some a ← classifyA ty | return none
+      let some c ← classifyA b | return none
+      return some (join (neg a) c)
+  | _ =>
+    if fuel > 0 && e.getAppFn.isConst then
+      if let some e' ← unfoldDefinition? e then
+        return ← classifyA (← whnfCore e') (fuel - 1)
+    return none
+
 /-- ℕ 귀납 소거자. `induction` 전술은 `Nat.rec` 이 아니라 `@[induction_eliminator]`
     (예: `Nat.rec` 의 `n + 1` 판본)을 쓸 수 있으므로 이름 목록으로 잡는다. -/
 def natElims : List String :=
@@ -280,6 +332,9 @@ def reflectionNeed (c : Option Lv) (T : String) : String × String :=
 def buildMeta (target : Name) (locals : Array Name) (badge : String) (axs : Array Name) :
     MetaM Json := do
   let ci ← getConstInfo target
+  let anJ : Json := match ← classifyA ci.type with
+    | some (n, sig) => if n == 0 then Json.null else Json.str s!"{if sig then "Σ" else "Π"}¹{n}"
+    | none => Json.null
   let cls ← classify ci.type
   let cap := 20000
   let ((), st) ← (scanClosure (locals.push target) (locals.contains ·) cap).run {}
@@ -317,6 +372,7 @@ def buildMeta (target : Name) (locals : Array Name) (badge : String) (axs : Arra
   let Tshow := if sound then T else T ++ " (미상 항목 있음)"
   return Json.mkObj [
     ("class", Json.str clsLabel),
+    ("analytic", anJ),
     ("min_theory", Json.str Tshow),
     ("ordinal", Json.str ord),
     ("inductions", toJson shown),

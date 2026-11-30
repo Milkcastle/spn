@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 from collections import Counter
 from html.parser import HTMLParser
@@ -241,6 +242,9 @@ def convert(text: str) -> dict:
     share = find(wrap, lambda k: k.attrs.get("data-default") is not None)
     if share is not None:
         doc["provenance"] = share.attrs["data-default"]
+    rv = find(wrap, lambda k: k.attrs.get("data-revmath") is not None)
+    if rv is not None:
+        doc["revmath"] = json.loads(rv.attrs["data-revmath"])
     mt = find(wrap, lambda k: k.attrs.get("data-auto") == "modal")
     if mt is not None:
         doc["modal"] = []

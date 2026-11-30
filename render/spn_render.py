@@ -164,7 +164,9 @@ def to_doc(spn: dict, meta: dict, use_tex: bool = True) -> dict:
 
     modal = [{"sym": "\\square", "reading": "Lean 커널이 증명항을 받아들임 ($\\mathrm{Prov}_{\\mathsf{Lean}}$)",
               "logic": "GL (Lean ⊇ PA, Σ₁-건전 가정)"}] if use_tex else []
+    from revmath import derive
     return {"spn": "1.0", "title": f"SPN {short(spn['target'])}", "provenance": "kernel",
+            "revmath": derive(spn["target"], meta),
             **({"modal": modal} if modal else {}),
             "header": {"tag": f'SPN · Lean2SPN 자동 출력 · {esc(spn.get("format", ""))}',
                        "h1": r.m(target["stmt"]),
