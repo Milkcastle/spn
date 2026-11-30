@@ -92,6 +92,14 @@ ladder 에 의존 순환이 있으면 순환 증명으로 본다. 되돌이 간�
 행에 `progress: true` (↻ 진행점)를 단다. 린트: 각 강연결성분에서 진행점을 지운 그래프가 비순환이어야 하며, 아니면 "순환 논증" 오류. 이것은 전역 추적 조건의 단일 추적 근사(충분조건)다.
 번역: CA ≡ PA (Simpson, 2017), CΣₙ ≡_{Πₙ₊₁} IΣₙ₊₁ (Das, 2020). 예: docs/src/cyclic.yaml.
 
+## 초일관 모드 (M9)
+
+문서 키 `logic: LP | FDE | K3 | LFI | classical` (기본 classical), `nontrivial:` (비자명성 근거 한 줄).
+ladder 행 키: `value: t|b|n|f` (b = 모순 glut, n = gap), `rules: [EFQ, DS, MP, LEM]` (쓴 고전 추론), `consistent: [A]` (LFI 의 ∘A).
+린트: 값이 논리의 값 밖이거나 비지정값이면 오류, 논리에서 무효한 규칙을 쓰면 오류 (LFI 는 consistent 를 단 행의 EFQ·DS 허용).
+자동: b 행에서 전이적으로 번지는 "모순 접촉" 정리를 그래프에 칠하고, 모순에서 격리된 핵심 정리를 M9 에 적는다.
+Lean: `spn_render.py --logic LP` — 선언 본문이 False.elim·absurd 등을 직접 쓰면 EFQ, 강도 C 이상이면 LEM (라이브러리 전이 포함 근사).
+
 ## 증명 비교
 
 `python3 render/spn_compare.py A.yaml B.yaml --names A B -o out.html` — M 표(같은 #·항목끼리), 사다리 통계, 출처, 그래프 깊이, 양상 선언을 맞대고 다른 칸을 노랗게 칠한다. CI 는 `Examples/Sqrt2.lean` 과 `Examples/Sqrt2b.lean`(배중률 + 정초 귀납)을 비교한다.
