@@ -88,6 +88,10 @@ td.lib { font-family: var(--f-mono); color: var(--faint); font-size: 11.5px; }
 .dag .ed { fill: none; stroke: rgba(127,169,196,.38); stroke-width: 1.2; }
 .dag .ah { fill: rgba(127,169,196,.55); }
 .dag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--f-mono); font-size: 11.5px; color: var(--dim); margin-top: 8px; }
+sup.src { font-family: var(--f-mono); font-size: 10px; margin-left: 3px; cursor: help; }
+sup.src.k { color: var(--green); } sup.src.h { color: var(--gold); } sup.src.e { color: var(--cool); } sup.src.x { color: var(--red); }
+.srcbar { display: inline-flex; width: 140px; height: 8px; border-radius: 4px; overflow: hidden; vertical-align: 0; margin: 0 8px; background: rgba(127,169,196,.15); }
+.srcbar i { display: block; height: 100%; } .srcbar .k { background: var(--green); } .srcbar .h { background: var(--gold); } .srcbar .e { background: var(--cool); } .srcbar .x { background: var(--red); }
 .dag-legend i { display: inline-block; width: 12px; height: 10px; border: 1.5px solid; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 </style>
 </head>
@@ -105,12 +109,14 @@ td.lib { font-family: var(--f-mono); color: var(--faint); font-size: 11.5px; }
   <div class="tw"><table><thead><tr><th>#</th><th>항목</th><th>값</th><th>근거</th></tr></thead><tbody><tr><td class="n">M0</td><td>논리</td><td>고차 양상논리 $\mathsf{HOML}$, 헨킨 의미론, 상수 영역, 틀 $\langle W,R\rangle$</td><td class="r">Benzmüller–Paleo 2014</td></tr><tr><td class="n">M1</td><td>최소 양상</td><td>$\mathsf{KB}$ &nbsp;($R$ 대칭) 로 충분, &nbsp;$\mathsf{S5}$ 불필요</td><td class="r">LEO-II · Satallax</td></tr><tr class="key"><td class="n">M2.1</td><td>공리 일관성</td><td>$\mathrm{Con}(\mathrm{A1..A5}+\mathrm{D2_{Scott}})$: 모델 $|W|{=}1,\ |D|{=}1$ 존재</td><td class="r">Nitpick 모델</td></tr><tr><td class="n">M2.2</td><td>원판 비일관</td><td>$\mathrm{A1..A5}+\mathrm{D2_{G\ddot odel}}\vdash\bot$ &nbsp;(D2에서 $\varphi(x)$ 연언 누락 시)</td><td class="r">Benzmüller–Paleo 2016</td></tr><tr class="key"><td class="n">M3</td><td>양상 붕괴</td><td>$\mathrm{A1..A5}\vdash\forall\varphi.\ \varphi\to\square\varphi$ &nbsp;⟹ &nbsp;$\square$ 는 자명해짐</td><td class="r">Sobel 1987</td></tr><tr><td class="n">M4.1</td><td>벽</td><td>$\mathrm{valid}(\mathrm{T4})\ \nRightarrow\ \mathrm{T4}$; &nbsp;건전성은 A1–A5의 의미($P$="positive")에 전부 위임</td><td class="r">타당 ≠ 건전</td></tr><tr><td class="n">M4.2</td><td>벽</td><td>$P$ 의 해석은 형식 밖 <span class="b e">Ext</span>. &nbsp;$P$ 를 바꾸면 같은 증명이 다른 결론을 낸다</td><td class="r">패러디 논증</td></tr><tr><td class="n">M5</td><td>품질 벡터</td><td>$\mathfrak{M}=\langle\mathsf{HOML},\ \mathsf{KB},\ \text{Con: 모델 有},\ \mathbf{C},\ \text{collapse}\rangle$</td><td class="r"></td></tr></tbody></table></div>
   <div class="box cool">$$\boxed{\ \square\exists x\,G(x)\ \text{참}\ \Longleftarrow\ \mathrm{A1..A5}\ \text{참}\ \wedge\ \mathsf{KB}\ \text{가 옳은 양상 논리}\ \ \ (\text{그러나 M3: 그 경우 } \varphi\to\square\varphi)\ }$$</div>
   <p class="note">√2(Π₁, 가정 = 산술 무모순)와 대비된다. 이 증명의 메타 비용은 무모순이 아니라 공리 A1–A5 자체이고, 그 대가로 양상 구분이 무너진다(M3).</p>
+  <p class="note auto"><b>M5′ 검증률</b> (L4 사다리 6행) <span class="srcbar"><i class="h" style="width:100.0%"></i></span><b>0%</b> 커널 검증 &nbsp;|&nbsp; ✓ 커널 0 · ✎ 손 6 · ↗ 외부 0 · ○ 미증명 0</p>
 </section>
 <section>
   <div class="lh"><span class="lid">L0 · L1</span><span class="lname">틀과 판정</span></div>
   <div class="box">$$\textbf{L0}\quad\langle\ \mathcal{L}=\mathsf{HOML}\ (\text{고전}),\ \ \square,\Diamond:\ \mathsf{KB},\ \ P:(D\to\Omega)\to\Omega\ \rangle$$
   $$\textbf{L1}\quad \mathrm{T4}:\ \ \mathrm{A1..A5}\ \vdash_{\mathsf{KB}}\ \square\,\exists x\,G(x)\qquad[\,\mathbf{C}\,]$$
   $$\phantom{\textbf{L1}}\quad \mathrm{MC}:\ \ \mathrm{A1..A5}\ \vdash_{\mathsf{KB}}\ \varphi\to\square\varphi\qquad[\,\mathbf{C}\,]$$</div>
+  <div class="tw auto" data-auto="modal"><table><thead><tr><th>양상</th><th>읽기</th><th>논리</th><th>쌍대</th></tr></thead><tbody><tr data-sym="\square"><td class="n">$\square$</td><td>필연 (모든 접근 가능 세계에서 참) — 증명 가능성이 아님</td><td class="r">KB (HOML)</td><td>$\Diamond$ = $\neg\square\neg$</td></tr></tbody></table></div>
 </section>
 <section>
   <div class="lh"><span class="lid">L2</span><span class="lname">공리</span></div>
@@ -123,7 +129,7 @@ td.lib { font-family: var(--f-mono); color: var(--faint); font-size: 11.5px; }
 </section>
 <section>
   <div class="lh"><span class="lid">L4</span><span class="lname">정리 사다리</span></div>
-  <div class="tw"><table><thead><tr><th>id</th><th>진술</th><th>의존</th><th>강도</th></tr></thead><tbody><tr><td class="n">T1</td><td>$P(\varphi)\to\Diamond\exists x\,\varphi(x)$</td><td class="r">A1, A2</td><td><span class="b c">C</span></td></tr><tr><td class="n">T2</td><td>$\Diamond\exists x\,G(x)$</td><td class="r">T1, A3</td><td><span class="b c">C</span></td></tr><tr><td class="n">T3</td><td>$G(x)\to G\ \mathrm{ess}\ x$</td><td class="r">A1, A4, D1, D2</td><td><span class="b c">C</span></td></tr><tr><td class="n">L</td><td>$\exists x\,G(x)\to\square\exists y\,G(y)$</td><td class="r">T3, A5, D1, D3</td><td><span class="b c">C</span></td></tr><tr class="key"><td class="n">T4</td><td>$\square\exists x\,G(x)$</td><td class="r">T2, L, K, B</td><td><span class="b c">C</span></td></tr><tr class="key"><td class="n">MC</td><td>$\varphi\to\square\varphi$</td><td class="r">T3, T4, D2</td><td><span class="b c">C</span></td></tr></tbody></table></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>진술</th><th>의존</th><th>강도</th></tr></thead><tbody><tr><td class="n">T1<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$P(\varphi)\to\Diamond\exists x\,\varphi(x)$</td><td class="r">A1, A2</td><td><span class="b c">C</span></td></tr><tr><td class="n">T2<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$\Diamond\exists x\,G(x)$</td><td class="r">T1, A3</td><td><span class="b c">C</span></td></tr><tr><td class="n">T3<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$G(x)\to G\ \mathrm{ess}\ x$</td><td class="r">A1, A4, D1, D2</td><td><span class="b c">C</span></td></tr><tr><td class="n">L<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$\exists x\,G(x)\to\square\exists y\,G(y)$</td><td class="r">T3, A5, D1, D3</td><td><span class="b c">C</span></td></tr><tr class="key"><td class="n">T4<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$\square\exists x\,G(x)$</td><td class="r">T2, L, K, B</td><td><span class="b c">C</span></td></tr><tr class="key"><td class="n">MC<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$\varphi\to\square\varphi$</td><td class="r">T3, T4, D2</td><td><span class="b c">C</span></td></tr></tbody></table></div>
 </section>
 <section>
   <div class="lh"><span class="lid">DAG</span><span class="lname">의존 그래프</span></div>

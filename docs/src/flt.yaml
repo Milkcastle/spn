@@ -13,6 +13,16 @@ header:
     - 선택공리
   - - Ext
     - 블랙박스 인용
+modal:
+- sym: \square
+  reading: $\mathrm{Prov}_{\mathsf{FOA}}$ — 1차 산술(지수 포함)에서 증명 가능
+  logic: GL
+- sym: \square_T
+  reading: $\mathrm{Prov}_T$ — 판정 이론 $T$ 에서 증명 가능 (L0의 $\square$ 와 같음)
+  logic: GL
+- sym: \square_{\mathsf{HA}}
+  reading: $\mathrm{Prov}_{\mathsf{HA}}$ — 하이팅 산술에서 증명 가능
+  logic: HA의 증명가능성 논리 (GL과 다름 · 공리화 논쟁 중)
 sections:
 - blocks:
   - heading:

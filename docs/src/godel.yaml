@@ -13,6 +13,10 @@ header:
     - 선택공리
   - - Ext
     - 해석 의존
+modal:
+- sym: \square
+  reading: 필연 (모든 접근 가능 세계에서 참) — 증명 가능성이 아님
+  logic: KB (HOML)
 sections:
 - blocks:
   - heading:

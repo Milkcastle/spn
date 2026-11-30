@@ -115,7 +115,8 @@ def to_doc(spn: dict, meta: dict, use_tex: bool = True) -> dict:
     def lrow(d: dict, key: bool = False) -> dict:
         doc = f'<div class="doc">{esc(d["doc"].strip())}</div>' if d.get("doc") else ""
         return {"id": esc(short(d["name"])), "stmt": r.m(d["stmt"]) + doc,
-                "deps": esc(", ".join(short(u) for u in d["uses"]) or "—"), "badge": d["badge"], "key": key}
+                "deps": esc(", ".join(short(u) for u in d["uses"]) or "—"), "badge": d["badge"], "key": key,
+                **({"src": "open"} if d["badge"] == "✗" else {})}
     if by.get("L3"):
         sections.append(sec("L3", LAYER_NAME["L3"], {"table": {"head": ["id", "정의"], "cols": ["n", "m"],
                         "rows": [[esc(short(d["name"])), r.m(d["stmt"])] for d in by["L3"]]}}))
@@ -143,7 +144,10 @@ def to_doc(spn: dict, meta: dict, use_tex: bool = True) -> dict:
                             {"table": {"head": ["#", "판단", "규칙 ; 의존", "라이브러리"],
                                        "cols": ["n", "m", "r", "lib"], "rows": rows}}))
 
-    return {"spn": "1.0", "title": f"SPN {short(spn['target'])}",
+    modal = [{"sym": "\\square", "reading": "Lean 커널이 증명항을 받아들임 ($\\mathrm{Prov}_{\\mathsf{Lean}}$)",
+              "logic": "GL (Lean ⊇ PA, Σ₁-건전 가정)"}] if use_tex else []
+    return {"spn": "1.0", "title": f"SPN {short(spn['target'])}", "provenance": "kernel",
+            **({"modal": modal} if modal else {}),
             "header": {"tag": f'SPN · Lean2SPN 자동 출력 · {esc(spn.get("format", ""))}',
                        "h1": r.m(target["stmt"]),
                        "gloss": f'{esc(spn["target"])} — Lean 증명항에서 자동 추출. 식은 lean2tex 로 번역.',

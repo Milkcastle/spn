@@ -13,6 +13,10 @@ header:
     - 선택공리
   - - Ext
     - 블랙박스 인용
+modal:
+- sym: \square
+  reading: $\mathrm{Prov}_T(\ulcorner\cdot\urcorner)$ — $T$ 에서 증명 가능
+  logic: GL
 sections:
 - blocks:
   - heading:

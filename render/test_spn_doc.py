@@ -20,6 +20,8 @@ class Doc(unittest.TestCase):
             doc = spn_doc.load(src)
             again = convert(spn_doc.render(doc))
             self.assertEqual(again["sections"], doc["sections"], src.name)
+            for k in ("modal", "provenance"):
+                self.assertEqual(again.get(k), doc.get(k), f"{src.name}: {k}")
 
     def test_layout(self):
         doc = {"sections": [{"blocks": [
@@ -35,6 +37,24 @@ class Doc(unittest.TestCase):
         self.assertEqual([layer[n] for n in ("A1", "T1", "T2", "T3")], [0, 1, 2, 3])
         svg = spn_doc.r_graph(doc, {})
         self.assertEqual(svg.count('class="ed"'), 4)
+
+    def test_modal_lint(self):
+        doc = {"header": {"h1": "x"}, "sections": [{"blocks": [{"box": ["$\\square_T p\\to\\Diamond_T p$"]}]}]}
+        with self.assertRaisesRegex(ValueError, "미선언.*□_T"):
+            spn_doc.modal_lint(doc)
+        doc["modal"] = [{"sym": "\\square_T", "reading": "Prov_T"}]
+        self.assertEqual(spn_doc.modal_lint(doc), {"T": {"□", "◇"}})     # ◇_T 는 □_T 의 쌍대
+        doc["modal"].append({"sym": "\\square", "reading": "필연"})
+        with self.assertRaisesRegex(ValueError, "쓰이지 않은"):
+            spn_doc.modal_lint(doc)
+
+    def test_provenance(self):
+        doc = {"provenance": "kernel", "sections": [{"blocks": [{"ladder": {"rows": [
+            {"id": "a", "stmt": "", "badge": "I"}, {"id": "b", "stmt": "", "badge": ["I", "Ext"]},
+            {"id": "c", "stmt": "", "badge": "C", "src": "hand"}]}}]}]}
+        self.assertEqual([spn_doc.row_src(doc, r) for r in doc["sections"][0]["blocks"][0]["ladder"]["rows"]],
+                         ["kernel", "cite", "hand"])
+        self.assertIn("<b>33%</b>", spn_doc.src_share(doc))
 
     def test_badge_markup(self):
         self.assertEqual(spn_doc.inline("{{I}}{{Ext}}"),

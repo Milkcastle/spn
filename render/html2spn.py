@@ -8,6 +8,7 @@ ladder 가 있으면 그 섹션 바로 뒤에 graph 섹션을 넣는다.
 from __future__ import annotations
 
 import argparse
+import html
 import re
 from collections import Counter
 from html.parser import HTMLParser
@@ -94,6 +95,9 @@ def heading(n: Node) -> dict:
     return {"heading": h}
 
 
+_SRC = re.compile(r'<sup class="src [khex]" title="[^"]*"(?: data-src="(\w+)")?>.</sup>')
+
+
 def table(n: Node) -> dict:
     t = find(n, lambda k: k.tag == "table")
     thead = find(t, lambda k: k.tag == "thead")
@@ -117,12 +121,15 @@ def table(n: Node) -> dict:
             bds = re.findall(r"\{\{(I|C|AC|Ext|✗)\}\}", cells[3][1])
             if not bds or re.sub(r"\{\{.+?\}\}", "", cells[3][1]).strip():
                 break
-            r = {"id": cells[0][1], "stmt": cells[1][1], "deps": cells[2][1],
+            ms = _SRC.search(cells[0][1])
+            r = {"id": _SRC.sub("", cells[0][1]), "stmt": cells[1][1], "deps": cells[2][1],
                  "badge": bds[0] if len(bds) == 1 else bds}
             if len(cells) > 4:
                 r["extra"] = [v if cl == cols[4 + i] else {"c": cl, "v": v} for i, (cl, v) in enumerate(cells[4:])]
             if key:
                 r["key"] = True
+            if ms and ms.group(1):
+                r["src"] = ms.group(1)
             rows.append(r)
         else:
             lad = {"rows": rows}
@@ -143,6 +150,8 @@ def table(n: Node) -> dict:
 
 def block(n: Node) -> dict | None:
     c = n.cls.split()
+    if "auto" in c:                     # 렌더러가 계산한 요소 (양상 표·M5′ 검증률) → 원문에 없음
+        return None
     if "dag" in c:                      # 렌더러가 그린 그래프 → graph 블록으로 되돌림
         svg = find(n, lambda k: k.tag == "svg")
         return {"graph": {"title": svg.attrs.get("aria-label", "의존 그래프")}}
@@ -204,7 +213,20 @@ def convert(text: str) -> dict:
                                             {"graph": {"title": "정리 사다리 의존 그래프"}}]})
         elif s.tag == "footer":
             footer = tidy(s.inner())
-    doc = {"spn": "1.0", "title": title, "header": header, "sections": sections}
+    doc = {"spn": "1.0", "title": title, "header": header}
+    share = find(wrap, lambda k: k.attrs.get("data-default") is not None)
+    if share is not None:
+        doc["provenance"] = share.attrs["data-default"]
+    mt = find(wrap, lambda k: k.attrs.get("data-auto") == "modal")
+    if mt is not None:
+        doc["modal"] = []
+        for tr in find(mt, lambda k: k.tag == "tbody").elems():
+            td = tr.elems()
+            m = {"sym": html.unescape(tr.attrs["data-sym"]), "reading": tidy(td[1].inner())}
+            if td[2].inner():
+                m["logic"] = tidy(td[2].inner())
+            doc["modal"].append(m)
+    doc["sections"] = sections
     if footer:
         doc["footer"] = footer
     return doc

@@ -21,6 +21,8 @@ usage:
         - p:      {style: "…", html: "…"}  |  "…"
         - html:   "…"               # 원문 그대로 (코드 블록 등)
   footer: "…"
+  modal: [{sym: "\\square_T", reading: "Prov_T", logic: GL}, …]   # 쓰인 □·◇ 는 모두 선언 (린트)
+  provenance: hand | kernel | cite        # ladder 행 기본 출처 (행마다 src: 로 덮어씀)
 셀·문장 안에서 {{I}} {{C}} {{AC}} {{Ext}} {{✗}} 는 배지로 바뀐다. 그 밖의 인라인 HTML·$TeX$ 는 그대로 둔다.
 """
 from __future__ import annotations
@@ -61,6 +63,10 @@ td.lib { font-family: var(--f-mono); color: var(--faint); font-size: 11.5px; }
 .dag .ed { fill: none; stroke: rgba(127,169,196,.38); stroke-width: 1.2; }
 .dag .ah { fill: rgba(127,169,196,.55); }
 .dag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--f-mono); font-size: 11.5px; color: var(--dim); margin-top: 8px; }
+sup.src { font-family: var(--f-mono); font-size: 10px; margin-left: 3px; cursor: help; }
+sup.src.k { color: var(--green); } sup.src.h { color: var(--gold); } sup.src.e { color: var(--cool); } sup.src.x { color: var(--red); }
+.srcbar { display: inline-flex; width: 140px; height: 8px; border-radius: 4px; overflow: hidden; vertical-align: 0; margin: 0 8px; background: rgba(127,169,196,.15); }
+.srcbar i { display: block; height: 100%; } .srcbar .k { background: var(--green); } .srcbar .h { background: var(--gold); } .srcbar .e { background: var(--cool); } .srcbar .x { background: var(--red); }
 .dag-legend i { display: inline-block; width: 12px; height: 10px; border: 1.5px solid; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 """
 
@@ -119,12 +125,108 @@ def r_table(b: dict) -> str:
 LADDER_HEAD = ["id", "진술", "의존", "강도"]
 
 
-def r_ladder(b: dict) -> str:
+# ── 출처 (provenance) ──────────────────────────────────────────
+SRC = {"kernel": ("✓", "k", "커널 검증 (Lean)"), "hand": ("✎", "h", "손 증명 · 미검증"),
+       "cite": ("↗", "e", "외부 결과 인용"), "open": ("○", "x", "미증명 (sorry)")}
+
+
+def badges_of(r: dict) -> list[str]:
+    bd = r.get("badge")
+    return [bd] if isinstance(bd, str) else list(bd or [])
+
+
+def row_src(doc: dict, r: dict) -> str:
+    if r.get("src"):
+        return r["src"]
+    return "cite" if "Ext" in badges_of(r) else doc.get("provenance", "hand")
+
+
+def src_mark(doc: dict, r: dict) -> str:
+    k = row_src(doc, r)
+    if k not in SRC:
+        raise ValueError(f"src {k!r}: kernel | hand | cite | open 중 하나")
+    sym, cls, label = SRC[k]
+    return f'<sup class="src {cls}" title="{label}"{attr("data-src", r.get("src"))}>{sym}</sup>'
+
+
+def src_share(doc: dict) -> str | None:
+    rows = [r for s in doc.get("sections", []) for b in s.get("blocks", []) if "ladder" in b
+            for r in b["ladder"]["rows"]]
+    if not rows:
+        return None
+    n = len(rows)
+    cnt = {k: sum(row_src(doc, r) == k for r in rows) for k in SRC}
+    bar = "".join(f'<i class="{SRC[k][1]}" style="width:{100 * cnt[k] / n:.1f}%"></i>' for k in SRC if cnt[k])
+    parts = " · ".join(f"{SRC[k][0]} {SRC[k][2].split(' ')[0]} {cnt[k]}" for k in SRC)
+    return (f'<p class="note auto"{attr("data-default", doc.get("provenance"))}><b>M5′ 검증률</b> '
+            f'(L4 사다리 {n}행) <span class="srcbar">{bar}</span>'
+            f'<b>{100 * cnt["kernel"] / n:.0f}%</b> 커널 검증 &nbsp;|&nbsp; {parts}</p>')
+
+
+# ── 양상 연산자 선언 · 린트 ───────────────────────────────────
+_MODAL = re.compile(r"\\(square|Box|Diamond)(?![A-Za-z])(_\{(?:[^{}]|\{[^{}]*\})*\}|_[A-Za-z0-9])?|([□◇])")
+
+
+def modal_key(m: re.Match) -> tuple[str, str]:
+    op = "◇" if m.group(1) == "Diamond" or m.group(3) == "◇" else "□"
+    sub = (m.group(2) or "")[1:]
+    return op, sub[1:-1] if sub.startswith("{") else sub
+
+
+def _strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from _strings(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _strings(v)
+
+
+def modal_lint(doc: dict) -> dict[str, set[str]]:
+    """쓰인 □·◇ 가 모두 modal: 에 선언됐는지 검사. ◇_X 는 □_X 의 쌍대로 허용.  반환: 첨자 → 쓰인 연산자."""
+    decl = {}
+    for d in doc.get("modal", []):
+        m = _MODAL.fullmatch(d["sym"])
+        if not m:
+            raise ValueError(f"modal.sym {d['sym']!r} 은 \\square 꼴이어야 한다")
+        decl[modal_key(m)[1]] = d
+    used: dict[str, set[str]] = {}
+    body = {k: v for k, v in doc.items() if k != "modal"}
+    for s in _strings(body):
+        for m in _MODAL.finditer(s):
+            op, sub = modal_key(m)
+            used.setdefault(sub, set()).add(op)
+    bad = sorted(("□" if not s else f"□_{s}") for s in used if s not in decl)
+    if bad:
+        raise ValueError(f"미선언 양상 연산자: {', '.join(bad)} — modal: 에 읽기·논리를 선언할 것")
+    unused = sorted(d["sym"] for s, d in decl.items() if s not in used)
+    if unused:
+        raise ValueError(f"선언만 되고 쓰이지 않은 양상 연산자: {', '.join(unused)}")
+    return used
+
+
+def r_modal(doc: dict, used: dict[str, set[str]]) -> str:
+    rows = []
+    for d in doc["modal"]:
+        m = _MODAL.fullmatch(d["sym"])
+        sub = modal_key(m)[1]
+        dual = (f"$\\Diamond{m.group(2) or ''}$ = $\\neg{d['sym']}\\neg$" if "◇" in used.get(sub, ())
+                else "—")
+        rows.append(f'<tr data-sym="{html.escape(d["sym"], quote=True)}"><td class="n">${d["sym"]}$</td>'
+                    f'<td>{inline(d["reading"])}</td><td class="r">{inline(d.get("logic", ""))}</td>'
+                    f'<td>{dual}</td></tr>')
+    return ('<div class="tw auto" data-auto="modal"><table><thead><tr><th>양상</th><th>읽기</th><th>논리</th>'
+            '<th>쌍대</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table></div>")
+
+
+def r_ladder(doc: dict, b: dict) -> str:
     rows = []
     for r in b["rows"]:
         bd = r.get("badge")
         rows.append({"key": r.get("key", False),
-                     "cells": [r["id"], r["stmt"], r.get("deps", "—"),
+                     "cells": [r["id"] + src_mark(doc, r), r["stmt"], r.get("deps", "—"),
                                "".join(badge(x) for x in ([bd] if isinstance(bd, str) else bd or []))]
                               + r.get("extra", [])})
     return r_table({"head": b.get("head", LADDER_HEAD), "cols": ["n", "", "r", ""] + b.get("extra_cols", []),
@@ -338,7 +440,7 @@ def r_block(doc: dict, b: dict) -> str:
     if k == "table":
         return r_table(v)
     if k == "ladder":
-        return r_ladder(v)
+        return r_ladder(doc, v)
     if k == "graph":
         return r_graph(doc, v or {})
     if k == "box":
@@ -369,11 +471,27 @@ def r_header(h: dict) -> str:
     return "\n".join(out)
 
 
+def _lid(sec: dict) -> str:
+    b = (sec.get("blocks") or [{}])[0]
+    return str(b.get("heading", {}).get("lid", "")) if isinstance(b, dict) else ""
+
+
 def render(doc: dict) -> str:
+    used = modal_lint(doc)
+    secs = doc.get("sections", [])
+    l0 = next((i for i, s in enumerate(secs) if "L0" in _lid(s)),
+              next((i for i, s in enumerate(secs) if "L1" in _lid(s)), 0))
+    m_sec = next((i for i, s in enumerate(secs) if _lid(s) == "M"), None)
+    share = src_share(doc)
     body = ['<div class="wrap">', "", r_header(doc["header"])]
-    for sec in doc.get("sections", []):
+    for i, sec in enumerate(secs):
         cls = attr("class", sec.get("class"))
-        inner = "\n  ".join(r_block(doc, b) for b in sec.get("blocks", []))
+        parts = [r_block(doc, b) for b in sec.get("blocks", [])]
+        if i == m_sec and share:
+            parts.append(share)
+        if doc.get("modal") and i == l0:
+            parts.append(r_modal(doc, used))
+        inner = "\n  ".join(parts)
         body.append(f"\n<section{cls}>\n  {inner}\n</section>")
     if doc.get("footer"):
         body.append(f"\n<footer>{inline(doc['footer'])}</footer>")

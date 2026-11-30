@@ -15,6 +15,20 @@ header:
     - T 밖 공리
   - - ✗
     - sorry
+provenance: kernel        # L4.0–L4.3·Th 는 Examples/Sqrt2.lean 에서 CI 커널 검증
+modal:
+- sym: \square
+  reading: $\mathrm{Prov}_{\mathsf{PA}}$ — PA에서 증명 가능
+  logic: GL
+- sym: \square_{\mathsf{I\Sigma_1}}
+  reading: $\mathrm{Prov}_{\mathsf{I\Sigma_1}}$
+  logic: GL
+- sym: \square_{\mathsf{Lean}}
+  reading: Lean 커널이 증명항을 받아들임
+  logic: GL (Lean ⊇ PA, Σ₁-건전 가정)
+- sym: \square_{\mathsf{ZF}}
+  reading: $\mathrm{Prov}_{\mathsf{ZF}}$
+  logic: GL
 sections:
 - blocks:
   - heading:
