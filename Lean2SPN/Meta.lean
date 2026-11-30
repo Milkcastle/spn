@@ -72,13 +72,45 @@ partial def isCodable (e : Expr) (param : Bool := false) : Bool :=
 def isCarrier (t : Expr) : Bool := isCodable t (param := true)
 
 /-- `x < t` 또는 `x ≤ t` (t 에 x 없음) 인가. -/
+/-- 1 이상인 숫자 리터럴. -/
+def isPosNumeral (e : Expr) : Bool :=
+  match e.consumeMData.nat? with
+  | some n => n ≥ 1
+  | none => false
+
+/-- s 가 x 의 "단조 다항식"(+ 와 양의 숫자배만)이면 x ≤ s. -/
+partial def polyIn (x s : Expr) : Bool :=
+  let s := s.consumeMData
+  s == x ||
+  (s.isAppOfArity ``HAdd.hAdd 6 && (polyIn x s.getAppArgs[4]! || polyIn x s.getAppArgs[5]!)) ||
+  (s.isAppOfArity ``HMul.hMul 6 &&
+    ((polyIn x s.getAppArgs[4]! && isPosNumeral s.getAppArgs[5]!) ||
+     (polyIn x s.getAppArgs[5]! && isPosNumeral s.getAppArgs[4]!)))
+
 def isBoundOn (x : Expr) (e : Expr) : Bool :=
   let e := e.consumeMData
+  -- x ∈ l  (유한 모음의 원소) : 부호 l 로 유계
+  if e.isAppOfArity ``Membership.mem 5 then
+    let a := e.getAppArgs[3]!
+    let b := e.getAppArgs[4]!
+    (a == x && !b.containsFVar x.fvarId!) || (b == x && !a.containsFVar x.fvarId!)
+  -- t = p(x)  (p 단조 다항식, t 에 x 없음) : x ≤ t
+  else if e.isAppOfArity ``Eq 3 && isNat e.getAppArgs[0]! then
+    let l := e.getAppArgs[1]!
+    let r := e.getAppArgs[2]!
+    (polyIn x r && !l.containsFVar x.fvarId!) || (polyIn x l && !r.containsFVar x.fvarId!)
+  else
   if (e.isAppOfArity ``LT.lt 4 || e.isAppOfArity ``LE.le 4) && isNat e.getAppArgs[0]! then
     let a := e.getAppArgs[2]!
     let t := e.getAppArgs[3]!
     a == x && !t.containsFVar x.fvarId!
   else false
+
+/-- 함의 사슬 a₁ → a₂ → … 의 어느 전건이 x 를 유계하는가. -/
+partial def boundLater (x e : Expr) : Bool :=
+  match e.consumeMData with
+  | .forallE _ dom rest _ => !rest.hasLooseBVars && (isBoundOn x dom || boundLater x rest)
+  | _ => false
 
 /-- `a + x` 또는 `x + a` (a 에 x 없음). -/
 def isAddOf (x e : Expr) : Bool :=
@@ -105,6 +137,13 @@ def isNatAtom (e : Expr) : Bool :=
   -- ‡ 도식: 바깥 매개 술어 P 의 적용 `P a b` (수준은 대입되는 P 에 따름)
   e.getAppFn.isFVar
 
+/-- 유한 대상 위 관계: 부분열·순열·쌍별·사슬 … 모두 부호 위 유계 양화로 정의된다. -/
+def finiteRels : List Name :=
+  -- 이름 리터럴(단일 `): 일부는 Batteries/Mathlib 에만 있어 코어 빌드에서 해석하지 않는다
+  [`List.Sublist, `List.Perm, `List.Subperm, `List.Pairwise, `List.Chain, `List.Chain',
+   `List.Nodup, `List.Mem, `Nat.le, `List.Forall₂, `List.IsPrefix, `List.IsSuffix, `List.IsInfix,
+   `List.lt]
+
 /-- 산술 위계 판정. `none` = 비산술(ℕ 밖의 대상, 고차 양화 등). -/
 partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
   let e := e.consumeMData
@@ -113,6 +152,8 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
   if let .const c _ := e.getAppFn then
     if let some (.inductInfo _) := (← getEnv).find? c then
       if (← isProp e) && c != ``And && c != ``Or && c != ``Exists && c != ``Iff && c != ``Eq then
+        -- 유한 리스트 관계·순서는 부호 위 유계 검색으로 결정 (Δ₀)
+        if finiteRels.contains c then return some Lv.atom
         return some ⟨1, 2⟩
   if e.isAppOfArity ``Not 1 then
     return (← classify e.appArg!).map Lv.neg
@@ -156,7 +197,7 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
         let some a ← classify body | return none
         -- 유계: ∀ x, x < t → ψ  (ψ 가 Δ₀)
         let bnd := match body.consumeMData with
-          | .forallE _ dom rest _ => !rest.hasLooseBVars && isBoundOn x dom
+          | .forallE _ dom rest _ => !rest.hasLooseBVars && (isBoundOn x dom || boundLater x rest)
           | _ => false
         return some (if bnd && a.isD0 then Lv.atom else a.all)
     else
