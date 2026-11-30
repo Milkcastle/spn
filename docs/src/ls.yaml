@@ -1,0 +1,296 @@
+spn: '1.0'
+title: 뢰벤하임–스콜렘 SPN
+header:
+  tag: SPN v0.4 · Löwenheim–Skolem (하향)
+  h1: $\exists\,N\preccurlyeq M,\ A\subseteq N,\ |N|=\kappa$ <em>· 층위 증명</em>
+  gloss: 산술 밖(임의 기수의 구조)에 사는 정리. 판정의 중심이 귀납 강도에서 <b>선택공리의 강도</b>로 옮겨간다. 가산판은 DC 와 동치, 일반판은 DC + AC<sub>κ</sub> 와 동치.
+  legend: default
+provenance: hand
+revmath:
+  system: WKL0
+  why: "LS 자체는 비가산 구조를 다뤄 2계 산술 언어 밖. 번역 가능한 가산 조각 — '무모순인 가산 이론은 가산 모형을 가진다'(완전성) — 이 RCA₀ 위에서 WKL₀ 와 동치. 가산 모형의 가산 부분모형 존재는 2계에서 자명"
+  ref: 'Simpson, S. G. (2009). <i>Subsystems of second order arithmetic</i> (2nd ed.), IV장. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511581007" style="color:var(--cool)">doi</a>'
+  kind: db
+modal:
+- sym: \square_{\mathsf{ZFC}}
+  reading: $\mathrm{Prov}_{\mathsf{ZFC}}$ — ZFC 에서 증명 가능 (대상 언어 안의 "참")
+  logic: GL
+- sym: \square_{\mathsf{ZF+DC}}
+  reading: $\mathrm{Prov}_{\mathsf{ZF+DC}}$
+  logic: GL
+sections:
+- blocks:
+  - heading:
+      lid: M
+      name: 메타층
+      kind: m
+  - table:
+      head:
+      - '#'
+      - 항목
+      - 값
+      - 근거
+      rows:
+      - - M0
+        - 이론
+        - $\mathsf{ZFC}$ · Lean 판은 CIC + <code>Classical.choice</code> (Mathlib <code>ModelTheory.Skolem</code>)
+        - Mathlib
+      - key: true
+        cells:
+        - M1
+        - 위계
+        - '<b>비산술</b>: $\forall M\,\forall\kappa\ \exists N$ — 양화 대상이 임의 기수의 구조. 산술·해석적 위계 모두 밖'
+        - 분류기 · 해당 없음
+      - - M2.1
+        - 선택 (가산판)
+        - $\mathsf{ZF}\vdash\ \mathrm{LS}\leftrightarrow\mathsf{DC}$ &nbsp;(LS = 가산 언어의 무한 모형은 가산 초등 부분모형을 가진다)
+        - Karagila Thm 3 · Espindola 2012
+      - - M2.2
+        - 선택 (일반판)
+        - $\mathsf{ZF}\vdash\ \mathrm{LS}(\kappa)\leftrightarrow\mathsf{DC}\wedge\mathsf{AC}_\kappa$
+        - Karagila Thm 4
+      - - M2.3
+        - 최소 이론
+        - 가산판 $\mathsf{ZF+DC}$ · 일반판 $\mathsf{ZF+DC}+\mathsf{AC}_\kappa$ &nbsp;(역방향까지 있어 <b>정확</b>)
+        - M2.1–2
+      - key: true
+        cells:
+        - M3
+        - 신뢰 사슬
+        - $\mathrm{Con}(\mathsf{ZF})\Rightarrow\mathrm{Con}(\mathsf{ZFC})$ &nbsp;($L\models\mathsf{AC}$) &nbsp;⟹ 선택 강도는 무모순성 비용 0
+        - Gödel 1938
+      - - M4.1
+        - 벽
+        - $\square_{\mathsf{ZFC}}(\mathbb{R}\ \text{비가산})$ 이지만 $\Diamond_{\mathsf{ZFC}}\top\Rightarrow$ ZFC 의 가산 모형 존재 — 스콜렘 역설 (L6)
+        - Skolem 1923
+      - - M4.2
+        - 벽
+        - $\mathsf{ZFC}\nvdash\exists\,(\text{ZFC 의 가산 모형})$ — 그 존재는 $\mathrm{Con}(\mathsf{ZFC})$ 를 함축
+        - Gödel II
+      - key: true
+        cells:
+        - M5
+        - 품질 벡터
+        - $\mathfrak{M}=\langle\text{비산술},\ \mathsf{ZF+DC}\ (+\mathsf{AC}_\kappa),\ -,\ \mathbf{AC},\ \varnothing\rangle$
+        - —
+      cols:
+      - n
+      - ''
+      - ''
+      - r
+  - box:
+      lines:
+      - $$\boxed{\ \text{가산 LS}\ \Longleftrightarrow_{\mathsf{ZF}}\ \mathsf{DC}\qquad\text{LS}(\kappa)\ \Longleftrightarrow_{\mathsf{ZF}}\ \mathsf{DC}\wedge\mathsf{AC}_\kappa\ }$$
+      cool: true
+- blocks:
+  - heading:
+      lid: L0 · L1
+      name: 틀과 판정
+  - box:
+      lines:
+      - $$\textbf{L0}\quad\langle\ \text{1차 논리},\ \ \mathcal{L}\ \text{임의 언어},\ \ T=\mathsf{ZFC},\ \ \square_{\mathsf{ZFC}}=\mathrm{Prov}_{\mathsf{ZFC}}\ (\mathsf{GL})\ \rangle$$
+      - $$\textbf{L1}\quad \mathrm{LS}{\downarrow}:\ \ \square_{\mathsf{ZFC}}\ \forall M\,\forall A\subseteq M\,\forall\kappa\ \big(|\mathcal{L}|+|A|+\aleph_0\le\kappa\le|M|\to\exists N\preccurlyeq M\ (A\subseteq N\wedge|N|=\kappa)\big)\qquad[\,\mathbf{AC}\,]$$
+      - $$\phantom{\textbf{L1}}\quad \mathrm{LS}_{\aleph_0}:\ \ \square_{\mathsf{ZF+DC}}\ \forall M\ \big(|\mathcal{L}|\le\aleph_0\wedge M\ \text{무한}\to\exists N\preccurlyeq M\ |N|=\aleph_0\big)\qquad[\,\mathbf{AC}\ (\mathsf{DC})\,]$$
+- blocks:
+  - heading:
+      lid: L2
+      name: 공리
+  - table:
+      head:
+      - id
+      - 공리
+      - 강도
+      rows:
+      - - ZF
+        - $\mathsf{ZF}$ (외연·분리·치환·무한·멱집합·합집합·정칙)
+        - '{{C}}'
+      - - AC
+        - $\forall\mathcal{F}\ (\varnothing\notin\mathcal{F}\to\exists f\ \forall X\in\mathcal{F}\ f(X)\in X)$ — 가산판에선 $\mathsf{DC}$ 로 약화
+        - '{{AC}}'
+      cols:
+      - n
+      - ''
+      - ''
+- blocks:
+  - heading:
+      lid: L3
+      name: 정의
+  - table:
+      head:
+      - id
+      - 정의
+      rows:
+      - - Sat
+        - $M\models\varphi[\bar a]$ — 타르스키 만족 관계 (식에 대한 재귀)
+      - - Elem
+        - $N\preccurlyeq M\ :\Leftrightarrow\ N\subseteq M\ \wedge\ \forall\varphi\,\forall\bar a\in N\ (N\models\varphi[\bar a]\leftrightarrow M\models\varphi[\bar a])$
+      - - Sk
+        - 스콜렘 함수 $f_\varphi:M^n\to M$, &nbsp;$M\models\exists y\,\varphi(\bar a,y)\to\varphi(\bar a,f_\varphi(\bar a))$
+      cols:
+      - n
+      - m
+- blocks:
+  - heading:
+      lid: L4
+      name: 정리 사다리
+  - ladder:
+      head:
+      - id
+      - 진술
+      - 의존
+      - 강도
+      - 선택 사용
+      extra_cols:
+      - r
+      rows:
+      - id: L4.1
+        stmt: 각 식 $\varphi(\bar x,y)$ 에 스콜렘 함수 $f_\varphi$ 가 존재 (모든 $\varphi$ 동시에)
+        deps: Sk, AC
+        badge: AC
+        extra:
+        - $|\mathcal{L}|$ 개 식 × 각 $\bar a$ 에서 선택
+      - id: L4.2
+        stmt: '타르스키–보트 판정: $N\subseteq M$ 이 $\forall\varphi\,\forall\bar a\in N\,(M\models\exists y\varphi(\bar a,y)\to\exists b\in N\ M\models\varphi(\bar a,b))$ 이면 $N\preccurlyeq M$'
+        deps: Elem, Sat
+        badge: C
+        extra:
+        - —
+      - id: L4.3
+        stmt: $H_0=A,\ H_{n+1}=H_n\cup\{f_\varphi(\bar a):\bar a\in H_n\},\ H=\bigcup_n H_n$ 는 모든 $f_\varphi$ 에 닫혀 있고 $H\preccurlyeq M$
+        deps: L4.1, L4.2
+        badge: C
+        extra:
+        - —
+      - id: L4.4
+        stmt: $|H|\le\kappa$ &nbsp;($|H_{n+1}|\le|H_n|^{<\omega}\cdot|\mathcal{L}|\le\kappa$, 가산 합 $\le\aleph_0\cdot\kappa=\kappa$)
+        deps: L4.3, AC
+        badge: AC
+        extra:
+        - 각 $H_n$ 의 단사 선택 ($\mathsf{AC}_\omega$ 꼴)
+      - id: L4.5
+        stmt: $A\subseteq A'\subseteq M$, $|A'|=\kappa$ 인 $A'$ 를 먼저 잡으면 $|H|=\kappa$
+        deps: L4.4, AC
+        badge: AC
+        extra:
+        - $\kappa\le|M|$ 의 단사 선택
+      - id: Th
+        stmt: '$\mathrm{LS}{\downarrow}$: $\exists N\preccurlyeq M,\ A\subseteq N,\ |N|=\kappa$'
+        deps: L4.3, L4.5
+        badge: AC
+        key: true
+        extra:
+        - $\mathsf{DC}+\mathsf{AC}_\kappa$ 로 충분·필요
+      - id: Cor
+        stmt: '가산 언어 · 무한 $M$ ⟹ 가산 $N\preccurlyeq M$ &nbsp;<span class="doc">(L1 의 $\mathrm{LS}_{\aleph_0}$)</span>'
+        deps: Th
+        badge:
+        - AC
+        - Ext
+        key: true
+        extra:
+        - $\mathsf{DC}$ 와 동치 (Karagila)
+  - note: 강도 칸의 AC 는 "선택을 쓴다" 이고, 얼마나 쓰는지는 마지막 칸과 M2 에 적는다. Cor 의 Ext 는 DC ⟸ LS 방향(역방향)이 이 페이지 밖의 결과라는 뜻.
+- blocks:
+  - heading:
+      lid: DAG
+      name: 의존 그래프
+  - graph:
+      title: 정리 사다리 의존 그래프
+- blocks:
+  - heading:
+      lid: L5
+      name: 유도 · L4.2 타르스키–보트 (식에 대한 귀납)
+  - table:
+      head:
+      - '#'
+      - 판단 &nbsp;$\Gamma\vdash\varphi$
+      - 규칙 ; 의존
+      - 항
+      rows:
+      - - '[1]'
+        - $hTV:\ \forall\varphi\,\forall\bar a\in N\,(M\models\exists y\varphi\to\exists b\in N\ M\models\varphi(\bar a,b))$
+        - Hyp
+        - hTV
+      - key: true
+        cells:
+        - '[2]'
+        - $\forall\varphi\,\forall\bar a\in N\ (N\models\varphi[\bar a]\leftrightarrow M\models\varphi[\bar a])$
+        - Ind(식) ; 1
+        - Formula.rec
+        sub:
+        - summary: '<span class="doc">분기 2.1 · 원자식</span> : $N\models R(\bar a)\leftrightarrow M\models R(\bar a)$'
+          rows:
+          - - '[2.1.1]'
+            - $N$ 은 부분구조 ⟹ 해석이 제한
+            - Def(부분구조)
+            - —
+        - summary: '<span class="doc">분기 2.2 · $\neg,\ \wedge$</span> : 귀납 가정에서 바로'
+          rows:
+          - - '[2.2.1]'
+            - $N\models\neg\psi\leftrightarrow\neg N\models\psi\leftrightarrow\neg M\models\psi\leftrightarrow M\models\neg\psi$
+            - IH ; Sat
+            - —
+        - summary: '<span class="doc">분기 2.3 · $\exists y\,\psi$</span> : 여기서만 hTV 가 쓰인다'
+          open: true
+          rows:
+          - - '[2.3.1]'
+            - $N\models\exists y\psi[\bar a]\Rightarrow\exists b\in N\ N\models\psi[\bar a,b]\Rightarrow M\models\psi[\bar a,b]\Rightarrow M\models\exists y\psi[\bar a]$
+            - IH ; Sat
+            - —
+          - - '[2.3.2]'
+            - $M\models\exists y\psi[\bar a]\Rightarrow\exists b\in N\ M\models\psi[\bar a,b]\Rightarrow N\models\psi[\bar a,b]\Rightarrow N\models\exists y\psi[\bar a]$
+            - hTV, IH ; 1
+            - —
+          - key: true
+            cells:
+            - ∎
+            - $N\models\exists y\psi[\bar a]\leftrightarrow M\models\exists y\psi[\bar a]$
+            - ↔I ; 2.3.1, 2.3.2
+            - —
+      cols:
+      - n
+      - ''
+      - r
+      - ''
+- blocks:
+  - heading:
+      lid: L6
+      name: 경계
+      kind: w
+  - table:
+      head:
+      - '#'
+      - 현상
+      - 판정
+      rows:
+      - - B1
+        - '스콜렘 역설: $\square_{\mathsf{ZFC}}(\mathbb{R}\ \text{비가산})$ 인데 $\Diamond_{\mathsf{ZFC}}\top$ 이면 가산 모형 $N\models\mathsf{ZFC}$ 존재'
+        - 모순 아님. "비가산" = $N$ 안에 전단사가 <b>없음</b>. 바깥의 전단사는 $N$ 에 없다 (가산성은 절대적이지 않음)
+      - - B2
+        - 2차 논리
+        - LS 실패. 2차 실수체 공리는 범주적 ($\mathbb{R}$ 만) → 가산 초등 부분모형 없음
+      - - B3
+        - 상향 LS
+        - 표준 증명은 콤팩트성 경유 (콤팩트성 ⟸ BPI). 정확한 선택 강도는 이 페이지에서 확인 못함 <span class="mono">불확실</span>
+      - - B4
+        - 린드스트룀
+        - 1차 논리는 콤팩트성 + 하향 LS 를 가진 최대 논리 — LS 는 1차 논리의 <b>특징</b>
+      cols:
+      - n
+      - ''
+      - ''
+- class: refs
+  blocks:
+  - heading:
+      lid: REF
+      name: APA
+      kind: m
+  - p: Espindola, C. (2012, March 30). <em>Equivalence of Downward Löwenheim-Skolem theorem and the Axiom of Dependent Choice</em> [Message to the FOM mailing list]. <a href="https://cs.nyu.edu/pipermail/fom/2012-March/016384.html">https://cs.nyu.edu/pipermail/fom/2012-March/016384.html</a>
+  - p: Jech, T. J. (1973). <em>The axiom of choice</em>. North-Holland.
+  - p: Karagila, A. (n.d.). <em>Downward Löwenheim-Skolem theorems and choice principles</em> [Unpublished manuscript]. <a href="https://karagila.org/wp-content/uploads/2012/10/Lowenheim-Skolem-and-Choice.pdf">https://karagila.org/wp-content/uploads/2012/10/Lowenheim-Skolem-and-Choice.pdf</a> (본문 날짜 2014-03-31, URL 은 2012 — 연도 불확실. 동치는 "Boolos 의 책에 있었다" 고만 적힘, 원출처 미확인)
+  - p: Lindström, P. (1969). On extensions of elementary logic. <em>Theoria, 35</em>(1), 1–11. <a href="https://doi.org/10.1111/j.1755-2567.1969.tb00356.x">https://doi.org/10.1111/j.1755-2567.1969.tb00356.x</a>
+  - p: Löwenheim, L. (1915). Über Möglichkeiten im Relativkalkül. <em>Mathematische Annalen, 76</em>(4), 447–470. <a href="https://doi.org/10.1007/BF01458217">https://doi.org/10.1007/BF01458217</a>
+  - p: Simpson, S. G. (2009). <em>Subsystems of second order arithmetic</em> (2nd ed.). Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511581007">https://doi.org/10.1017/CBO9780511581007</a>
+  - p: 'mathlib4 contributors. (2024). <em>Mathlib.ModelTheory.Skolem</em> [Lean source]. <a href="https://github.com/leanprover-community/mathlib4/blob/v4.15.0/Mathlib/ModelTheory/Skolem.lean">GitHub</a>'
+  - note: Löwenheim 1915 · Lindström 1969 · Gödel 1938 · Skolem 1923 의 서지·DOI 는 기억 기반이며 웹 대조는 Karagila·Espindola 만 했다.
+footer: SPN v0.4 · Löwenheim–Skolem · ← <a href="https://claude.ai/artifact/F2uqniYWr2bTxoRTdA2UYm" style="color:var(--cool)">√2</a> · <a href="https://claude.ai/artifact/XXqWmg7GGTRebKgKQ11Ugd" style="color:var(--cool)">불완전성</a>

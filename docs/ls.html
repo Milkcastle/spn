@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>뢰벤하임–스콜렘 SPN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes: true },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+/* Layout: 단일 컬럼 기호 원고. M(메타) → L1…L6, 위에서 아래로. EDM 계열 어두운 금·청 단일 테마 */
+:root {
+  color-scheme: dark;
+  --bg: #07080c; --card: #0d0f17; --ink: #ebe7df; --dim: #a39d93; --faint: #6a645a;
+  --gold: #d4af37; --gold-dim: #a8892e; --cool: #7fa9c4; --red: #c25454; --green: #6fae86;
+  --line-gold: rgba(212,175,55,.2); --line-cool: rgba(127,169,196,.18);
+  --f-disp: "Cormorant Garamond", "Gowun Batang", Georgia, serif;
+  --f-body: "EB Garamond", "Gowun Batang", Georgia, serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(1100px 560px at 50% -8%, rgba(127,169,196,.07), transparent 55%), var(--bg);
+  color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 960px; margin: 0 auto; padding-block: 40px 80px; }
+header { padding-block: 16px 28px; border-bottom: 1px solid var(--line-gold); }
+.tag { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .34em; text-transform: uppercase; color: var(--gold); }
+h1 { font-family: var(--f-disp); font-weight: 500; font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 10px 0 0; }
+h1 em { color: var(--gold); font-style: italic; }
+.gloss { color: var(--faint); font-size: 14.5px; font-style: italic; margin: 6px 0 0; }
+section { margin-top: 44px; }
+.lh { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; border-left: 3px solid var(--gold); padding-left: 12px; margin-bottom: 12px; }
+.lh.m { border-left-color: var(--cool); }
+.lh.w { border-left-color: var(--red); }
+.lid { font-family: var(--f-mono); font-size: 13px; color: var(--gold); letter-spacing: .12em; }
+.lh.m .lid { color: var(--cool); }
+.lh.w .lid { color: var(--red); }
+.lname { font-family: var(--f-disp); font-size: 24px; font-weight: 500; }
+.box { border: 1px solid var(--gold); border-radius: 6px; padding: 14px 20px; margin: 12px 0; background: linear-gradient(180deg, rgba(212,175,55,.05), transparent); overflow-x: auto; }
+.box.cool { border-color: var(--cool); background: linear-gradient(180deg, rgba(127,169,196,.05), transparent); }
+.tw { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line-cool); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-cool); }
+th { font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--cool); font-weight: 500; background: rgba(127,169,196,.04); white-space: nowrap; }
+td { color: var(--ink); }
+td.n { font-family: var(--f-mono); color: var(--gold); white-space: nowrap; font-size: 13.5px; }
+td.r { font-family: var(--f-mono); color: var(--dim); font-size: 12.5px; white-space: nowrap; }
+td.g { color: var(--faint); font-size: 14px; font-style: italic; }
+tr:last-child td { border-bottom: 0; }
+tr.key td { background: rgba(212,175,55,.06); }
+.b { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 0 7px; border-radius: 10px; border: 1px solid; white-space: nowrap; }
+.b.i { color: var(--green); border-color: rgba(111,174,134,.5); }
+.b.c { color: var(--gold); border-color: rgba(212,175,55,.5); }
+.b.x { color: var(--red); border-color: rgba(194,84,84,.55); }
+.b.e { color: var(--cool); border-color: rgba(127,169,196,.5); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--dim); margin-top: 14px; }
+pre { margin: 12px 0; padding: 14px 18px; background: var(--card); border: 1px solid var(--line-gold); border-radius: 4px; overflow-x: auto; font-family: var(--f-mono); font-size: 13px; line-height: 1.6; color: var(--ink); }
+pre .k { color: var(--gold); } pre .c { color: var(--faint); }
+.note { color: var(--faint); font-size: 14.5px; font-style: italic; margin: 6px 0 0; }
+.refs p { font-size: 14.5px; color: var(--dim); padding-left: 2em; text-indent: -2em; margin: 0 0 8px; }
+.refs a { color: var(--cool); }
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-gold); font-family: var(--f-mono); font-size: 11.5px; color: var(--faint); letter-spacing: .08em; }
+
+td.m { font-size: 16px; }
+td.lib { font-family: var(--f-mono); color: var(--faint); font-size: 11.5px; }
+.doc { color: var(--faint); font-size: 13.5px; font-style: italic; }
+.dag { margin: 12px 0; border: 1px solid var(--line-cool); border-radius: 4px; padding: 10px; overflow-x: auto;
+       background: linear-gradient(180deg, rgba(127,169,196,.03), transparent); }
+.dag svg { display: block; margin: 0 auto; height: auto; }
+.dag .nd rect { fill: var(--card); stroke-width: 1.3; }
+.dag .nd text { font-family: var(--f-mono); font-size: 12px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.dag .nd.key rect { stroke-width: 2.4; }
+.dag .nd.ax rect { stroke-dasharray: 4 3; }
+.dag .nd.ax text, .dag .nd.df text { fill: var(--dim); }
+.dag .ed { fill: none; stroke: rgba(127,169,196,.38); stroke-width: 1.2; }
+.dag .ah { fill: rgba(127,169,196,.55); }
+.dag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--f-mono); font-size: 11.5px; color: var(--dim); margin-top: 8px; }
+tr.sub > td { padding: 4px 0 6px 14px; border-left: 2px solid var(--cool); background: rgba(127,169,196,.025); }
+tr.sub details > summary { cursor: pointer; font-size: 14px; color: var(--dim); padding: 4px 8px; list-style-position: inside; }
+tr.sub details[open] > summary { color: var(--cool); }
+tr.sub .tw { margin: 2px 0 0; border: 0; }
+sup.src { font-family: var(--f-mono); font-size: 10px; margin-left: 3px; cursor: help; }
+sup.src.k { color: var(--green); } sup.src.h { color: var(--gold); } sup.src.e { color: var(--cool); } sup.src.x { color: var(--red); }
+.srcbar { display: inline-flex; width: 140px; height: 8px; border-radius: 4px; overflow: hidden; vertical-align: 0; margin: 0 8px; background: rgba(127,169,196,.15); }
+.srcbar i { display: block; height: 100%; } .srcbar .k { background: var(--green); } .srcbar .h { background: var(--gold); } .srcbar .e { background: var(--cool); } .srcbar .x { background: var(--red); }
+.dag-legend i { display: inline-block; width: 12px; height: 10px; border: 1.5px solid; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<div class="wrap"><header>
+  <div class="tag">SPN v0.4 · Löwenheim–Skolem (하향)</div>
+  <h1>$\exists\,N\preccurlyeq M,\ A\subseteq N,\ |N|=\kappa$ <em>· 층위 증명</em></h1>
+  <p class="gloss">산술 밖(임의 기수의 구조)에 사는 정리. 판정의 중심이 귀납 강도에서 <b>선택공리의 강도</b>로 옮겨간다. 가산판은 DC 와 동치, 일반판은 DC + AC<sub>κ</sub> 와 동치.</p>
+  <div class="legend">
+    <span><span class="b i">I</span> 직관주의</span><span><span class="b c">C</span> LEM·DNE</span><span><span class="b x">AC</span> 선택공리</span><span><span class="b e">Ext</span> 블랙박스 인용</span>
+  </div>
+</header>
+<section>
+  <div class="lh m"><span class="lid">M</span><span class="lname">메타층</span></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>항목</th><th>값</th><th>근거</th></tr></thead><tbody><tr><td class="n">M0</td><td>이론</td><td>$\mathsf{ZFC}$ · Lean 판은 CIC + <code>Classical.choice</code> (Mathlib <code>ModelTheory.Skolem</code>)</td><td class="r">Mathlib</td></tr><tr class="key"><td class="n">M1</td><td>위계</td><td><b>비산술</b>: $\forall M\,\forall\kappa\ \exists N$ — 양화 대상이 임의 기수의 구조. 산술·해석적 위계 모두 밖</td><td class="r">분류기 · 해당 없음</td></tr><tr><td class="n">M2.1</td><td>선택 (가산판)</td><td>$\mathsf{ZF}\vdash\ \mathrm{LS}\leftrightarrow\mathsf{DC}$ &nbsp;(LS = 가산 언어의 무한 모형은 가산 초등 부분모형을 가진다)</td><td class="r">Karagila Thm 3 · Espindola 2012</td></tr><tr><td class="n">M2.2</td><td>선택 (일반판)</td><td>$\mathsf{ZF}\vdash\ \mathrm{LS}(\kappa)\leftrightarrow\mathsf{DC}\wedge\mathsf{AC}_\kappa$</td><td class="r">Karagila Thm 4</td></tr><tr><td class="n">M2.3</td><td>최소 이론</td><td>가산판 $\mathsf{ZF+DC}$ · 일반판 $\mathsf{ZF+DC}+\mathsf{AC}_\kappa$ &nbsp;(역방향까지 있어 <b>정확</b>)</td><td class="r">M2.1–2</td></tr><tr class="key"><td class="n">M3</td><td>신뢰 사슬</td><td>$\mathrm{Con}(\mathsf{ZF})\Rightarrow\mathrm{Con}(\mathsf{ZFC})$ &nbsp;($L\models\mathsf{AC}$) &nbsp;⟹ 선택 강도는 무모순성 비용 0</td><td class="r">Gödel 1938</td></tr><tr><td class="n">M4.1</td><td>벽</td><td>$\square_{\mathsf{ZFC}}(\mathbb{R}\ \text{비가산})$ 이지만 $\Diamond_{\mathsf{ZFC}}\top\Rightarrow$ ZFC 의 가산 모형 존재 — 스콜렘 역설 (L6)</td><td class="r">Skolem 1923</td></tr><tr><td class="n">M4.2</td><td>벽</td><td>$\mathsf{ZFC}\nvdash\exists\,(\text{ZFC 의 가산 모형})$ — 그 존재는 $\mathrm{Con}(\mathsf{ZFC})$ 를 함축</td><td class="r">Gödel II</td></tr><tr class="key"><td class="n">M5</td><td>품질 벡터</td><td>$\mathfrak{M}=\langle\text{비산술},\ \mathsf{ZF+DC}\ (+\mathsf{AC}_\kappa),\ -,\ \mathbf{AC},\ \varnothing\rangle$</td><td class="r">—</td></tr></tbody></table></div>
+  <div class="box cool">$$\boxed{\ \text{가산 LS}\ \Longleftrightarrow_{\mathsf{ZF}}\ \mathsf{DC}\qquad\text{LS}(\kappa)\ \Longleftrightarrow_{\mathsf{ZF}}\ \mathsf{DC}\wedge\mathsf{AC}_\kappa\ }$$</div>
+  <p class="note auto" data-default="hand"><b>M5′ 검증률</b> (L4 사다리 7행) <span class="srcbar"><i class="h" style="width:85.7%"></i><i class="e" style="width:14.3%"></i></span><b>0%</b> 커널 검증 &nbsp;|&nbsp; ✓ 커널 0 · ✎ 손 6 · ↗ 외부 1 · ○ 미증명 0</p>
+  <p class="note auto" data-revmath="{&quot;system&quot;: &quot;WKL0&quot;, &quot;why&quot;: &quot;LS 자체는 비가산 구조를 다뤄 2계 산술 언어 밖. 번역 가능한 가산 조각 — &#x27;무모순인 가산 이론은 가산 모형을 가진다&#x27;(완전성) — 이 RCA₀ 위에서 WKL₀ 와 동치. 가산 모형의 가산 부분모형 존재는 2계에서 자명&quot;, &quot;ref&quot;: &quot;Simpson, S. G. (2009). &lt;i&gt;Subsystems of second order arithmetic&lt;/i&gt; (2nd ed.), IV장. Cambridge University Press. &lt;a href=\&quot;https://doi.org/10.1017/CBO9780511581007\&quot; style=\&quot;color:var(--cool)\&quot;&gt;doi&lt;/a&gt;&quot;, &quot;kind&quot;: &quot;db&quot;}"><b>M6 역수학</b> &nbsp;$\mathsf{WKL_0}$ &nbsp;·&nbsp; LS 자체는 비가산 구조를 다뤄 2계 산술 언어 밖. 번역 가능한 가산 조각 — '무모순인 가산 이론은 가산 모형을 가진다'(완전성) — 이 RCA₀ 위에서 WKL₀ 와 동치. 가산 모형의 가산 부분모형 존재는 2계에서 자명 <span class="doc">— Simpson, S. G. (2009). <i>Subsystems of second order arithmetic</i> (2nd ed.), IV장. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511581007" style="color:var(--cool)">doi</a></span></p>
+</section>
+<section>
+  <div class="lh"><span class="lid">L0 · L1</span><span class="lname">틀과 판정</span></div>
+  <div class="box">$$\textbf{L0}\quad\langle\ \text{1차 논리},\ \ \mathcal{L}\ \text{임의 언어},\ \ T=\mathsf{ZFC},\ \ \square_{\mathsf{ZFC}}=\mathrm{Prov}_{\mathsf{ZFC}}\ (\mathsf{GL})\ \rangle$$
+  $$\textbf{L1}\quad \mathrm{LS}{\downarrow}:\ \ \square_{\mathsf{ZFC}}\ \forall M\,\forall A\subseteq M\,\forall\kappa\ \big(|\mathcal{L}|+|A|+\aleph_0\le\kappa\le|M|\to\exists N\preccurlyeq M\ (A\subseteq N\wedge|N|=\kappa)\big)\qquad[\,\mathbf{AC}\,]$$
+  $$\phantom{\textbf{L1}}\quad \mathrm{LS}_{\aleph_0}:\ \ \square_{\mathsf{ZF+DC}}\ \forall M\ \big(|\mathcal{L}|\le\aleph_0\wedge M\ \text{무한}\to\exists N\preccurlyeq M\ |N|=\aleph_0\big)\qquad[\,\mathbf{AC}\ (\mathsf{DC})\,]$$</div>
+  <div class="tw auto" data-auto="modal"><table><thead><tr><th>양상</th><th>읽기</th><th>논리</th><th>쌍대</th></tr></thead><tbody><tr data-sym="\square_{\mathsf{ZFC}}"><td class="n">$\square_{\mathsf{ZFC}}$</td><td>$\mathrm{Prov}_{\mathsf{ZFC}}$ — ZFC 에서 증명 가능 (대상 언어 안의 "참")</td><td class="r">GL</td><td>$\Diamond_{\mathsf{ZFC}}$ = $\neg\square_{\mathsf{ZFC}}\neg$</td></tr><tr data-sym="\square_{\mathsf{ZF+DC}}"><td class="n">$\square_{\mathsf{ZF+DC}}$</td><td>$\mathrm{Prov}_{\mathsf{ZF+DC}}$</td><td class="r">GL</td><td>—</td></tr></tbody></table></div>
+</section>
+<section>
+  <div class="lh"><span class="lid">L2</span><span class="lname">공리</span></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>공리</th><th>강도</th></tr></thead><tbody><tr><td class="n">ZF</td><td>$\mathsf{ZF}$ (외연·분리·치환·무한·멱집합·합집합·정칙)</td><td><span class="b c">C</span></td></tr><tr><td class="n">AC</td><td>$\forall\mathcal{F}\ (\varnothing\notin\mathcal{F}\to\exists f\ \forall X\in\mathcal{F}\ f(X)\in X)$ — 가산판에선 $\mathsf{DC}$ 로 약화</td><td><span class="b x">AC</span></td></tr></tbody></table></div>
+</section>
+<section>
+  <div class="lh"><span class="lid">L3</span><span class="lname">정의</span></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>정의</th></tr></thead><tbody><tr><td class="n">Sat</td><td class="m">$M\models\varphi[\bar a]$ — 타르스키 만족 관계 (식에 대한 재귀)</td></tr><tr><td class="n">Elem</td><td class="m">$N\preccurlyeq M\ :\Leftrightarrow\ N\subseteq M\ \wedge\ \forall\varphi\,\forall\bar a\in N\ (N\models\varphi[\bar a]\leftrightarrow M\models\varphi[\bar a])$</td></tr><tr><td class="n">Sk</td><td class="m">스콜렘 함수 $f_\varphi:M^n\to M$, &nbsp;$M\models\exists y\,\varphi(\bar a,y)\to\varphi(\bar a,f_\varphi(\bar a))$</td></tr></tbody></table></div>
+</section>
+<section>
+  <div class="lh"><span class="lid">L4</span><span class="lname">정리 사다리</span></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>진술</th><th>의존</th><th>강도</th><th>선택 사용</th></tr></thead><tbody><tr><td class="n">L4.1<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>각 식 $\varphi(\bar x,y)$ 에 스콜렘 함수 $f_\varphi$ 가 존재 (모든 $\varphi$ 동시에)</td><td class="r">Sk, AC</td><td><span class="b x">AC</span></td><td class="r">$|\mathcal{L}|$ 개 식 × 각 $\bar a$ 에서 선택</td></tr><tr><td class="n">L4.2<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>타르스키–보트 판정: $N\subseteq M$ 이 $\forall\varphi\,\forall\bar a\in N\,(M\models\exists y\varphi(\bar a,y)\to\exists b\in N\ M\models\varphi(\bar a,b))$ 이면 $N\preccurlyeq M$</td><td class="r">Elem, Sat</td><td><span class="b c">C</span></td><td class="r">—</td></tr><tr><td class="n">L4.3<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$H_0=A,\ H_{n+1}=H_n\cup\{f_\varphi(\bar a):\bar a\in H_n\},\ H=\bigcup_n H_n$ 는 모든 $f_\varphi$ 에 닫혀 있고 $H\preccurlyeq M$</td><td class="r">L4.1, L4.2</td><td><span class="b c">C</span></td><td class="r">—</td></tr><tr><td class="n">L4.4<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$|H|\le\kappa$ &nbsp;($|H_{n+1}|\le|H_n|^{<\omega}\cdot|\mathcal{L}|\le\kappa$, 가산 합 $\le\aleph_0\cdot\kappa=\kappa$)</td><td class="r">L4.3, AC</td><td><span class="b x">AC</span></td><td class="r">각 $H_n$ 의 단사 선택 ($\mathsf{AC}_\omega$ 꼴)</td></tr><tr><td class="n">L4.5<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$A\subseteq A'\subseteq M$, $|A'|=\kappa$ 인 $A'$ 를 먼저 잡으면 $|H|=\kappa$</td><td class="r">L4.4, AC</td><td><span class="b x">AC</span></td><td class="r">$\kappa\le|M|$ 의 단사 선택</td></tr><tr class="key"><td class="n">Th<sup class="src h" title="손 증명 · 미검증">✎</sup></td><td>$\mathrm{LS}{\downarrow}$: $\exists N\preccurlyeq M,\ A\subseteq N,\ |N|=\kappa$</td><td class="r">L4.3, L4.5</td><td><span class="b x">AC</span></td><td class="r">$\mathsf{DC}+\mathsf{AC}_\kappa$ 로 충분·필요</td></tr><tr class="key"><td class="n">Cor<sup class="src e" title="외부 결과 인용">↗</sup></td><td>가산 언어 · 무한 $M$ ⟹ 가산 $N\preccurlyeq M$ &nbsp;<span class="doc">(L1 의 $\mathrm{LS}_{\aleph_0}$)</span></td><td class="r">Th</td><td><span class="b x">AC</span><span class="b e">Ext</span></td><td class="r">$\mathsf{DC}$ 와 동치 (Karagila)</td></tr></tbody></table></div>
+  <p class="note">강도 칸의 AC 는 "선택을 쓴다" 이고, 얼마나 쓰는지는 마지막 칸과 M2 에 적는다. Cor 의 Ext 는 DC ⟸ LS 방향(역방향)이 이 페이지 밖의 결과라는 뜻.</p>
+</section>
+<section>
+  <div class="lh"><span class="lid">DAG</span><span class="lname">의존 그래프</span></div>
+  <div class="dag"><svg viewBox="0 0 260 568" width="260" style="width:100%;max-width:260px;min-width:260px" role="img" aria-label="정리 사다리 의존 그래프"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L8,4 L0,8 z"/></marker></defs><path class="ed" d="M35.0,40.0 C35.0,68.5 91.2,68.5 91.2,97.0" marker-end="url(#ah)"/><path class="ed" d="M97.0,40.0 C97.0,68.5 102.8,68.5 102.8,97.0" marker-end="url(#ah)"/><path class="ed" d="M160.8,40.0 C160.8,68.5 156.8,68.5 156.8,97.0" marker-end="url(#ah)"/><path class="ed" d="M224.6,40.0 C224.6,68.5 168.4,68.5 168.4,97.0" marker-end="url(#ah)"/><path class="ed" d="M97.0,126.0 C97.0,154.5 124.0,154.5 124.0,183.0" marker-end="url(#ah)"/><path class="ed" d="M162.6,126.0 C162.6,154.5 135.6,154.5 135.6,183.0" marker-end="url(#ah)"/><path class="ed" d="M124.0,212.0 C124.0,240.5 109.6,240.5 109.6,269.0" marker-end="url(#ah)"/><path class="ed" d="M89.0,40.0 C89.0,69.0 51.2,69.0 51.2,98.0 L51.2,126.0 C51.2,155.0 84.0,155.0 84.0,184.0 L84.0,212.0 C84.0,240.5 98.0,240.5 98.0,269.0" marker-end="url(#ah)"/><path class="ed" d="M103.8,298.0 C103.8,326.5 111.0,326.5 111.0,355.0" marker-end="url(#ah)"/><path class="ed" d="M105.1,40.0 C105.1,69.0 208.4,69.0 208.4,98.0 L208.4,126.0 C208.4,155.0 175.6,155.0 175.6,184.0 L175.6,212.0 C175.6,241.0 149.6,241.0 149.6,270.0 L149.6,298.0 C149.6,326.5 122.6,326.5 122.6,355.0" marker-end="url(#ah)"/><path class="ed" d="M135.6,212.0 C135.6,241.0 175.6,241.0 175.6,270.0 L175.6,298.0 C175.6,327.0 162.6,327.0 162.6,356.0 L162.6,384.0 C162.6,412.5 135.2,412.5 135.2,441.0" marker-end="url(#ah)"/><path class="ed" d="M116.8,384.0 C116.8,412.5 124.4,412.5 124.4,441.0" marker-end="url(#ah)"/><path class="ed" d="M129.8,470.0 C129.8,498.5 129.8,498.5 129.8,527.0" marker-end="url(#ah)"/><g class="nd df"><title>Sk</title><rect x="12.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="35.0" y="26.0">Sk</text></g><g class="nd ax"><title>AC</title><rect x="74.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="97.0" y="26.0">AC</text></g><g class="nd df"><title>Elem</title><rect x="136.0" y="12.0" width="49.6" height="28" rx="6" style="stroke:var(--faint)"/><text x="160.8" y="26.0">Elem</text></g><g class="nd df"><title>Sat</title><rect x="201.6" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="224.6" y="26.0">Sat</text></g><g class="nd"><title>L4.1: 각 식 $\varphi(\bar x,y)$ 에 스콜렘 함수 $f_\varphi$ 가 존재 (모든 $\varphi$ 동시에)</title><rect x="72.2" y="98.0" width="49.6" height="28" rx="6" style="stroke:var(--red)"/><text x="97.0" y="112.0">L4.1</text></g><g class="nd"><title>L4.2: 타르스키–보트 판정: $N\subseteq M$ 이 $\forall\varphi\,\forall\bar a\in N\,(M\models\exists y\varphi(\bar a,y)\to\exists b\in N\ M\models\varphi(\bar a,b))$ 이면 $N\preccurlyeq M$</title><rect x="137.8" y="98.0" width="49.6" height="28" rx="6" style="stroke:var(--gold)"/><text x="162.6" y="112.0">L4.2</text></g><g class="nd"><title>L4.3: $H_0=A,\ H_{n+1}=H_n\cup\{f_\varphi(\bar a):\bar a\in H_n\},\ H=\bigcup_n H_n$ 는 모든 $f_\varphi$ 에 닫혀 있고 $H\preccurlyeq M$</title><rect x="105.0" y="184.0" width="49.6" height="28" rx="6" style="stroke:var(--gold)"/><text x="129.8" y="198.0">L4.3</text></g><g class="nd"><title>L4.4: $|H|\le\kappa$  ($|H_{n+1}|\le|H_n|^{&lt;\omega}\cdot|\mathcal{L}|\le\kappa$, 가산 합 $\le\aleph_0\cdot\kappa=\kappa$)</title><rect x="79.0" y="270.0" width="49.6" height="28" rx="6" style="stroke:var(--red)"/><text x="103.8" y="284.0">L4.4</text></g><g class="nd"><title>L4.5: $A\subseteq A&#x27;\subseteq M$, $|A&#x27;|=\kappa$ 인 $A&#x27;$ 를 먼저 잡으면 $|H|=\kappa$</title><rect x="92.0" y="356.0" width="49.6" height="28" rx="6" style="stroke:var(--red)"/><text x="116.8" y="370.0">L4.5</text></g><g class="nd key"><title>Th: $\mathrm{LS}{\downarrow}$: $\exists N\preccurlyeq M,\ A\subseteq N,\ |N|=\kappa$</title><rect x="106.8" y="442.0" width="46.0" height="28" rx="6" style="stroke:var(--red)"/><text x="129.8" y="456.0">Th</text></g><g class="nd key"><title>Cor: 가산 언어 · 무한 $M$ ⟹ 가산 $N\preccurlyeq M$  (L1 의 $\mathrm{LS}_{\aleph_0}$)</title><rect x="106.8" y="528.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="129.8" y="542.0">Cor</text></g></svg></div><div class="dag-legend"><span><i style="border-color:var(--green)"></i>I</span><span><i style="border-color:var(--gold)"></i>C</span><span><i style="border-color:var(--red)"></i>AC · ✗</span><span><i style="border-color:var(--cool)"></i>Ext</span><span><i style="border-color:var(--cool);border-style:dashed"></i>공리</span><span><i style="border-color:var(--faint)"></i>정의</span><span>굵은 테두리 = 핵심 정리 · 화살표 = 의존 → 사용</span></div>
+</section>
+<section>
+  <div class="lh"><span class="lid">L5</span><span class="lname">유도 · L4.2 타르스키–보트 (식에 대한 귀납)</span></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>판단 &nbsp;$\Gamma\vdash\varphi$</th><th>규칙 ; 의존</th><th>항</th></tr></thead><tbody><tr><td class="n">[1]</td><td>$hTV:\ \forall\varphi\,\forall\bar a\in N\,(M\models\exists y\varphi\to\exists b\in N\ M\models\varphi(\bar a,b))$</td><td class="r">Hyp</td><td>hTV</td></tr><tr class="key"><td class="n">[2]</td><td>$\forall\varphi\,\forall\bar a\in N\ (N\models\varphi[\bar a]\leftrightarrow M\models\varphi[\bar a])$</td><td class="r">Ind(식) ; 1</td><td>Formula.rec</td></tr><tr class="sub"><td colspan="4"><details><summary><span class="doc">분기 2.1 · 원자식</span> : $N\models R(\bar a)\leftrightarrow M\models R(\bar a)$</summary><div class="tw"><table><tbody><tr><td class="n">[2.1.1]</td><td>$N$ 은 부분구조 ⟹ 해석이 제한</td><td class="r">Def(부분구조)</td><td>—</td></tr></tbody></table></div></details></td></tr><tr class="sub"><td colspan="4"><details><summary><span class="doc">분기 2.2 · $\neg,\ \wedge$</span> : 귀납 가정에서 바로</summary><div class="tw"><table><tbody><tr><td class="n">[2.2.1]</td><td>$N\models\neg\psi\leftrightarrow\neg N\models\psi\leftrightarrow\neg M\models\psi\leftrightarrow M\models\neg\psi$</td><td class="r">IH ; Sat</td><td>—</td></tr></tbody></table></div></details></td></tr><tr class="sub"><td colspan="4"><details open><summary><span class="doc">분기 2.3 · $\exists y\,\psi$</span> : 여기서만 hTV 가 쓰인다</summary><div class="tw"><table><tbody><tr><td class="n">[2.3.1]</td><td>$N\models\exists y\psi[\bar a]\Rightarrow\exists b\in N\ N\models\psi[\bar a,b]\Rightarrow M\models\psi[\bar a,b]\Rightarrow M\models\exists y\psi[\bar a]$</td><td class="r">IH ; Sat</td><td>—</td></tr><tr><td class="n">[2.3.2]</td><td>$M\models\exists y\psi[\bar a]\Rightarrow\exists b\in N\ M\models\psi[\bar a,b]\Rightarrow N\models\psi[\bar a,b]\Rightarrow N\models\exists y\psi[\bar a]$</td><td class="r">hTV, IH ; 1</td><td>—</td></tr><tr class="key"><td class="n">∎</td><td>$N\models\exists y\psi[\bar a]\leftrightarrow M\models\exists y\psi[\bar a]$</td><td class="r">↔I ; 2.3.1, 2.3.2</td><td>—</td></tr></tbody></table></div></details></td></tr></tbody></table></div>
+</section>
+<section>
+  <div class="lh w"><span class="lid">L6</span><span class="lname">경계</span></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>현상</th><th>판정</th></tr></thead><tbody><tr><td class="n">B1</td><td>스콜렘 역설: $\square_{\mathsf{ZFC}}(\mathbb{R}\ \text{비가산})$ 인데 $\Diamond_{\mathsf{ZFC}}\top$ 이면 가산 모형 $N\models\mathsf{ZFC}$ 존재</td><td>모순 아님. "비가산" = $N$ 안에 전단사가 <b>없음</b>. 바깥의 전단사는 $N$ 에 없다 (가산성은 절대적이지 않음)</td></tr><tr><td class="n">B2</td><td>2차 논리</td><td>LS 실패. 2차 실수체 공리는 범주적 ($\mathbb{R}$ 만) → 가산 초등 부분모형 없음</td></tr><tr><td class="n">B3</td><td>상향 LS</td><td>표준 증명은 콤팩트성 경유 (콤팩트성 ⟸ BPI). 정확한 선택 강도는 이 페이지에서 확인 못함 <span class="mono">불확실</span></td></tr><tr><td class="n">B4</td><td>린드스트룀</td><td>1차 논리는 콤팩트성 + 하향 LS 를 가진 최대 논리 — LS 는 1차 논리의 <b>특징</b></td></tr></tbody></table></div>
+</section>
+<section class="refs">
+  <div class="lh m"><span class="lid">REF</span><span class="lname">APA</span></div>
+  <p>Espindola, C. (2012, March 30). <em>Equivalence of Downward Löwenheim-Skolem theorem and the Axiom of Dependent Choice</em> [Message to the FOM mailing list]. <a href="https://cs.nyu.edu/pipermail/fom/2012-March/016384.html">https://cs.nyu.edu/pipermail/fom/2012-March/016384.html</a></p>
+  <p>Jech, T. J. (1973). <em>The axiom of choice</em>. North-Holland.</p>
+  <p>Karagila, A. (n.d.). <em>Downward Löwenheim-Skolem theorems and choice principles</em> [Unpublished manuscript]. <a href="https://karagila.org/wp-content/uploads/2012/10/Lowenheim-Skolem-and-Choice.pdf">https://karagila.org/wp-content/uploads/2012/10/Lowenheim-Skolem-and-Choice.pdf</a> (본문 날짜 2014-03-31, URL 은 2012 — 연도 불확실. 동치는 "Boolos 의 책에 있었다" 고만 적힘, 원출처 미확인)</p>
+  <p>Lindström, P. (1969). On extensions of elementary logic. <em>Theoria, 35</em>(1), 1–11. <a href="https://doi.org/10.1111/j.1755-2567.1969.tb00356.x">https://doi.org/10.1111/j.1755-2567.1969.tb00356.x</a></p>
+  <p>Löwenheim, L. (1915). Über Möglichkeiten im Relativkalkül. <em>Mathematische Annalen, 76</em>(4), 447–470. <a href="https://doi.org/10.1007/BF01458217">https://doi.org/10.1007/BF01458217</a></p>
+  <p>Simpson, S. G. (2009). <em>Subsystems of second order arithmetic</em> (2nd ed.). Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511581007">https://doi.org/10.1017/CBO9780511581007</a></p>
+  <p>mathlib4 contributors. (2024). <em>Mathlib.ModelTheory.Skolem</em> [Lean source]. <a href="https://github.com/leanprover-community/mathlib4/blob/v4.15.0/Mathlib/ModelTheory/Skolem.lean">GitHub</a></p>
+  <p class="note">Löwenheim 1915 · Lindström 1969 · Gödel 1938 · Skolem 1923 의 서지·DOI 는 기억 기반이며 웹 대조는 Karagila·Espindola 만 했다.</p>
+</section>
+<footer>SPN v0.4 · Löwenheim–Skolem · ← <a href="https://claude.ai/artifact/F2uqniYWr2bTxoRTdA2UYm" style="color:var(--cool)">√2</a> · <a href="https://claude.ai/artifact/XXqWmg7GGTRebKgKQ11Ugd" style="color:var(--cool)">불완전성</a></footer></div>
+</body>
+</html>
