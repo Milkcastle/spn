@@ -21,7 +21,7 @@ python3 render/spn_render.py out/sqrt2.spn.json --meta Examples/Sqrt2.meta.json 
 |---|---|
 | M0 | `collectAxioms`, Classical.* 도달 여부 → 배지 I / C / AC / ✗ |
 | M1 | 진술 Expr 의 산술 위계 (σ/π) — `Lean2SPN/Meta.lean` `classify` |
-| M2 | 로컬 증명의 ℕ 귀납 동기 분류 → IΣₙ, 서수 |
+| M2 | 대상에서 전이적으로 도달하는 모든 정리(라이브러리 포함)의 ℕ 귀납 동기 분류 → IΣₙ, 서수. 이 증명이 쓰는 귀납의 **상한**. 기본 연산의 정의 등식·정초 재귀 일반론은 공리 취급 |
 | M3–M5 | 반사 원리 표 조회, 고정 벽, 품질 벡터. `*.meta.json` 이 덮어쓸 수 있음 |
 | L1 | `#spn` 대상 정리 |
 | L2 | 커널 공리 + 로컬 `axiom` |

@@ -101,8 +101,14 @@ def render(spn: dict, meta: dict, use_tex: bool = True) -> str:
         if k in meta:
             rows.append(f'<tr class="{"key" if k == "class" else ""}"><td class="n">{lid}</td><td>{lab}</td>'
                         f'<td>{meta_text(meta[k])}</td></tr>')
+    if "scan" in meta:
+        sc = meta["scan"]
+        rows.append(f'<tr><td class="n">M2·scan</td><td>전이 탐색</td><td>정리 {sc.get("theorems")}개 · ℕ 귀납 {sc.get("nat_inductions")}건 · '
+                    f'최고 수준 {sc.get("max_level")} · 공리 취급 {sc.get("exempted", 0)}개 · WF {sc.get("wf")} · ℕ 밖 귀납 {sc.get("other_rec")}</td></tr>')
     for u in meta.get("inductions", []):
-        rows.append(f'<tr><td class="n">M2·Ind</td><td>{esc(short(u["decl"]))} <span class="doc">({esc(u["elim"])})</span></td>'
+        tag = "로컬" if u.get("isLocal", True) else "라이브러리"
+        rows.append(f'<tr><td class="n">M2·Ind</td><td>{esc(short(u["decl"]) if u.get("isLocal", True) else u["decl"])} '
+                    f'<span class="doc">({tag} · {esc(short(u["elim"]))})</span></td>'
                     f'<td>{meta_text(u["cls"])} : {r.m(u["motive"])}</td></tr>')
     for a, b, why in meta.get("chain", []):
         rows.append(f'<tr><td class="n">M3</td><td>{meta_text(a)} ⟹ {meta_text(b)}</td><td class="r">{meta_text(why)}</td></tr>')

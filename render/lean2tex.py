@@ -12,9 +12,9 @@ from __future__ import annotations
 import re
 
 # ── 토큰 ──────────────────────────────────────────────────────
-_SYM = ["=>", "++", "∀", "∃", "λ", "¬", "∧", "∨", "→", "↔", "≠", "≤", "≥", "∣", "×",
+_SYM = ["=>", ".", "++", "∀", "∃", "λ", "¬", "∧", "∨", "→", "↔", "≠", "≤", "≥", "∣", "×",
         "=", "<", ">", "+", "-", "*", "/", "%", "^", "(", ")", "[", "]", ",", ":", "∈"]
-_TOK = re.compile(r"\s*(?:(\d+)|([A-Za-z_α-ωΑ-Ωℕℤℚℝ][\w.'₀-₉!?]*)|(" +
+_TOK = re.compile(r"\s*(?:(\d+)|(?<=[)\w])(\.[A-Za-z_]\w*)|([A-Za-z_α-ωΑ-Ωℕℤℚℝ][\w.'₀-₉!?]*)|(" +
                   "|".join(re.escape(s) for s in sorted(_SYM, key=len, reverse=True)) + "))")
 
 
@@ -25,7 +25,7 @@ def tokenize(s: str) -> list[str]:
         m = _TOK.match(s, i)
         if not m or m.end() == i:
             raise SyntaxError(f"bad char {s[i]!r} at {i}")
-        out.append(m.group(1) or m.group(2) or m.group(3))
+        out.append(m.group(1) or m.group(2) or m.group(3) or m.group(4))
         i = m.end()
         while i < len(s) and s[i].isspace():
             i += 1
@@ -113,14 +113,27 @@ class P:
         return ("bind", q, groups, self.expr())
 
     def app(self):
-        f = self.atom()
+        f = self.postfix(self.atom())
         args = []
         while self.starts_atom():
-            args.append(self.atom())
+            args.append(self.postfix(self.atom()))
         return ("app", f, args) if args else f
+
+    def postfix(self, e):
+        """`(a + b).succ`, `x.succ` 같은 점 표기 투영."""
+        while (tok := self.peek()) is not None and tok.startswith(".") and len(tok) > 1:
+            self.eat()
+            e = ("proj", e, tok[1:])
+        return e
 
     def atom(self):
         tok = self.eat()
+        if "." in tok and tok[0].islower() and not tok.startswith("."):   # x_1.succ
+            base, *fields = tok.split(".")
+            e = ("var", base)
+            for f in fields:
+                e = ("proj", e, f)
+            return e
         if tok == "(":
             if self.peek() == ")":
                 self.eat(")")
@@ -192,6 +205,8 @@ def prec(e) -> int:
         return 40
     if k == "app":
         return APP
+    if k == "proj":
+        return 65 if e[2] in ("succ", "pred") else APP
     return ATOM
 
 
@@ -218,6 +233,13 @@ def tex(e) -> str:
         return e[1]
     if k == "var":
         return name(e[1])
+    if k == "proj":
+        a = strip(e[1])
+        if e[2] == "succ":
+            return wrap(a, 66) + " + 1" if prec(a) >= 65 else r"\left(" + tex(a) + r"\right) + 1"
+        if e[2] == "pred":
+            return wrap(a, 66) + r" \mathbin{\dot-} 1"
+        return name(e[2]) + r"\left(" + tex(a) + r"\right)"
     if k == "list":
         return r"[\," + ",".join(tex(x) for x in e[1]) + r"\,]" if e[1] else r"[\,]"
     if k == "not":

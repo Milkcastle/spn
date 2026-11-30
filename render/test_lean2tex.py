@@ -21,6 +21,9 @@ class T(unittest.TestCase):
         self.assertEqual(t("¬p = q"), r"p \neq q")
         self.assertEqual(t("¬(p ∧ q)"), r"\neg \left(p \land q\right)")
 
+    def test_projection(self):
+        self.assertEqual(t("x_1.succ + x = (x_1 + x).succ"), r"x_{1} + 1 + x = \left(x_{1} + x\right) + 1")
+
     def test_fallback(self):
         self.assertTrue(t("x ⊆ y").startswith(r"\texttt{"))
 
