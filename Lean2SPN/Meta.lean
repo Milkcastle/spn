@@ -76,7 +76,7 @@ def isNatAtom (e : Expr) : Bool :=
     e.isAppOfArity ``GT.gt 4 || e.isAppOfArity ``GE.ge 4) && isNat e.getAppArgs[0]!)
 
 /-- 산술 위계 판정. `none` = 비산술(ℕ 밖의 대상, 고차 양화 등). -/
-partial def classify (e : Expr) : MetaM (Option Lv) := do
+partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
   let e := e.consumeMData
   if isNatAtom e then return some Lv.atom
   if e.isAppOfArity ``Not 1 then
@@ -119,7 +119,12 @@ partial def classify (e : Expr) : MetaM (Option Lv) := do
       let some a ← classify ty | return none
       let some c ← classify b | return none
       return some (a.imp c)
-  | _ => return none
+  | _ =>
+    -- 정의로 감싼 진술 (예: Mathlib `FermatLastTheoremFor 4`) → 머리 정의를 한 겹 펼쳐 다시 판정
+    if fuel > 0 && e.getAppFn.isConst then
+      if let some e' ← unfoldDefinition? e then
+        return ← classify (← whnfCore e') (fuel - 1)
+    return none
 
 /-- ℕ 귀납 소거자. `induction` 전술은 `Nat.rec` 이 아니라 `@[induction_eliminator]`
     (예: `Nat.rec` 의 `n + 1` 판본)을 쓸 수 있으므로 이름 목록으로 잡는다. -/
