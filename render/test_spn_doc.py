@@ -70,6 +70,13 @@ class Doc(unittest.TestCase):
         self.assertEqual(html_.count("<details"), 3)
         self.assertEqual(convert(html_)["sections"], doc["sections"])
 
+    def test_compare_self_has_no_diff(self):
+        import spn_compare
+        doc = spn_doc.load(ROOT / "docs/src/sqrt2.yaml")
+        cmp = spn_compare.compare(doc, doc, "A", "B")
+        self.assertNotIn("diff", str(cmp["sections"]))
+        self.assertIn("<svg", spn_compare.render(cmp))
+
     def test_badge_markup(self):
         self.assertEqual(spn_doc.inline("{{I}}{{Ext}}"),
                          '<span class="b i">I</span><span class="b e">Ext</span>')
