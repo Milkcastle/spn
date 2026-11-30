@@ -315,7 +315,10 @@ partial def scanExpr (decl : Name) (loc : Bool) (e : Expr) : ScanM Unit := do
         -- ℕ(부호화 가능 타입) 위 정초 재귀 = 강한 귀납 ≡ 같은 층의 보통 귀납 (IΣₙ ⊢ 강한 Σₙ-귀납)
         -- 데이터 동기(정의 펼침, eq_1 등)는 귀납이 아니므로 건너뜀
         let dataMotive ← match e.getAppArgs[1]? with
-          | some m => lambdaTelescope m.consumeMData fun _ b => do return !(← isProp b)
+          | some m => do
+            -- 동기의 타입 `α → Sort u` 의 결과가 Prop 이 아니면 데이터
+            let t ← whnf (← inferType m)
+            forallTelescope t fun _ r => return !r.isProp
           | none => pure false
         unless dataMotive do
           let ok ← if e.getAppNumArgs ≥ 2 && isCodable e.getAppArgs[0]! then
