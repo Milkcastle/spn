@@ -51,6 +51,7 @@ def isNat (e : Expr) : Bool := e.consumeMData.isConstOf ``Nat
 partial def isCodable (e : Expr) : Bool :=
   let e := e.consumeMData
   isNat e || e.isConstOf ``Int || e.isConstOf ``Bool || e.isConstOf `Rat ||
+  e.isAppOfArity ``Fin 1 || e.isAppOfArity `ZMod 1 ||
   (e.isAppOfArity ``List 1 && isCodable e.appArg!) ||
   (e.isAppOfArity ``Prod 2 && isCodable e.appFn!.appArg! && isCodable e.appArg!) ||
   ((e.isAppOfArity ``PSigma 2 || e.isAppOfArity ``Sigma 2) && isCodable e.appFn!.appArg! &&
@@ -90,6 +91,8 @@ def isNatAtom (e : Expr) : Bool :=
   ((e.isAppOfArity ``Eq 3 || e.isAppOfArity ``Ne 3) && isCarrier e.getAppArgs[0]!) ||
   ((e.isAppOfArity ``LT.lt 4 || e.isAppOfArity ``LE.le 4 || e.isAppOfArity ``Dvd.dvd 4 ||
     e.isAppOfArity ``GT.gt 4 || e.isAppOfArity ``GE.ge 4) && isCarrier e.getAppArgs[0]!) ||
+  -- 원소 관계 `a ∈ l` (l : List/Finset/Multiset … 은 유한 대상 → Δ₀ 부호)
+  (e.isAppOfArity ``Membership.mem 5) ||
   -- ‡ 도식: 바깥 매개 술어 P 의 적용 `P a b` (수준은 대입되는 P 에 따름)
   e.getAppFn.isFVar
 
@@ -253,6 +256,8 @@ partial def propAtoms (e : Expr) (acc : Array Expr := #[]) : Array Expr :=
     표시: † = 매개 구조 위 등식, ‡ = 매개 술어(도식). `bump` = ℕ 밖 귀납자 → 최소 1. -/
 def classifyMotive (m : Expr) (bump : Bool := false) : MetaM (Option (String × Option Nat × String)) := do
   let m := m.consumeMData
+  -- 동기 자체가 매개변수(일반 귀납 원리의 motive) → ‡ 도식
+  if m.isFVar then return some ("Δ₀‡", some (if bump then 1 else 0), toString (← ppExpr m))
   unless m.isLambda do return some ("unknown", none, toString (← ppExpr m))
   lambdaTelescope m fun _ body => do
     unless ← isProp body do return none
@@ -308,9 +313,14 @@ partial def scanExpr (decl : Name) (loc : Bool) (e : Expr) : ScanM Unit := do
     if let .const n _ := fn then
       if n == ``WellFounded.fix || n == ``WellFounded.fixF then
         -- ℕ(부호화 가능 타입) 위 정초 재귀 = 강한 귀납 ≡ 같은 층의 보통 귀납 (IΣₙ ⊢ 강한 Σₙ-귀납)
-        let ok ← if e.getAppNumArgs ≥ 2 && isCodable e.getAppArgs[0]! then
-            recordInd decl loc e 1 else pure false
-        unless ok do modify fun st => { st with wf := st.wf.insert decl }
+        -- 데이터 동기(정의 펼침, eq_1 등)는 귀납이 아니므로 건너뜀
+        let dataMotive ← match e.getAppArgs[1]? with
+          | some m => lambdaTelescope m.consumeMData fun _ b => do return !(← isProp b)
+          | none => pure false
+        unless dataMotive do
+          let ok ← if e.getAppNumArgs ≥ 2 && isCodable e.getAppArgs[0]! then
+              recordInd decl loc e 1 else pure false
+          unless ok do modify fun st => { st with wf := st.wf.insert decl }
       else if isOtherRec env n || (lastStr n == "brecOn" && isOtherRec env (n.getPrefix ++ `rec)) then
         -- ℕ 밖 귀납자: 부호화 가능한 유한 대상의 귀납 → 같은 층 (최소 Σ₁)
         let some (.recInfo r) := env.find? (n.getPrefix ++ `rec) | pure ()
