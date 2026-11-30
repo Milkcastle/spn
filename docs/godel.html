@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-</head>
-<body>
 <title>괴델 존재론적 증명 SPN</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,11 +73,26 @@ pre .k { color: var(--gold); } pre .c { color: var(--faint); }
 .refs p { font-size: 14.5px; color: var(--dim); padding-left: 2em; text-indent: -2em; margin: 0 0 8px; }
 .refs a { color: var(--cool); }
 footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-gold); font-family: var(--f-mono); font-size: 11.5px; color: var(--faint); letter-spacing: .08em; }
+
+td.m { font-size: 16px; }
+td.lib { font-family: var(--f-mono); color: var(--faint); font-size: 11.5px; }
+.doc { color: var(--faint); font-size: 13.5px; font-style: italic; }
+.dag { margin: 12px 0; border: 1px solid var(--line-cool); border-radius: 4px; padding: 10px; overflow-x: auto;
+       background: linear-gradient(180deg, rgba(127,169,196,.03), transparent); }
+.dag svg { display: block; margin: 0 auto; height: auto; }
+.dag .nd rect { fill: var(--card); stroke-width: 1.3; }
+.dag .nd text { font-family: var(--f-mono); font-size: 12px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.dag .nd.key rect { stroke-width: 2.4; }
+.dag .nd.ax rect { stroke-dasharray: 4 3; }
+.dag .nd.ax text, .dag .nd.df text { fill: var(--dim); }
+.dag .ed { fill: none; stroke: rgba(127,169,196,.38); stroke-width: 1.2; }
+.dag .ah { fill: rgba(127,169,196,.55); }
+.dag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--f-mono); font-size: 11.5px; color: var(--dim); margin-top: 8px; }
+.dag-legend i { display: inline-block; width: 12px; height: 10px; border: 1.5px solid; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 </style>
-
-<div class="wrap">
-
-<header>
+</head>
+<body>
+<div class="wrap"><header>
   <div class="tag">SPN v0.2 · Gödel–Scott Ontological Argument</div>
   <h1>$\square\,\exists x\,G(x)$ <em>· 층위 증명</em></h1>
   <p class="gloss">형식적 타당성만 다룬다. 결론이 참인지(신의 존재 여부)는 판정하지 않으며, 그 판정은 공리의 수용에 달려 있다. 아래 M층이 그 의존 관계를 기록한다.</p>
@@ -87,226 +100,66 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-g
     <span><span class="b i">I</span> 직관주의</span><span><span class="b c">C</span> LEM·DNE</span><span><span class="b x">AC</span> 선택공리</span><span><span class="b e">Ext</span> 해석 의존</span>
   </div>
 </header>
-
-<!-- ───────── M ───────── -->
 <section>
   <div class="lh m"><span class="lid">M</span><span class="lname">메타층</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>#</th><th>항목</th><th>값</th><th>근거</th></tr></thead>
-    <tbody>
-      <tr><td class="n">M0</td><td>논리</td><td>고차 양상논리 $\mathsf{HOML}$, 헨킨 의미론, 상수 영역, 틀 $\langle W,R\rangle$</td><td class="r">Benzmüller–Paleo 2014</td></tr>
-      <tr><td class="n">M1</td><td>최소 양상</td><td>$\mathsf{KB}$ &nbsp;($R$ 대칭) 로 충분, &nbsp;$\mathsf{S5}$ 불필요</td><td class="r">LEO-II · Satallax</td></tr>
-      <tr class="key"><td class="n">M2.1</td><td>공리 일관성</td><td>$\mathrm{Con}(\mathrm{A1..A5}+\mathrm{D2_{Scott}})$: 모델 $|W|{=}1,\ |D|{=}1$ 존재</td><td class="r">Nitpick 모델</td></tr>
-      <tr><td class="n">M2.2</td><td>원판 비일관</td><td>$\mathrm{A1..A5}+\mathrm{D2_{G\ddot odel}}\vdash\bot$ &nbsp;(D2에서 $\varphi(x)$ 연언 누락 시)</td><td class="r">Benzmüller–Paleo 2016</td></tr>
-      <tr class="key"><td class="n">M3</td><td>양상 붕괴</td><td>$\mathrm{A1..A5}\vdash\forall\varphi.\ \varphi\to\square\varphi$ &nbsp;⟹ &nbsp;$\square$ 는 자명해짐</td><td class="r">Sobel 1987</td></tr>
-      <tr><td class="n">M4.1</td><td>벽</td><td>$\mathrm{valid}(\mathrm{T4})\ \nRightarrow\ \mathrm{T4}$; &nbsp;건전성은 A1–A5의 의미($P$="positive")에 전부 위임</td><td class="r">타당 ≠ 건전</td></tr>
-      <tr><td class="n">M4.2</td><td>벽</td><td>$P$ 의 해석은 형식 밖 <span class="b e">Ext</span>. &nbsp;$P$ 를 바꾸면 같은 증명이 다른 결론을 낸다</td><td class="r">패러디 논증</td></tr>
-      <tr><td class="n">M5</td><td>품질 벡터</td><td>$\mathfrak{M}=\langle\mathsf{HOML},\ \mathsf{KB},\ \text{Con: 모델 有},\ \mathbf{C},\ \text{collapse}\rangle$</td><td class="r"></td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>항목</th><th>값</th><th>근거</th></tr></thead><tbody><tr><td class="n">M0</td><td>논리</td><td>고차 양상논리 $\mathsf{HOML}$, 헨킨 의미론, 상수 영역, 틀 $\langle W,R\rangle$</td><td class="r">Benzmüller–Paleo 2014</td></tr><tr><td class="n">M1</td><td>최소 양상</td><td>$\mathsf{KB}$ &nbsp;($R$ 대칭) 로 충분, &nbsp;$\mathsf{S5}$ 불필요</td><td class="r">LEO-II · Satallax</td></tr><tr class="key"><td class="n">M2.1</td><td>공리 일관성</td><td>$\mathrm{Con}(\mathrm{A1..A5}+\mathrm{D2_{Scott}})$: 모델 $|W|{=}1,\ |D|{=}1$ 존재</td><td class="r">Nitpick 모델</td></tr><tr><td class="n">M2.2</td><td>원판 비일관</td><td>$\mathrm{A1..A5}+\mathrm{D2_{G\ddot odel}}\vdash\bot$ &nbsp;(D2에서 $\varphi(x)$ 연언 누락 시)</td><td class="r">Benzmüller–Paleo 2016</td></tr><tr class="key"><td class="n">M3</td><td>양상 붕괴</td><td>$\mathrm{A1..A5}\vdash\forall\varphi.\ \varphi\to\square\varphi$ &nbsp;⟹ &nbsp;$\square$ 는 자명해짐</td><td class="r">Sobel 1987</td></tr><tr><td class="n">M4.1</td><td>벽</td><td>$\mathrm{valid}(\mathrm{T4})\ \nRightarrow\ \mathrm{T4}$; &nbsp;건전성은 A1–A5의 의미($P$="positive")에 전부 위임</td><td class="r">타당 ≠ 건전</td></tr><tr><td class="n">M4.2</td><td>벽</td><td>$P$ 의 해석은 형식 밖 <span class="b e">Ext</span>. &nbsp;$P$ 를 바꾸면 같은 증명이 다른 결론을 낸다</td><td class="r">패러디 논증</td></tr><tr><td class="n">M5</td><td>품질 벡터</td><td>$\mathfrak{M}=\langle\mathsf{HOML},\ \mathsf{KB},\ \text{Con: 모델 有},\ \mathbf{C},\ \text{collapse}\rangle$</td><td class="r"></td></tr></tbody></table></div>
   <div class="box cool">$$\boxed{\ \square\exists x\,G(x)\ \text{참}\ \Longleftarrow\ \mathrm{A1..A5}\ \text{참}\ \wedge\ \mathsf{KB}\ \text{가 옳은 양상 논리}\ \ \ (\text{그러나 M3: 그 경우 } \varphi\to\square\varphi)\ }$$</div>
   <p class="note">√2(Π₁, 가정 = 산술 무모순)와 대비된다. 이 증명의 메타 비용은 무모순이 아니라 공리 A1–A5 자체이고, 그 대가로 양상 구분이 무너진다(M3).</p>
 </section>
-
-<!-- ───────── L0/L1 ───────── -->
 <section>
   <div class="lh"><span class="lid">L0 · L1</span><span class="lname">틀과 판정</span></div>
-  <div class="box">
-  $$\textbf{L0}\quad\langle\ \mathcal{L}=\mathsf{HOML}\ (\text{고전}),\ \ \square,\Diamond:\ \mathsf{KB},\ \ P:(D\to\Omega)\to\Omega\ \rangle$$
+  <div class="box">$$\textbf{L0}\quad\langle\ \mathcal{L}=\mathsf{HOML}\ (\text{고전}),\ \ \square,\Diamond:\ \mathsf{KB},\ \ P:(D\to\Omega)\to\Omega\ \rangle$$
   $$\textbf{L1}\quad \mathrm{T4}:\ \ \mathrm{A1..A5}\ \vdash_{\mathsf{KB}}\ \square\,\exists x\,G(x)\qquad[\,\mathbf{C}\,]$$
-  $$\phantom{\textbf{L1}}\quad \mathrm{MC}:\ \ \mathrm{A1..A5}\ \vdash_{\mathsf{KB}}\ \varphi\to\square\varphi\qquad[\,\mathbf{C}\,]$$
-  </div>
+  $$\phantom{\textbf{L1}}\quad \mathrm{MC}:\ \ \mathrm{A1..A5}\ \vdash_{\mathsf{KB}}\ \varphi\to\square\varphi\qquad[\,\mathbf{C}\,]$$</div>
 </section>
-
-<!-- ───────── L2 ───────── -->
 <section>
   <div class="lh"><span class="lid">L2</span><span class="lname">공리</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>id</th><th>공리</th><th>강도</th></tr></thead>
-    <tbody>
-      <tr><td class="n">K</td><td>$\square(\alpha\to\beta)\to(\square\alpha\to\square\beta)$, &nbsp;Nec: $\vdash\alpha\Rightarrow\vdash\square\alpha$</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">B</td><td>$\alpha\to\square\Diamond\alpha$ &nbsp;($\Leftrightarrow\ \Diamond\square\alpha\to\alpha$)</td><td><span class="b c">C</span></td></tr>
-      <tr><td class="n">A1</td><td>$P(\neg\varphi)\leftrightarrow\neg P(\varphi)$</td><td><span class="b c">C</span></td></tr>
-      <tr><td class="n">A2</td><td>$P(\varphi)\wedge\square\forall x(\varphi(x)\to\psi(x))\to P(\psi)$</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">A3</td><td>$P(G)$</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">A4</td><td>$P(\varphi)\to\square P(\varphi)$</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">A5</td><td>$P(\mathrm{NE})$</td><td><span class="b i">I</span></td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>공리</th><th>강도</th></tr></thead><tbody><tr><td class="n">K</td><td>$\square(\alpha\to\beta)\to(\square\alpha\to\square\beta)$, &nbsp;Nec: $\vdash\alpha\Rightarrow\vdash\square\alpha$</td><td><span class="b i">I</span></td></tr><tr><td class="n">B</td><td>$\alpha\to\square\Diamond\alpha$ &nbsp;($\Leftrightarrow\ \Diamond\square\alpha\to\alpha$)</td><td><span class="b c">C</span></td></tr><tr><td class="n">A1</td><td>$P(\neg\varphi)\leftrightarrow\neg P(\varphi)$</td><td><span class="b c">C</span></td></tr><tr><td class="n">A2</td><td>$P(\varphi)\wedge\square\forall x(\varphi(x)\to\psi(x))\to P(\psi)$</td><td><span class="b i">I</span></td></tr><tr><td class="n">A3</td><td>$P(G)$</td><td><span class="b i">I</span></td></tr><tr><td class="n">A4</td><td>$P(\varphi)\to\square P(\varphi)$</td><td><span class="b i">I</span></td></tr><tr><td class="n">A5</td><td>$P(\mathrm{NE})$</td><td><span class="b i">I</span></td></tr></tbody></table></div>
   <p class="note">A1의 ← 방향($\neg P(\varphi)\to P(\neg\varphi)$)이 "모든 성질은 긍정이거나 그 부정이 긍정"이라는 배중률형 주장이다. 배지 C의 출처.</p>
 </section>
-
-<!-- ───────── L3 ───────── -->
 <section>
   <div class="lh"><span class="lid">L3</span><span class="lname">정의</span></div>
-  <div class="tw"><table>
-    <tbody>
-      <tr><td class="n">D1</td><td>$G(x):\equiv\forall\varphi\,(P(\varphi)\to\varphi(x))$</td><td class="g">신적 존재 = 모든 긍정 성질 보유</td></tr>
-      <tr><td class="n">D2</td><td>$\varphi\ \mathrm{ess}\ x:\equiv\varphi(x)\wedge\forall\psi\,\big(\psi(x)\to\square\forall y(\varphi(y)\to\psi(y))\big)$</td><td class="g">본질 (Scott: 첫 연언 추가)</td></tr>
-      <tr><td class="n">D3</td><td>$\mathrm{NE}(x):\equiv\forall\varphi\,(\varphi\ \mathrm{ess}\ x\to\square\exists y\,\varphi(y))$</td><td class="g">필연적 존재</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><tbody><tr><td class="n">D1</td><td>$G(x):\equiv\forall\varphi\,(P(\varphi)\to\varphi(x))$</td><td class="g">신적 존재 = 모든 긍정 성질 보유</td></tr><tr><td class="n">D2</td><td>$\varphi\ \mathrm{ess}\ x:\equiv\varphi(x)\wedge\forall\psi\,\big(\psi(x)\to\square\forall y(\varphi(y)\to\psi(y))\big)$</td><td class="g">본질 (Scott: 첫 연언 추가)</td></tr><tr><td class="n">D3</td><td>$\mathrm{NE}(x):\equiv\forall\varphi\,(\varphi\ \mathrm{ess}\ x\to\square\exists y\,\varphi(y))$</td><td class="g">필연적 존재</td></tr></tbody></table></div>
 </section>
-
-<!-- ───────── L4 ───────── -->
 <section>
   <div class="lh"><span class="lid">L4</span><span class="lname">정리 사다리</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>id</th><th>진술</th><th>의존</th><th>강도</th></tr></thead>
-    <tbody>
-      <tr><td class="n">T1</td><td>$P(\varphi)\to\Diamond\exists x\,\varphi(x)$</td><td class="r">A1, A2</td><td><span class="b c">C</span></td></tr>
-      <tr><td class="n">T2</td><td>$\Diamond\exists x\,G(x)$</td><td class="r">T1, A3</td><td><span class="b c">C</span></td></tr>
-      <tr><td class="n">T3</td><td>$G(x)\to G\ \mathrm{ess}\ x$</td><td class="r">A1, A4, D1, D2</td><td><span class="b c">C</span></td></tr>
-      <tr><td class="n">L</td><td>$\exists x\,G(x)\to\square\exists y\,G(y)$</td><td class="r">T3, A5, D1, D3</td><td><span class="b c">C</span></td></tr>
-      <tr class="key"><td class="n">T4</td><td>$\square\exists x\,G(x)$</td><td class="r">T2, L, K, B</td><td><span class="b c">C</span></td></tr>
-      <tr class="key"><td class="n">MC</td><td>$\varphi\to\square\varphi$</td><td class="r">T3, T4, D2</td><td><span class="b c">C</span></td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>진술</th><th>의존</th><th>강도</th></tr></thead><tbody><tr><td class="n">T1</td><td>$P(\varphi)\to\Diamond\exists x\,\varphi(x)$</td><td class="r">A1, A2</td><td><span class="b c">C</span></td></tr><tr><td class="n">T2</td><td>$\Diamond\exists x\,G(x)$</td><td class="r">T1, A3</td><td><span class="b c">C</span></td></tr><tr><td class="n">T3</td><td>$G(x)\to G\ \mathrm{ess}\ x$</td><td class="r">A1, A4, D1, D2</td><td><span class="b c">C</span></td></tr><tr><td class="n">L</td><td>$\exists x\,G(x)\to\square\exists y\,G(y)$</td><td class="r">T3, A5, D1, D3</td><td><span class="b c">C</span></td></tr><tr class="key"><td class="n">T4</td><td>$\square\exists x\,G(x)$</td><td class="r">T2, L, K, B</td><td><span class="b c">C</span></td></tr><tr class="key"><td class="n">MC</td><td>$\varphi\to\square\varphi$</td><td class="r">T3, T4, D2</td><td><span class="b c">C</span></td></tr></tbody></table></div>
 </section>
-
-<!-- ───────── L5 ───────── -->
+<section>
+  <div class="lh"><span class="lid">DAG</span><span class="lname">의존 그래프</span></div>
+  <div class="dag"><svg viewBox="0 0 318 396" width="318" style="width:100%;max-width:318px;min-width:318px" role="img" aria-label="정리 사다리 의존 그래프"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L8,4 L0,8 z"/></marker></defs><path class="ed" d="M91.6,40.0 C91.6,68.5 40.4,68.5 40.4,97.0" marker-end="url(#ah)"/><path class="ed" d="M35.0,40.0 C35.0,68.5 29.6,68.5 29.6,97.0" marker-end="url(#ah)"/><path class="ed" d="M35.0,126.0 C35.0,154.5 60.6,154.5 60.6,183.0" marker-end="url(#ah)"/><path class="ed" d="M97.0,126.0 C97.0,154.5 71.4,154.5 71.4,183.0" marker-end="url(#ah)"/><path class="ed" d="M102.4,40.0 C102.4,68.5 149.3,68.5 149.3,97.0" marker-end="url(#ah)"/><path class="ed" d="M221.0,40.0 C221.0,68.5 162.2,68.5 162.2,97.0" marker-end="url(#ah)"/><path class="ed" d="M277.6,40.0 C277.6,68.5 168.7,68.5 168.7,97.0" marker-end="url(#ah)"/><path class="ed" d="M153.6,40.0 C153.6,68.5 155.8,68.5 155.8,97.0" marker-end="url(#ah)"/><path class="ed" d="M164.4,126.0 C164.4,154.5 242.3,154.5 242.3,183.0" marker-end="url(#ah)"/><path class="ed" d="M221.0,126.0 C221.0,154.5 248.8,154.5 248.8,183.0" marker-end="url(#ah)"/><path class="ed" d="M288.4,40.0 C288.4,111.5 255.2,111.5 255.2,183.0" marker-end="url(#ah)"/><path class="ed" d="M283.0,126.0 C283.0,154.5 261.7,154.5 261.7,183.0" marker-end="url(#ah)"/><path class="ed" d="M66.0,212.0 C66.0,240.5 149.3,240.5 149.3,269.0" marker-end="url(#ah)"/><path class="ed" d="M252.0,212.0 C252.0,240.5 168.7,240.5 168.7,269.0" marker-end="url(#ah)"/><path class="ed" d="M128.0,212.0 C128.0,240.5 155.8,240.5 155.8,269.0" marker-end="url(#ah)"/><path class="ed" d="M190.0,212.0 C190.0,240.5 162.2,240.5 162.2,269.0" marker-end="url(#ah)"/><path class="ed" d="M153.6,126.0 C153.6,240.5 151.0,240.5 151.0,355.0" marker-end="url(#ah)"/><path class="ed" d="M159.0,298.0 C159.0,326.5 159.0,326.5 159.0,355.0" marker-end="url(#ah)"/><path class="ed" d="M164.4,40.0 C164.4,197.5 167.1,197.5 167.1,355.0" marker-end="url(#ah)"/><g class="nd ax"><title>A2</title><rect x="12.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="35.0" y="26.0">A2</text></g><g class="nd ax"><title>A1</title><rect x="74.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="97.0" y="26.0">A1</text></g><g class="nd df"><title>D2</title><rect x="136.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="159.0" y="26.0">D2</text></g><g class="nd ax"><title>A4</title><rect x="198.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="221.0" y="26.0">A4</text></g><g class="nd df"><title>D1</title><rect x="260.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="283.0" y="26.0">D1</text></g><g class="nd"><title>T1: $P(\varphi)\to\Diamond\exists x\,\varphi(x)$</title><rect x="12.0" y="98.0" width="46.0" height="28" rx="6" style="stroke:var(--gold)"/><text x="35.0" y="112.0">T1</text></g><g class="nd ax"><title>A3</title><rect x="74.0" y="98.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="97.0" y="112.0">A3</text></g><g class="nd"><title>T3: $G(x)\to G\ \mathrm{ess}\ x$</title><rect x="136.0" y="98.0" width="46.0" height="28" rx="6" style="stroke:var(--gold)"/><text x="159.0" y="112.0">T3</text></g><g class="nd ax"><title>A5</title><rect x="198.0" y="98.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="221.0" y="112.0">A5</text></g><g class="nd df"><title>D3</title><rect x="260.0" y="98.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="283.0" y="112.0">D3</text></g><g class="nd"><title>T2: $\Diamond\exists x\,G(x)$</title><rect x="43.0" y="184.0" width="46.0" height="28" rx="6" style="stroke:var(--gold)"/><text x="66.0" y="198.0">T2</text></g><g class="nd ax"><title>K</title><rect x="105.0" y="184.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="128.0" y="198.0">K</text></g><g class="nd ax"><title>B</title><rect x="167.0" y="184.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="190.0" y="198.0">B</text></g><g class="nd"><title>L: $\exists x\,G(x)\to\square\exists y\,G(y)$</title><rect x="229.0" y="184.0" width="46.0" height="28" rx="6" style="stroke:var(--gold)"/><text x="252.0" y="198.0">L</text></g><g class="nd key"><title>T4: $\square\exists x\,G(x)$</title><rect x="136.0" y="270.0" width="46.0" height="28" rx="6" style="stroke:var(--gold)"/><text x="159.0" y="284.0">T4</text></g><g class="nd key"><title>MC: $\varphi\to\square\varphi$</title><rect x="136.0" y="356.0" width="46.0" height="28" rx="6" style="stroke:var(--gold)"/><text x="159.0" y="370.0">MC</text></g></svg></div><div class="dag-legend"><span><i style="border-color:var(--green)"></i>I</span><span><i style="border-color:var(--gold)"></i>C</span><span><i style="border-color:var(--red)"></i>AC · ✗</span><span><i style="border-color:var(--cool)"></i>Ext</span><span><i style="border-color:var(--cool);border-style:dashed"></i>공리</span><span><i style="border-color:var(--faint)"></i>정의</span><span>굵은 테두리 = 핵심 정리 · 화살표 = 의존 → 사용</span></div>
+</section>
 <section>
   <div class="lh"><span class="lid">L5</span><span class="lname">유도 · T1</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead>
-    <tbody>
-      <tr><td class="n">[1]</td><td>$P(\varphi)$</td><td class="r">Hyp</td></tr>
-      <tr><td class="n">[2]</td><td>$\neg\Diamond\exists x\,\varphi(x)$, 즉 $\square\forall x\,\neg\varphi(x)$</td><td class="r">Hyp ; 쌍대성 ¬◇=□¬ (C)</td></tr>
-      <tr><td class="n">[3]</td><td>$\square\forall x\,(\varphi(x)\to\neg\varphi(x))$</td><td class="r">K, Nec ; 2</td></tr>
-      <tr><td class="n">[4]</td><td>$P(\neg\varphi)$</td><td class="r">A2 ; 1, 3</td></tr>
-      <tr><td class="n">[5]</td><td>$\neg P(\varphi)$</td><td class="r">A1(→) ; 4</td></tr>
-      <tr><td class="n">[6]</td><td>$\bot$</td><td class="r">→E ; 1, 5</td></tr>
-      <tr class="key"><td class="n">∎</td><td>$P(\varphi)\to\Diamond\exists x\,\varphi(x)$</td><td class="r">DNE (C), →I ; 2–6</td></tr>
-    </tbody>
-  </table></div>
-
+  <div class="tw"><table><thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead><tbody><tr><td class="n">[1]</td><td>$P(\varphi)$</td><td class="r">Hyp</td></tr><tr><td class="n">[2]</td><td>$\neg\Diamond\exists x\,\varphi(x)$, 즉 $\square\forall x\,\neg\varphi(x)$</td><td class="r">Hyp ; 쌍대성 ¬◇=□¬ (C)</td></tr><tr><td class="n">[3]</td><td>$\square\forall x\,(\varphi(x)\to\neg\varphi(x))$</td><td class="r">K, Nec ; 2</td></tr><tr><td class="n">[4]</td><td>$P(\neg\varphi)$</td><td class="r">A2 ; 1, 3</td></tr><tr><td class="n">[5]</td><td>$\neg P(\varphi)$</td><td class="r">A1(→) ; 4</td></tr><tr><td class="n">[6]</td><td>$\bot$</td><td class="r">→E ; 1, 5</td></tr><tr class="key"><td class="n">∎</td><td>$P(\varphi)\to\Diamond\exists x\,\varphi(x)$</td><td class="r">DNE (C), →I ; 2–6</td></tr></tbody></table></div>
   <div class="lh" style="margin-top:28px"><span class="lid">L5</span><span class="lname">유도 · T3</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead>
-    <tbody>
-      <tr><td class="n">[1]</td><td>$G(x)$</td><td class="r">Hyp</td></tr>
-      <tr><td class="n">[2]</td><td>$\psi(x)$</td><td class="r">Hyp (임의 ψ)</td></tr>
-      <tr><td class="n">[3]</td><td>$P(\psi)\ \vee\ P(\neg\psi)$</td><td class="r">A1(←), LEM (C)</td></tr>
-      <tr><td class="n">[4]</td><td>$P(\neg\psi)\Rightarrow\neg\psi(x)\Rightarrow\bot$ &nbsp;∴ $P(\psi)$</td><td class="r">D1 ; 1, 2, 3</td></tr>
-      <tr><td class="n">[5]</td><td>$\square P(\psi)$</td><td class="r">A4 ; 4</td></tr>
-      <tr><td class="n">[6]</td><td>$\square\forall y\,(G(y)\to\psi(y))$</td><td class="r">K, D1 ; 5</td></tr>
-      <tr class="key"><td class="n">∎</td><td>$G\ \mathrm{ess}\ x$</td><td class="r">D2, ∧I ; 1, 2–6</td></tr>
-    </tbody>
-  </table></div>
-
+  <div class="tw"><table><thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead><tbody><tr><td class="n">[1]</td><td>$G(x)$</td><td class="r">Hyp</td></tr><tr><td class="n">[2]</td><td>$\psi(x)$</td><td class="r">Hyp (임의 ψ)</td></tr><tr><td class="n">[3]</td><td>$P(\psi)\ \vee\ P(\neg\psi)$</td><td class="r">A1(←), LEM (C)</td></tr><tr><td class="n">[4]</td><td>$P(\neg\psi)\Rightarrow\neg\psi(x)\Rightarrow\bot$ &nbsp;∴ $P(\psi)$</td><td class="r">D1 ; 1, 2, 3</td></tr><tr><td class="n">[5]</td><td>$\square P(\psi)$</td><td class="r">A4 ; 4</td></tr><tr><td class="n">[6]</td><td>$\square\forall y\,(G(y)\to\psi(y))$</td><td class="r">K, D1 ; 5</td></tr><tr class="key"><td class="n">∎</td><td>$G\ \mathrm{ess}\ x$</td><td class="r">D2, ∧I ; 1, 2–6</td></tr></tbody></table></div>
   <div class="lh" style="margin-top:28px"><span class="lid">L5</span><span class="lname">유도 · L → T4</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead>
-    <tbody>
-      <tr><td class="n">[1]</td><td>$G(x)$</td><td class="r">Hyp</td></tr>
-      <tr><td class="n">[2]</td><td>$\mathrm{NE}(x)$</td><td class="r">A5, D1 ; 1</td></tr>
-      <tr><td class="n">[3]</td><td>$G\ \mathrm{ess}\ x$</td><td class="r">T3 ; 1</td></tr>
-      <tr><td class="n">[4]</td><td>$\square\exists y\,G(y)$</td><td class="r">D3 ; 2, 3</td></tr>
-      <tr><td class="n">[5]</td><td>$\exists x\,G(x)\to\square\exists y\,G(y)$ &nbsp;(L)</td><td class="r">∃E, →I ; 1–4</td></tr>
-      <tr><td class="n">[6]</td><td>$\square\big(\exists x\,G(x)\to\square\exists y\,G(y)\big)$</td><td class="r">Nec ; 5</td></tr>
-      <tr><td class="n">[7]</td><td>$\Diamond\exists x\,G(x)\to\Diamond\square\exists y\,G(y)$</td><td class="r">K(◇-단조) ; 6</td></tr>
-      <tr><td class="n">[8]</td><td>$\Diamond\square\exists y\,G(y)$</td><td class="r">→E ; T2, 7</td></tr>
-      <tr><td class="n">[9]</td><td>$\exists y\,G(y)$</td><td class="r">B ; 8</td></tr>
-      <tr class="key"><td class="n">∎</td><td>$\square\exists x\,G(x)$</td><td class="r">→E ; 5, 9</td></tr>
-    </tbody>
-  </table></div>
-
+  <div class="tw"><table><thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead><tbody><tr><td class="n">[1]</td><td>$G(x)$</td><td class="r">Hyp</td></tr><tr><td class="n">[2]</td><td>$\mathrm{NE}(x)$</td><td class="r">A5, D1 ; 1</td></tr><tr><td class="n">[3]</td><td>$G\ \mathrm{ess}\ x$</td><td class="r">T3 ; 1</td></tr><tr><td class="n">[4]</td><td>$\square\exists y\,G(y)$</td><td class="r">D3 ; 2, 3</td></tr><tr><td class="n">[5]</td><td>$\exists x\,G(x)\to\square\exists y\,G(y)$ &nbsp;(L)</td><td class="r">∃E, →I ; 1–4</td></tr><tr><td class="n">[6]</td><td>$\square\big(\exists x\,G(x)\to\square\exists y\,G(y)\big)$</td><td class="r">Nec ; 5</td></tr><tr><td class="n">[7]</td><td>$\Diamond\exists x\,G(x)\to\Diamond\square\exists y\,G(y)$</td><td class="r">K(◇-단조) ; 6</td></tr><tr><td class="n">[8]</td><td>$\Diamond\square\exists y\,G(y)$</td><td class="r">→E ; T2, 7</td></tr><tr><td class="n">[9]</td><td>$\exists y\,G(y)$</td><td class="r">B ; 8</td></tr><tr class="key"><td class="n">∎</td><td>$\square\exists x\,G(x)$</td><td class="r">→E ; 5, 9</td></tr></tbody></table></div>
   <div class="lh w" style="margin-top:28px"><span class="lid">L5</span><span class="lname">유도 · MC (양상 붕괴)</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead>
-    <tbody>
-      <tr><td class="n">[1]</td><td>$\varphi$ &nbsp;(임의 명제)</td><td class="r">Hyp</td></tr>
-      <tr><td class="n">[2]</td><td>$G(g)$ for some $g$</td><td class="r">T4, ∃E</td></tr>
-      <tr><td class="n">[3]</td><td>$(\lambda y.\varphi)(g)$</td><td class="r">β ; 1</td></tr>
-      <tr><td class="n">[4]</td><td>$\square\forall y\,(G(y)\to\varphi)$</td><td class="r">T3, D2 ; 2, 3</td></tr>
-      <tr><td class="n">[5]</td><td>$\square\exists y\,G(y)$</td><td class="r">T4</td></tr>
-      <tr class="key"><td class="n">∎</td><td>$\square\varphi$</td><td class="r">K ; 4, 5</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead><tbody><tr><td class="n">[1]</td><td>$\varphi$ &nbsp;(임의 명제)</td><td class="r">Hyp</td></tr><tr><td class="n">[2]</td><td>$G(g)$ for some $g$</td><td class="r">T4, ∃E</td></tr><tr><td class="n">[3]</td><td>$(\lambda y.\varphi)(g)$</td><td class="r">β ; 1</td></tr><tr><td class="n">[4]</td><td>$\square\forall y\,(G(y)\to\varphi)$</td><td class="r">T3, D2 ; 2, 3</td></tr><tr><td class="n">[5]</td><td>$\square\exists y\,G(y)$</td><td class="r">T4</td></tr><tr class="key"><td class="n">∎</td><td>$\square\varphi$</td><td class="r">K ; 4, 5</td></tr></tbody></table></div>
 </section>
-
-<!-- ───────── L6 ───────── -->
 <section>
   <div class="lh w"><span class="lid">L6</span><span class="lname">경계</span></div>
-  <div class="tw"><table>
-    <tbody>
-      <tr><td class="n">B1</td><td>MC ⟹ $\square\varphi\leftrightarrow\varphi$: 모든 참이 필연. 우연성·자유 개념이 체계 안에서 소멸</td></tr>
-      <tr><td class="n">B2</td><td>MC 회피안: Anderson 1990 (A1 약화 + D2·D3 재정의) → 붕괴 없음, 대신 $P$ 의 완전성 포기</td></tr>
-      <tr><td class="n">B3</td><td>$P$ 는 원시 기호. "긍정"의 의미는 L2가 아니라 Ext. 형식 체계는 이를 고정하지 못함</td></tr>
-      <tr><td class="n">B4</td><td>이 페이지의 L5는 손 유도. Lean2SPN 기계 검증 미실시 (Lean 코어에 양상 논리 없음 → 얕은 임베딩 필요)</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><tbody><tr><td class="n">B1</td><td>MC ⟹ $\square\varphi\leftrightarrow\varphi$: 모든 참이 필연. 우연성·자유 개념이 체계 안에서 소멸</td></tr><tr><td class="n">B2</td><td>MC 회피안: Anderson 1990 (A1 약화 + D2·D3 재정의) → 붕괴 없음, 대신 $P$ 의 완전성 포기</td></tr><tr><td class="n">B3</td><td>$P$ 는 원시 기호. "긍정"의 의미는 L2가 아니라 Ext. 형식 체계는 이를 고정하지 못함</td></tr><tr><td class="n">B4</td><td>이 페이지의 L5는 손 유도. Lean2SPN 기계 검증 미실시 (Lean 코어에 양상 논리 없음 → 얕은 임베딩 필요)</td></tr></tbody></table></div>
 </section>
-
-<!-- ───────── Anderson ───────── -->
 <section>
   <div class="lh"><span class="lid">§A</span><span class="lname">붕괴 해결안 · Anderson 1990</span></div>
   <p class="gloss">방치하면 안 된다. MC가 성립하면 □가 아무 정보도 주지 않으므로, 결론 □∃G는 ∃G 이상을 말하지 못한다. 해결은 공리를 바꾸는 것이고, 바꾸면 메타 벡터가 바뀐다.</p>
-  <div class="tw"><table>
-    <thead><tr><th>id</th><th>Scott (위)</th><th>Anderson</th><th>변화</th></tr></thead>
-    <tbody>
-      <tr><td class="n">A1</td><td>$P(\neg\varphi)\leftrightarrow\neg P(\varphi)$</td><td>$P(\neg\varphi)\to\neg P(\varphi)$</td><td class="r">← 방향 삭제</td></tr>
-      <tr><td class="n">D1</td><td>$G(x):\equiv\forall\varphi(P(\varphi)\to\varphi(x))$</td><td>$G^{A}(x):\equiv\forall\varphi\big(P(\varphi)\leftrightarrow\square\varphi(x)\big)$</td><td class="r">긍정 성질만, 필연적으로</td></tr>
-      <tr><td class="n">D2</td><td>$\varphi(x)\wedge\forall\psi(\psi(x)\to\square\forall y(\varphi y\to\psi y))$</td><td>$\forall\psi\big(\square\psi(x)\leftrightarrow\square\forall y(\varphi y\to\psi y)\big)$</td><td class="r">필연 성질만 함축</td></tr>
-      <tr><td class="n">A2–A5</td><td colspan="2">동일 (A3: $P(G^A)$, A5: $P(\mathrm{NE}^A)$)</td><td class="r">—</td></tr>
-    </tbody>
-  </table></div>
-
+  <div class="tw"><table><thead><tr><th>id</th><th>Scott (위)</th><th>Anderson</th><th>변화</th></tr></thead><tbody><tr><td class="n">A1</td><td>$P(\neg\varphi)\leftrightarrow\neg P(\varphi)$</td><td>$P(\neg\varphi)\to\neg P(\varphi)$</td><td class="r">← 방향 삭제</td></tr><tr><td class="n">D1</td><td>$G(x):\equiv\forall\varphi(P(\varphi)\to\varphi(x))$</td><td>$G^{A}(x):\equiv\forall\varphi\big(P(\varphi)\leftrightarrow\square\varphi(x)\big)$</td><td class="r">긍정 성질만, 필연적으로</td></tr><tr><td class="n">D2</td><td>$\varphi(x)\wedge\forall\psi(\psi(x)\to\square\forall y(\varphi y\to\psi y))$</td><td>$\forall\psi\big(\square\psi(x)\leftrightarrow\square\forall y(\varphi y\to\psi y)\big)$</td><td class="r">필연 성질만 함축</td></tr><tr><td class="n">A2–A5</td><td>동일 (A3: $P(G^A)$, A5: $P(\mathrm{NE}^A)$)</td><td class="r">—</td></tr></tbody></table></div>
   <div class="lh" style="margin-top:22px"><span class="lid">L5</span><span class="lname">유도 · T3ᴬ &nbsp;$G^A(x)\to G^A\ \mathrm{ess}^A\ x$</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead>
-    <tbody>
-      <tr><td class="n">[1]</td><td>$G^A(x)$</td><td class="r">Hyp</td></tr>
-      <tr><td class="n">[2]</td><td>$\square G^A(x)$</td><td class="r">A3, D1ᴬ(←) ; 1</td></tr>
-      <tr><td class="n">[3]</td><td>(←) $\square\forall y(G^A y\to\psi y)\Rightarrow\square\psi(x)$</td><td class="r">K ; 2</td></tr>
-      <tr><td class="n">[4]</td><td>(→) $\square\psi(x)\Rightarrow P(\psi)\Rightarrow\square P(\psi)$</td><td class="r">D1ᴬ(←), A4 ; 1</td></tr>
-      <tr><td class="n">[5]</td><td>$\square\forall y\big(G^A y\to\square\psi(y)\big)$</td><td class="r">K, D1ᴬ(→) ; 4</td></tr>
-      <tr><td class="n">[6]</td><td>$\square\forall y\big(G^A y\to\psi(y)\big)$</td><td class="r"><strong>T</strong> ($\square\alpha\to\alpha$) ; 5</td></tr>
-      <tr class="key"><td class="n">∎</td><td>$G^A\ \mathrm{ess}^A\ x$</td><td class="r">D2ᴬ ; 3, 6</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead><tbody><tr><td class="n">[1]</td><td>$G^A(x)$</td><td class="r">Hyp</td></tr><tr><td class="n">[2]</td><td>$\square G^A(x)$</td><td class="r">A3, D1ᴬ(←) ; 1</td></tr><tr><td class="n">[3]</td><td>(←) $\square\forall y(G^A y\to\psi y)\Rightarrow\square\psi(x)$</td><td class="r">K ; 2</td></tr><tr><td class="n">[4]</td><td>(→) $\square\psi(x)\Rightarrow P(\psi)\Rightarrow\square P(\psi)$</td><td class="r">D1ᴬ(←), A4 ; 1</td></tr><tr><td class="n">[5]</td><td>$\square\forall y\big(G^A y\to\square\psi(y)\big)$</td><td class="r">K, D1ᴬ(→) ; 4</td></tr><tr><td class="n">[6]</td><td>$\square\forall y\big(G^A y\to\psi(y)\big)$</td><td class="r"><strong>T</strong> ($\square\alpha\to\alpha$) ; 5</td></tr><tr class="key"><td class="n">∎</td><td>$G^A\ \mathrm{ess}^A\ x$</td><td class="r">D2ᴬ ; 3, 6</td></tr></tbody></table></div>
   <p class="note">[6]에 공리 T(반사성)가 필요하다. Anderson은 S5에서 작업했다. KB만으로 되는지는 확인하지 못함 <span class="mono">불확실</span>.</p>
-
   <div class="lh w" style="margin-top:22px"><span class="lid">MC</span><span class="lname">붕괴가 막히는 지점</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>Scott MC 스텝</th><th>Anderson에서</th></tr></thead>
-    <tbody>
-      <tr><td>[4] $\varphi(g)\Rightarrow\square\forall y(G y\to\varphi)$</td><td>D2ᴬ는 $\square\psi(g)$ 만 함축. 우연적 $\varphi$ 에는 적용 불가 → ✗</td></tr>
-      <tr><td>A1(←): 모든 성질이 긍정이거나 그 부정이 긍정</td><td>삭제. 우연적 성질은 $P$ 도 $P\neg$ 도 아닐 수 있음</td></tr>
-      <tr class="key"><td>$\vdash\varphi\to\square\varphi$</td><td>반모델 존재: $|W|{=}2$, 한 세계에서만 참인 $\varphi$ &nbsp;⟹ &nbsp;$\nvdash\varphi\to\square\varphi$</td></tr>
-    </tbody>
-  </table></div>
-
+  <div class="tw"><table><thead><tr><th>Scott MC 스텝</th><th>Anderson에서</th></tr></thead><tbody><tr><td>[4] $\varphi(g)\Rightarrow\square\forall y(G y\to\varphi)$</td><td>D2ᴬ는 $\square\psi(g)$ 만 함축. 우연적 $\varphi$ 에는 적용 불가 → ✗</td></tr><tr><td>A1(←): 모든 성질이 긍정이거나 그 부정이 긍정</td><td>삭제. 우연적 성질은 $P$ 도 $P\neg$ 도 아닐 수 있음</td></tr><tr class="key"><td>$\vdash\varphi\to\square\varphi$</td><td>반모델 존재: $|W|{=}2$, 한 세계에서만 참인 $\varphi$ &nbsp;⟹ &nbsp;$\nvdash\varphi\to\square\varphi$</td></tr></tbody></table></div>
   <div class="lh m" style="margin-top:22px"><span class="lid">M</span><span class="lname">메타 벡터 비교</span></div>
-  <div class="tw"><table>
-    <thead><tr><th></th><th>Scott</th><th>Anderson</th></tr></thead>
-    <tbody>
-      <tr><td class="n">양상 논리</td><td>$\mathsf{KB}$</td><td>$\mathsf{S5}$ (T 필요)</td></tr>
-      <tr><td class="n">일관성</td><td>모델 有</td><td>모델 有</td></tr>
-      <tr><td class="n">T4 □∃G</td><td>✓</td><td>✓</td></tr>
-      <tr class="key"><td class="n">양상 붕괴</td><td>✓ (결함)</td><td>✗ (반모델)</td></tr>
-      <tr><td class="n">강도</td><td><span class="b c">C</span> (A1←, DNE)</td><td><span class="b c">C</span> (T1의 DNE)</td></tr>
-      <tr><td class="n">대가</td><td>—</td><td>$P$ 불완전: $\neg P(\varphi)\wedge\neg P(\neg\varphi)$ 허용, 논리 S5로 상승</td></tr>
-      <tr><td class="n">𝔐</td><td>⟨HOML, KB, Con, C, collapse⟩</td><td>⟨HOML, S5, Con, C, no-collapse⟩</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th></th><th>Scott</th><th>Anderson</th></tr></thead><tbody><tr><td class="n">양상 논리</td><td>$\mathsf{KB}$</td><td>$\mathsf{S5}$ (T 필요)</td></tr><tr><td class="n">일관성</td><td>모델 有</td><td>모델 有</td></tr><tr><td class="n">T4 □∃G</td><td>✓</td><td>✓</td></tr><tr class="key"><td class="n">양상 붕괴</td><td>✓ (결함)</td><td>✗ (반모델)</td></tr><tr><td class="n">강도</td><td><span class="b c">C</span> (A1←, DNE)</td><td><span class="b c">C</span> (T1의 DNE)</td></tr><tr><td class="n">대가</td><td>—</td><td>$P$ 불완전: $\neg P(\varphi)\wedge\neg P(\neg\varphi)$ 허용, 논리 S5로 상승</td></tr><tr><td class="n">𝔐</td><td>⟨HOML, KB, Con, C, collapse⟩</td><td>⟨HOML, S5, Con, C, no-collapse⟩</td></tr></tbody></table></div>
   <p class="note">교환 관계: 붕괴를 없애는 대신 더 강한 양상 논리(S5)와 불완전한 $P$ 를 받아들인다. 어느 쪽도 공리 A2–A5의 참을 형식 안에서 보이지는 못한다(M4.1 그대로).</p>
 </section>
-
 <section>
   <div class="lh m"><span class="lid">⊞</span><span class="lname">√2 와의 메타 비교</span></div>
-  <div class="tw"><table>
-    <thead><tr><th></th><th>√2 ∉ ℚ</th><th>□∃G</th></tr></thead>
-    <tbody>
-      <tr><td class="n">문장 위계</td><td>$\Pi^0_1$</td><td>고차 양상 (산술 위계 밖)</td></tr>
-      <tr><td class="n">최소 체계</td><td>$\mathsf{I\Sigma_1}$</td><td>$\mathsf{HOML}+\mathsf{KB}+\mathrm{A1..A5}$</td></tr>
-      <tr><td class="n">참의 조건</td><td>$\mathrm{Con}(\mathsf{I\Sigma_1})$ 만</td><td>A1–A5 의 참 전부</td></tr>
-      <tr><td class="n">강도</td><td><span class="b i">I</span></td><td><span class="b c">C</span></td></tr>
-      <tr><td class="n">부작용</td><td>없음</td><td>양상 붕괴</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th></th><th>√2 ∉ ℚ</th><th>□∃G</th></tr></thead><tbody><tr><td class="n">문장 위계</td><td>$\Pi^0_1$</td><td>고차 양상 (산술 위계 밖)</td></tr><tr><td class="n">최소 체계</td><td>$\mathsf{I\Sigma_1}$</td><td>$\mathsf{HOML}+\mathsf{KB}+\mathrm{A1..A5}$</td></tr><tr><td class="n">참의 조건</td><td>$\mathrm{Con}(\mathsf{I\Sigma_1})$ 만</td><td>A1–A5 의 참 전부</td></tr><tr><td class="n">강도</td><td><span class="b i">I</span></td><td><span class="b c">C</span></td></tr><tr><td class="n">부작용</td><td>없음</td><td>양상 붕괴</td></tr></tbody></table></div>
 </section>
-
 <section class="refs">
   <div class="lh m"><span class="lid">REF</span><span class="lname">APA</span></div>
   <p>Anderson, C. A. (1990). Some emendations of Gödel's ontological proof. <em>Faith and Philosophy, 7</em>(3), 291–303. <a href="https://doi.org/10.5840/faithphil19907325">https://doi.org/10.5840/faithphil19907325</a></p>
@@ -318,9 +171,6 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-g
   <p>Sobel, J. H. (1987). Gödel's ontological proof. In J. J. Thomson (Ed.), <em>On being and saying</em> (pp. 241–261). MIT Press.</p>
   <p style="text-indent:0;padding-left:0;color:var(--faint)">서지는 기억 기반, 웹 대조 안 함. Anderson 1990·Fuenmayor 2017 DOI와 IJCAI 링크는 확인 필요.</p>
 </section>
-
-<footer>SPN v0.2 · Gödel–Scott · ← <a href="https://claude.ai/artifact/F2uqniYWr2bTxoRTdA2UYm" style="color:var(--cool)">√2</a></footer>
-</div>
-
+<footer>SPN v0.2 · Gödel–Scott · ← <a href="https://claude.ai/artifact/F2uqniYWr2bTxoRTdA2UYm" style="color:var(--cool)">√2</a></footer></div>
 </body>
 </html>

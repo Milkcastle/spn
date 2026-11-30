@@ -1,0 +1,283 @@
+spn: '1.0'
+title: 페르마 마지막 정리 SPN
+header:
+  tag: SPN v0.3 · Fermat's Last Theorem
+  h1: $\forall n\ge 3\ \ x^n+y^n\neq z^n$ <em>· 층위 증명</em>
+  gloss: 와일스 증명은 수백 쪽이라 L4까지는 뼈대(블랙박스 정리)만 두고, L5에서는 끝까지 기초적으로 닫히는 n=4 무한 강하만 전개한다. M층은 "전체 증명을 믿으려면 무엇을 믿어야 하는가"를 기록한다.
+  legend:
+  - - I
+    - 직관주의
+  - - C
+    - LEM·DNE
+  - - AC
+    - 선택공리
+  - - Ext
+    - 블랙박스 인용
+sections:
+- blocks:
+  - heading:
+      lid: M
+      name: 메타층
+      kind: m
+  - table:
+      head:
+      - '#'
+      - 항목
+      - 값
+      - 근거
+      rows:
+      - - M0
+        - 이론
+        - 문헌상 $\mathsf{ZFC}+\text{Grothendieck 우주}$ (SGA 코호몰로지 경유)
+        - McLarty 2010
+      - key: true
+        cells:
+        - M1
+        - 산술 위계
+        - '$\Pi^0_1$: &nbsp;$\forall n,x,y,z\ \big(n\ge3\wedge xyz\neq0\to x^n+y^n\neq z^n\big)$, 괄호 안은 $\Delta_0(\exp)$'
+        - σ/π 규칙
+      - - M2.1
+        - 우주 제거
+        - $\mathsf{ZFC}+\mathrm{U}\ \leadsto\ \mathsf{Z}$급 / 유한 차수 산술 $\mathsf{FOA}$ 로 충분
+        - McLarty 2020
+      - - M2.2
+        - AC 제거
+        - $\mathsf{ZFC}\vdash\varphi\ \Rightarrow\ \mathsf{ZF}\vdash\varphi$ &nbsp;($\varphi$ 산술, $L$ 절대성)
+        - Shoenfield
+      - - M2.3
+        - LEM 제거
+        - $\Pi^0_2$ 문장은 고전 고차 산술 → 직관주의판 보존 (A-번역)
+        - Friedman 1978 <span class="mono">불확실</span>
+      - - M2.4
+        - 최소 이론
+        - '$\mathsf{PA}\vdash\mathrm{FLT}$ ? &nbsp;<strong>미해결</strong>. &nbsp;추측: $\mathsf{EFA}\vdash\mathrm{FLT}$'
+        - Friedman 대추측 · Avigad 2003
+      - key: true
+        cells:
+        - M3
+        - 신뢰 사슬
+        - $\Pi^0_1$ 이므로 $\mathrm{Con}(T)\Rightarrow\mathrm{FLT}$ 참. &nbsp;$T=\mathsf{FOA}$ (M2.1 수용 시)
+        - $\mathsf{EA}\vdash\mathrm{Con}(T)\leftrightarrow\mathrm{RFN}_{\Pi_1}(T)$
+      - - M4.1
+        - 벽
+        - $T\nvdash\mathrm{Con}(T)$ — 어떤 $T$를 골라도
+        - Gödel II
+      - - M4.2
+        - 벽
+        - L4의 W·R은 {{Ext}} (인간 검토). 형식 검증 진행 중
+        - Buzzard FLT 프로젝트
+      - key: true
+        cells:
+        - M5
+        - 품질 벡터
+        - $\mathfrak{M}=\langle\Pi_1,\ \mathsf{FOA}\ (\text{추측 }\mathsf{EFA}),\ |T|{=}?,\ \mathbf{C}\to\mathbf{I}?,\ \mathrm{Ext}\{W,R\}\rangle$
+        - —
+      cols:
+      - n
+      - ''
+      - ''
+      - r
+  - box:
+      lines:
+      - $$\boxed{\ \mathrm{FLT}\ \text{참}\ \Longleftarrow\ \mathrm{Con}(\mathsf{FOA})\ \wedge\ \text{W·R 증명이 옳음}\ }$$
+      cool: true
+- blocks:
+  - heading:
+      lid: L0 · L1
+      name: 틀과 판정
+  - box:
+      lines:
+      - $$\textbf{L0}\quad\langle\ \mathcal{L}_{\mathrm{PA}}\cup\{\exp\},\ \ T=\mathsf{FOA},\ \ \square=\mathrm{Prov}_T\ (\mathsf{GL})\ \rangle$$
+      - $$\textbf{L1}\quad \mathrm{FLT}:\ \ \square_T\,\forall n\ge3\ \forall x,y,z\ge1\ \ x^n+y^n\neq z^n\qquad[\,\mathbf{C}\,]\ [\,\mathrm{Ext}\,]$$
+      - $$\phantom{\textbf{L1}}\quad \mathrm{F4}:\ \ \square_{\mathsf{HA}}\,\forall x,y,z\ge1\ \ x^4+y^4\neq z^2\qquad[\,\mathbf{I}\,]$$
+- blocks:
+  - heading:
+      lid: L2
+      name: 공리 · 인용
+  - table:
+      head:
+      - id
+      - 내용
+      - 강도
+      rows:
+      - - A0
+        - $\mathsf{FOA}$ (또는 $\mathsf{ZFC}$) 공리
+        - '{{C}}'
+      - - W
+        - '준안정 타원곡선 $E/\mathbb{Q}$ 는 모듈러: $\rho_{E,\ell}\simeq\rho_{f,\ell}$, $f\in S_2(\Gamma_0(N_E))$'
+        - '{{Ext}} Wiles · Taylor–Wiles'
+      - - R
+        - $\bar\rho_{f,p}$ 기약, $q\,\|\,N$, $\bar\rho$ 가 $q$ 에서 유한 평탄 $\Rightarrow$ 수준 $N/q$ 의 $g$ 에서 나옴
+        - '{{Ext}} Ribet (ε-추측)'
+      - - Mz
+        - $p\ge5$, $E$ 준안정 $\Rightarrow\bar\rho_{E,p}$ 기약
+        - '{{Ext}} Mazur 1978'
+      - - E3
+        - $x^3+y^3\neq z^3$
+        - '{{Ext}} Euler'
+      cols:
+      - n
+      - ''
+      - ''
+- blocks:
+  - heading:
+      lid: L3
+      name: 정의
+  - table:
+      rows:
+      - - D1
+        - $\mathrm{FLT}(n):\equiv\forall x,y,z\ge1\ \ x^n+y^n\neq z^n$
+        - ''
+      - - D2
+        - $E_{a,b}:\ y^2=x(x-a^p)(x+b^p)$, &nbsp;$\Delta=16(abc)^{2p}$, &nbsp;$N_E=\mathrm{rad}(abc)$
+        - Frey 곡선
+      - - D3
+        - '준안정: 모든 $q\mid N_E$ 에서 곱셈적 환원 ($q^2\nmid N_E$)'
+        - ''
+      - - D4
+        - '$S_2(\Gamma_0(N))$: 수준 $N$ 무게 2 첨점 형식 공간'
+        - ''
+      cols:
+      - n
+      - ''
+      - g
+- blocks:
+  - heading:
+      lid: L4
+      name: 정리 사다리
+  - ladder:
+      rows:
+      - id: T1
+        stmt: $d\mid n\wedge\mathrm{FLT}(d)\to\mathrm{FLT}(n)$ &nbsp;($x^n=(x^{n/d})^d$)
+        deps: —
+        badge: I
+      - id: T2
+        stmt: $n\ge3\to 4\mid n\ \vee\ \exists p\ \text{홀수 소수},\ p\mid n$
+        deps: —
+        badge: I
+      - id: F4
+        stmt: $x^4+y^4\neq z^2$ &nbsp;⟹ $\mathrm{FLT}(4)$
+        deps: L5 강하
+        badge: I
+      - id: T3
+        stmt: $p\ge5,\ a^p+b^p=c^p,\ \gcd=1\ \Rightarrow\ E_{a,b}$ 준안정
+        deps: D2, D3
+        badge: C
+      - id: T4
+        stmt: $E_{a,b}$ 모듈러, $f\in S_2(\Gamma_0(N_E))$
+        deps: T3, W
+        badge: Ext
+      - id: T5
+        stmt: $\bar\rho_{E,p}$ 가 $S_2(\Gamma_0(2))$ 에서 나옴
+        deps: T4, R, Mz (반복 수준 낮춤)
+        badge: Ext
+      - id: T6
+        stmt: $\dim S_2(\Gamma_0(2))=g(X_0(2))=0$
+        deps: 종수 공식
+        badge: C
+      - id: Tp
+        stmt: $p\ge5\to\mathrm{FLT}(p)$
+        deps: T5, T6 ⟹ ⊥
+        badge: Ext
+        key: true
+      - id: FLT
+        stmt: $\forall n\ge3\ \mathrm{FLT}(n)$
+        deps: T1, T2, F4, E3, Tp
+        badge: Ext
+        key: true
+  - note: Tp는 $\Pi_1$ 결론을 반증 가정 ⊥로 얻는 형태다. ¬¬-소거는 $\Delta_0$ 문장에 대해 직관주의적으로도 허용되므로, C 배지의 실질 출처는 W·R 내부(해석적·대수기하적 도구)다.
+- blocks:
+  - heading:
+      lid: DAG
+      name: 의존 그래프
+  - graph:
+      title: 정리 사다리 의존 그래프
+- blocks:
+  - heading:
+      lid: L5
+      name: 유도 · F4 (무한 강하)
+  - table:
+      head:
+      - '#'
+      - 판단
+      - 규칙 ; 의존
+      rows:
+      - - '[1]'
+        - $x^4+y^4=z^2,\ xyz\neq0$, &nbsp;$z$ 최소
+        - Hyp ; 최소수 원리 ($\mathsf{I\Sigma_1}$)
+      - - '[2]'
+        - $\gcd(x,y)=1$
+        - '[1] ; 공약수 $d$면 $(x/d,y/d,z/d^2)$ 가 더 작음'
+      - - '[3]'
+        - $(x^2)^2+(y^2)^2=z^2$ 원시, &nbsp;$y$ 짝수 (wlog)
+        - '[2] ; mod 4'
+      - - '[4]'
+        - $x^2=m^2-n^2,\ y^2=2mn,\ z=m^2+n^2$, &nbsp;$\gcd(m,n)=1,\ m\gt n\gt0$, 홀짝 다름
+        - '[3] ; 피타고라스 매개화'
+      - - '[5]'
+        - $m$ 홀수, $n$ 짝수
+        - '[4] ; $x^2+n^2=m^2$, $x$ 홀수, mod 4'
+      - - '[6]'
+        - $x=r^2-s^2,\ n=2rs,\ m=r^2+s^2$, &nbsp;$\gcd(r,s)=1$
+        - '[4],[5] ; 매개화 재적용'
+      - - '[7]'
+        - $y^2=4\,rs\,(r^2+s^2)$, &nbsp;세 인수 쌍마다 서로소
+        - '[4],[6]'
+      - - '[8]'
+        - $r=u^2,\ s=v^2,\ r^2+s^2=w^2$
+        - '[7] ; $ab=\square,\ \gcd(a,b)=1\Rightarrow a,b=\square$'
+      - - '[9]'
+        - $u^4+v^4=w^2,\ uvw\neq0$
+        - '[8]'
+      - - '[10]'
+        - $w\le w^2=m\le m^2\lt m^2+n^2=z$
+        - '[4],[8] ; $n\gt0$'
+      - key: true
+        cells:
+        - '[11]'
+        - $\bot$
+        - '[1],[9],[10] ; 최소성 모순 &nbsp;∎'
+      cols:
+      - n
+      - ''
+      - r
+  - note: '[1]~[11]의 모든 경우 분리는 결정 가능한 $\Delta_0$ 조건(홀짝, 나머지)이라 HA 안에서 닫힌다 → 배지 I. 필요한 귀납은 [1]의 최소수 원리와 [8]의 서로소 인수 보조정리뿐이므로 $\mathsf{I\Sigma_1}$ 이면 충분하다고 본다 <span class="mono">추정</span>. √2 증명과 같은 강하 골격이다.'
+- blocks:
+  - heading:
+      lid: L6
+      name: 경계
+      kind: w
+  - table:
+      rows:
+      - - B1
+        - W·R·Mz 는 이 페이지에서 증명하지 않은 인용 {{Ext}}. 전체 형식화 미완
+      - - B2
+        - 'Lean: Mathlib 에 $\mathrm{FLT}(3)$, $\mathrm{FLT}(4)$ 형식화 존재. 전체 FLT는 Buzzard 등 프로젝트 진행 중'
+      - - B3
+        - 'M2.4: FLT의 최소 증명 이론 미상. EFA 추측이 맞다면 M5의 $T$ 가 크게 약해진다'
+      - - B4
+        - 'Lean2SPN 자동화 가능 범위: F4 (코어 Lean 또는 Mathlib 판). 전체 FLT는 불가'
+      cols:
+      - n
+      - ''
+- class: refs
+  blocks:
+  - heading:
+      lid: REF
+      name: APA
+      kind: m
+  - p: Avigad, J. (2003). Number theory and elementary arithmetic. <em>Philosophia Mathematica, 11</em>(3), 257–284. <a href="https://doi.org/10.1093/philmat/11.3.257">https://doi.org/10.1093/philmat/11.3.257</a>
+  - p: Frey, G. (1986). Links between stable elliptic curves and certain Diophantine equations. <em>Annales Universitatis Saraviensis, Series Mathematicae, 1</em>(1), 1–40.
+  - p: Friedman, H. (1978). Classically and intuitionistically provably recursive functions. In G. H. Müller &amp; D. S. Scott (Eds.), <em>Higher set theory</em> (LNM 669, pp. 21–27). Springer. <a href="https://doi.org/10.1007/BFb0103100">https://doi.org/10.1007/BFb0103100</a>
+  - p: Mazur, B. (1978). Rational isogenies of prime degree. <em>Inventiones Mathematicae, 44</em>, 129–162. <a href="https://doi.org/10.1007/BF01390348">https://doi.org/10.1007/BF01390348</a>
+  - p: McLarty, C. (2010). What does it take to prove Fermat's last theorem? Grothendieck and the logic of number theory. <em>Bulletin of Symbolic Logic, 16</em>(3), 359–377. <a href="https://doi.org/10.2178/bsl/1286284558">https://doi.org/10.2178/bsl/1286284558</a>
+  - p: McLarty, C. (2020). The large structures of Grothendieck founded on finite-order arithmetic. <em>Review of Symbolic Logic, 13</em>(2), 296–325. <a href="https://doi.org/10.1017/S1755020319000340">https://doi.org/10.1017/S1755020319000340</a>
+  - p: Ribet, K. A. (1990). On modular representations of Gal(Q̄/Q) arising from modular forms. <em>Inventiones Mathematicae, 100</em>, 431–476. <a href="https://doi.org/10.1007/BF01231195">https://doi.org/10.1007/BF01231195</a>
+  - p: Serre, J.-P. (1987). Sur les représentations modulaires de degré 2 de Gal(Q̄/Q). <em>Duke Mathematical Journal, 54</em>(1), 179–230. <a href="https://doi.org/10.1215/S0012-7094-87-05413-5">https://doi.org/10.1215/S0012-7094-87-05413-5</a>
+  - p: Taylor, R., &amp; Wiles, A. (1995). Ring-theoretic properties of certain Hecke algebras. <em>Annals of Mathematics, 141</em>(3), 553–572. <a href="https://doi.org/10.2307/2118560">https://doi.org/10.2307/2118560</a>
+  - p: Wiles, A. (1995). Modular elliptic curves and Fermat's Last Theorem. <em>Annals of Mathematics, 141</em>(3), 443–551. <a href="https://doi.org/10.2307/2118559">https://doi.org/10.2307/2118559</a>
+  - p: 'Buzzard, K., et al. (2024–). <em>FLT: Formalising Fermat''s Last Theorem in Lean</em> [Software]. GitHub. <a href="https://github.com/ImperialCollegeLondon/FLT">https://github.com/ImperialCollegeLondon/FLT</a>'
+  - p:
+      html: 서지와 DOI는 기억 기반이며 웹 대조는 하지 않았다. M2.3(Friedman 번역의 고차 산술 적용)과 F4의 IΣ₁ 충분성은 내 판단이라 불확실.
+      style: text-indent:0;padding-left:0;color:var(--faint)
+footer: SPN v0.3 · FLT · ← <a href="https://claude.ai/artifact/F2uqniYWr2bTxoRTdA2UYm" style="color:var(--cool)">√2</a> · <a href="https://claude.ai/artifact/S3LeW9Yvy5hG7CtYXAcCkG" style="color:var(--cool)">Gödel</a>

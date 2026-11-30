@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-</head>
-<body>
 <title>페르마 마지막 정리 SPN</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,8 +15,6 @@ window.MathJax = {
 };
 </script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
-<style>
-/* Layout: 단일 컬럼 기호 원고. M(메타) → L1…L6, 위에서 아래로. EDM 계열 어두운 금·청 단일 테마 */
 <style>
 /* Layout: 단일 컬럼 기호 원고. M(메타) → L1…L6, 위에서 아래로. EDM 계열 어두운 금·청 단일 테마 */
 :root {
@@ -77,11 +73,26 @@ pre .k { color: var(--gold); } pre .c { color: var(--faint); }
 .refs p { font-size: 14.5px; color: var(--dim); padding-left: 2em; text-indent: -2em; margin: 0 0 8px; }
 .refs a { color: var(--cool); }
 footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-gold); font-family: var(--f-mono); font-size: 11.5px; color: var(--faint); letter-spacing: .08em; }
+
+td.m { font-size: 16px; }
+td.lib { font-family: var(--f-mono); color: var(--faint); font-size: 11.5px; }
+.doc { color: var(--faint); font-size: 13.5px; font-style: italic; }
+.dag { margin: 12px 0; border: 1px solid var(--line-cool); border-radius: 4px; padding: 10px; overflow-x: auto;
+       background: linear-gradient(180deg, rgba(127,169,196,.03), transparent); }
+.dag svg { display: block; margin: 0 auto; height: auto; }
+.dag .nd rect { fill: var(--card); stroke-width: 1.3; }
+.dag .nd text { font-family: var(--f-mono); font-size: 12px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.dag .nd.key rect { stroke-width: 2.4; }
+.dag .nd.ax rect { stroke-dasharray: 4 3; }
+.dag .nd.ax text, .dag .nd.df text { fill: var(--dim); }
+.dag .ed { fill: none; stroke: rgba(127,169,196,.38); stroke-width: 1.2; }
+.dag .ah { fill: rgba(127,169,196,.55); }
+.dag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--f-mono); font-size: 11.5px; color: var(--dim); margin-top: 8px; }
+.dag-legend i { display: inline-block; width: 12px; height: 10px; border: 1.5px solid; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 </style>
-
-<div class="wrap">
-
-<header>
+</head>
+<body>
+<div class="wrap"><header>
   <div class="tag">SPN v0.3 · Fermat's Last Theorem</div>
   <h1>$\forall n\ge 3\ \ x^n+y^n\neq z^n$ <em>· 층위 증명</em></h1>
   <p class="gloss">와일스 증명은 수백 쪽이라 L4까지는 뼈대(블랙박스 정리)만 두고, L5에서는 끝까지 기초적으로 닫히는 n=4 무한 강하만 전개한다. M층은 "전체 증명을 믿으려면 무엇을 믿어야 하는가"를 기록한다.</p>
@@ -89,121 +100,43 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-g
     <span><span class="b i">I</span> 직관주의</span><span><span class="b c">C</span> LEM·DNE</span><span><span class="b x">AC</span> 선택공리</span><span><span class="b e">Ext</span> 블랙박스 인용</span>
   </div>
 </header>
-
-<!-- ───────── M ───────── -->
 <section>
   <div class="lh m"><span class="lid">M</span><span class="lname">메타층</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>#</th><th>항목</th><th>값</th><th>근거</th></tr></thead>
-    <tbody>
-      <tr><td class="n">M0</td><td>이론</td><td>문헌상 $\mathsf{ZFC}+\text{Grothendieck 우주}$ (SGA 코호몰로지 경유)</td><td class="r">McLarty 2010</td></tr>
-      <tr class="key"><td class="n">M1</td><td>산술 위계</td><td>$\Pi^0_1$: &nbsp;$\forall n,x,y,z\ \big(n\ge3\wedge xyz\neq0\to x^n+y^n\neq z^n\big)$, 괄호 안은 $\Delta_0(\exp)$</td><td class="r">σ/π 규칙</td></tr>
-      <tr><td class="n">M2.1</td><td>우주 제거</td><td>$\mathsf{ZFC}+\mathrm{U}\ \leadsto\ \mathsf{Z}$급 / 유한 차수 산술 $\mathsf{FOA}$ 로 충분</td><td class="r">McLarty 2020</td></tr>
-      <tr><td class="n">M2.2</td><td>AC 제거</td><td>$\mathsf{ZFC}\vdash\varphi\ \Rightarrow\ \mathsf{ZF}\vdash\varphi$ &nbsp;($\varphi$ 산술, $L$ 절대성)</td><td class="r">Shoenfield</td></tr>
-      <tr><td class="n">M2.3</td><td>LEM 제거</td><td>$\Pi^0_2$ 문장은 고전 고차 산술 → 직관주의판 보존 (A-번역)</td><td class="r">Friedman 1978 <span class="mono">불확실</span></td></tr>
-      <tr><td class="n">M2.4</td><td>최소 이론</td><td>$\mathsf{PA}\vdash\mathrm{FLT}$ ? &nbsp;<strong>미해결</strong>. &nbsp;추측: $\mathsf{EFA}\vdash\mathrm{FLT}$</td><td class="r">Friedman 대추측 · Avigad 2003</td></tr>
-      <tr class="key"><td class="n">M3</td><td>신뢰 사슬</td><td>$\Pi^0_1$ 이므로 $\mathrm{Con}(T)\Rightarrow\mathrm{FLT}$ 참. &nbsp;$T=\mathsf{FOA}$ (M2.1 수용 시)</td><td class="r">$\mathsf{EA}\vdash\mathrm{Con}(T)\leftrightarrow\mathrm{RFN}_{\Pi_1}(T)$</td></tr>
-      <tr><td class="n">M4.1</td><td>벽</td><td>$T\nvdash\mathrm{Con}(T)$ — 어떤 $T$를 골라도</td><td class="r">Gödel II</td></tr>
-      <tr><td class="n">M4.2</td><td>벽</td><td>L4의 W·R은 <span class="b e">Ext</span> (인간 검토). 형식 검증 진행 중</td><td class="r">Buzzard FLT 프로젝트</td></tr>
-      <tr class="key"><td class="n">M5</td><td>품질 벡터</td><td>$\mathfrak{M}=\langle\Pi_1,\ \mathsf{FOA}\ (\text{추측 }\mathsf{EFA}),\ |T|{=}?,\ \mathbf{C}\to\mathbf{I}?,\ \mathrm{Ext}\{W,R\}\rangle$</td><td class="r">—</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>항목</th><th>값</th><th>근거</th></tr></thead><tbody><tr><td class="n">M0</td><td>이론</td><td>문헌상 $\mathsf{ZFC}+\text{Grothendieck 우주}$ (SGA 코호몰로지 경유)</td><td class="r">McLarty 2010</td></tr><tr class="key"><td class="n">M1</td><td>산술 위계</td><td>$\Pi^0_1$: &nbsp;$\forall n,x,y,z\ \big(n\ge3\wedge xyz\neq0\to x^n+y^n\neq z^n\big)$, 괄호 안은 $\Delta_0(\exp)$</td><td class="r">σ/π 규칙</td></tr><tr><td class="n">M2.1</td><td>우주 제거</td><td>$\mathsf{ZFC}+\mathrm{U}\ \leadsto\ \mathsf{Z}$급 / 유한 차수 산술 $\mathsf{FOA}$ 로 충분</td><td class="r">McLarty 2020</td></tr><tr><td class="n">M2.2</td><td>AC 제거</td><td>$\mathsf{ZFC}\vdash\varphi\ \Rightarrow\ \mathsf{ZF}\vdash\varphi$ &nbsp;($\varphi$ 산술, $L$ 절대성)</td><td class="r">Shoenfield</td></tr><tr><td class="n">M2.3</td><td>LEM 제거</td><td>$\Pi^0_2$ 문장은 고전 고차 산술 → 직관주의판 보존 (A-번역)</td><td class="r">Friedman 1978 <span class="mono">불확실</span></td></tr><tr><td class="n">M2.4</td><td>최소 이론</td><td>$\mathsf{PA}\vdash\mathrm{FLT}$ ? &nbsp;<strong>미해결</strong>. &nbsp;추측: $\mathsf{EFA}\vdash\mathrm{FLT}$</td><td class="r">Friedman 대추측 · Avigad 2003</td></tr><tr class="key"><td class="n">M3</td><td>신뢰 사슬</td><td>$\Pi^0_1$ 이므로 $\mathrm{Con}(T)\Rightarrow\mathrm{FLT}$ 참. &nbsp;$T=\mathsf{FOA}$ (M2.1 수용 시)</td><td class="r">$\mathsf{EA}\vdash\mathrm{Con}(T)\leftrightarrow\mathrm{RFN}_{\Pi_1}(T)$</td></tr><tr><td class="n">M4.1</td><td>벽</td><td>$T\nvdash\mathrm{Con}(T)$ — 어떤 $T$를 골라도</td><td class="r">Gödel II</td></tr><tr><td class="n">M4.2</td><td>벽</td><td>L4의 W·R은 <span class="b e">Ext</span> (인간 검토). 형식 검증 진행 중</td><td class="r">Buzzard FLT 프로젝트</td></tr><tr class="key"><td class="n">M5</td><td>품질 벡터</td><td>$\mathfrak{M}=\langle\Pi_1,\ \mathsf{FOA}\ (\text{추측 }\mathsf{EFA}),\ |T|{=}?,\ \mathbf{C}\to\mathbf{I}?,\ \mathrm{Ext}\{W,R\}\rangle$</td><td class="r">—</td></tr></tbody></table></div>
   <div class="box cool">$$\boxed{\ \mathrm{FLT}\ \text{참}\ \Longleftarrow\ \mathrm{Con}(\mathsf{FOA})\ \wedge\ \text{W·R 증명이 옳음}\ }$$</div>
 </section>
-
-<!-- ───────── L0/L1 ───────── -->
 <section>
   <div class="lh"><span class="lid">L0 · L1</span><span class="lname">틀과 판정</span></div>
-  <div class="box">
-  $$\textbf{L0}\quad\langle\ \mathcal{L}_{\mathrm{PA}}\cup\{\exp\},\ \ T=\mathsf{FOA},\ \ \square=\mathrm{Prov}_T\ (\mathsf{GL})\ \rangle$$
+  <div class="box">$$\textbf{L0}\quad\langle\ \mathcal{L}_{\mathrm{PA}}\cup\{\exp\},\ \ T=\mathsf{FOA},\ \ \square=\mathrm{Prov}_T\ (\mathsf{GL})\ \rangle$$
   $$\textbf{L1}\quad \mathrm{FLT}:\ \ \square_T\,\forall n\ge3\ \forall x,y,z\ge1\ \ x^n+y^n\neq z^n\qquad[\,\mathbf{C}\,]\ [\,\mathrm{Ext}\,]$$
-  $$\phantom{\textbf{L1}}\quad \mathrm{F4}:\ \ \square_{\mathsf{HA}}\,\forall x,y,z\ge1\ \ x^4+y^4\neq z^2\qquad[\,\mathbf{I}\,]$$
-  </div>
+  $$\phantom{\textbf{L1}}\quad \mathrm{F4}:\ \ \square_{\mathsf{HA}}\,\forall x,y,z\ge1\ \ x^4+y^4\neq z^2\qquad[\,\mathbf{I}\,]$$</div>
 </section>
-
-<!-- ───────── L2 ───────── -->
 <section>
   <div class="lh"><span class="lid">L2</span><span class="lname">공리 · 인용</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>id</th><th>내용</th><th>강도</th></tr></thead>
-    <tbody>
-      <tr><td class="n">A0</td><td>$\mathsf{FOA}$ (또는 $\mathsf{ZFC}$) 공리</td><td><span class="b c">C</span></td></tr>
-      <tr><td class="n">W</td><td>준안정 타원곡선 $E/\mathbb{Q}$ 는 모듈러: $\rho_{E,\ell}\simeq\rho_{f,\ell}$, $f\in S_2(\Gamma_0(N_E))$</td><td><span class="b e">Ext</span> Wiles · Taylor–Wiles</td></tr>
-      <tr><td class="n">R</td><td>$\bar\rho_{f,p}$ 기약, $q\,\|\,N$, $\bar\rho$ 가 $q$ 에서 유한 평탄 $\Rightarrow$ 수준 $N/q$ 의 $g$ 에서 나옴</td><td><span class="b e">Ext</span> Ribet (ε-추측)</td></tr>
-      <tr><td class="n">Mz</td><td>$p\ge5$, $E$ 준안정 $\Rightarrow\bar\rho_{E,p}$ 기약</td><td><span class="b e">Ext</span> Mazur 1978</td></tr>
-      <tr><td class="n">E3</td><td>$x^3+y^3\neq z^3$</td><td><span class="b e">Ext</span> Euler</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>내용</th><th>강도</th></tr></thead><tbody><tr><td class="n">A0</td><td>$\mathsf{FOA}$ (또는 $\mathsf{ZFC}$) 공리</td><td><span class="b c">C</span></td></tr><tr><td class="n">W</td><td>준안정 타원곡선 $E/\mathbb{Q}$ 는 모듈러: $\rho_{E,\ell}\simeq\rho_{f,\ell}$, $f\in S_2(\Gamma_0(N_E))$</td><td><span class="b e">Ext</span> Wiles · Taylor–Wiles</td></tr><tr><td class="n">R</td><td>$\bar\rho_{f,p}$ 기약, $q\,\|\,N$, $\bar\rho$ 가 $q$ 에서 유한 평탄 $\Rightarrow$ 수준 $N/q$ 의 $g$ 에서 나옴</td><td><span class="b e">Ext</span> Ribet (ε-추측)</td></tr><tr><td class="n">Mz</td><td>$p\ge5$, $E$ 준안정 $\Rightarrow\bar\rho_{E,p}$ 기약</td><td><span class="b e">Ext</span> Mazur 1978</td></tr><tr><td class="n">E3</td><td>$x^3+y^3\neq z^3$</td><td><span class="b e">Ext</span> Euler</td></tr></tbody></table></div>
 </section>
-
-<!-- ───────── L3 ───────── -->
 <section>
   <div class="lh"><span class="lid">L3</span><span class="lname">정의</span></div>
-  <div class="tw"><table>
-    <tbody>
-      <tr><td class="n">D1</td><td>$\mathrm{FLT}(n):\equiv\forall x,y,z\ge1\ \ x^n+y^n\neq z^n$</td><td class="g"></td></tr>
-      <tr><td class="n">D2</td><td>$E_{a,b}:\ y^2=x(x-a^p)(x+b^p)$, &nbsp;$\Delta=16(abc)^{2p}$, &nbsp;$N_E=\mathrm{rad}(abc)$</td><td class="g">Frey 곡선</td></tr>
-      <tr><td class="n">D3</td><td>준안정: 모든 $q\mid N_E$ 에서 곱셈적 환원 ($q^2\nmid N_E$)</td><td class="g"></td></tr>
-      <tr><td class="n">D4</td><td>$S_2(\Gamma_0(N))$: 수준 $N$ 무게 2 첨점 형식 공간</td><td class="g"></td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><tbody><tr><td class="n">D1</td><td>$\mathrm{FLT}(n):\equiv\forall x,y,z\ge1\ \ x^n+y^n\neq z^n$</td><td class="g"></td></tr><tr><td class="n">D2</td><td>$E_{a,b}:\ y^2=x(x-a^p)(x+b^p)$, &nbsp;$\Delta=16(abc)^{2p}$, &nbsp;$N_E=\mathrm{rad}(abc)$</td><td class="g">Frey 곡선</td></tr><tr><td class="n">D3</td><td>준안정: 모든 $q\mid N_E$ 에서 곱셈적 환원 ($q^2\nmid N_E$)</td><td class="g"></td></tr><tr><td class="n">D4</td><td>$S_2(\Gamma_0(N))$: 수준 $N$ 무게 2 첨점 형식 공간</td><td class="g"></td></tr></tbody></table></div>
 </section>
-
-<!-- ───────── L4 ───────── -->
 <section>
   <div class="lh"><span class="lid">L4</span><span class="lname">정리 사다리</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>id</th><th>진술</th><th>의존</th><th>강도</th></tr></thead>
-    <tbody>
-      <tr><td class="n">T1</td><td>$d\mid n\wedge\mathrm{FLT}(d)\to\mathrm{FLT}(n)$ &nbsp;($x^n=(x^{n/d})^d$)</td><td class="r">—</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">T2</td><td>$n\ge3\to 4\mid n\ \vee\ \exists p\ \text{홀수 소수},\ p\mid n$</td><td class="r">—</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">F4</td><td>$x^4+y^4\neq z^2$ &nbsp;⟹ $\mathrm{FLT}(4)$</td><td class="r">L5 강하</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">T3</td><td>$p\ge5,\ a^p+b^p=c^p,\ \gcd=1\ \Rightarrow\ E_{a,b}$ 준안정</td><td class="r">D2, D3</td><td><span class="b c">C</span></td></tr>
-      <tr><td class="n">T4</td><td>$E_{a,b}$ 모듈러, $f\in S_2(\Gamma_0(N_E))$</td><td class="r">T3, W</td><td><span class="b e">Ext</span></td></tr>
-      <tr><td class="n">T5</td><td>$\bar\rho_{E,p}$ 가 $S_2(\Gamma_0(2))$ 에서 나옴</td><td class="r">T4, R, Mz (반복 수준 낮춤)</td><td><span class="b e">Ext</span></td></tr>
-      <tr><td class="n">T6</td><td>$\dim S_2(\Gamma_0(2))=g(X_0(2))=0$</td><td class="r">종수 공식</td><td><span class="b c">C</span></td></tr>
-      <tr class="key"><td class="n">Tp</td><td>$p\ge5\to\mathrm{FLT}(p)$</td><td class="r">T5, T6 ⟹ ⊥</td><td><span class="b e">Ext</span></td></tr>
-      <tr class="key"><td class="n">FLT</td><td>$\forall n\ge3\ \mathrm{FLT}(n)$</td><td class="r">T1, T2, F4, E3, Tp</td><td><span class="b e">Ext</span></td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>진술</th><th>의존</th><th>강도</th></tr></thead><tbody><tr><td class="n">T1</td><td>$d\mid n\wedge\mathrm{FLT}(d)\to\mathrm{FLT}(n)$ &nbsp;($x^n=(x^{n/d})^d$)</td><td class="r">—</td><td><span class="b i">I</span></td></tr><tr><td class="n">T2</td><td>$n\ge3\to 4\mid n\ \vee\ \exists p\ \text{홀수 소수},\ p\mid n$</td><td class="r">—</td><td><span class="b i">I</span></td></tr><tr><td class="n">F4</td><td>$x^4+y^4\neq z^2$ &nbsp;⟹ $\mathrm{FLT}(4)$</td><td class="r">L5 강하</td><td><span class="b i">I</span></td></tr><tr><td class="n">T3</td><td>$p\ge5,\ a^p+b^p=c^p,\ \gcd=1\ \Rightarrow\ E_{a,b}$ 준안정</td><td class="r">D2, D3</td><td><span class="b c">C</span></td></tr><tr><td class="n">T4</td><td>$E_{a,b}$ 모듈러, $f\in S_2(\Gamma_0(N_E))$</td><td class="r">T3, W</td><td><span class="b e">Ext</span></td></tr><tr><td class="n">T5</td><td>$\bar\rho_{E,p}$ 가 $S_2(\Gamma_0(2))$ 에서 나옴</td><td class="r">T4, R, Mz (반복 수준 낮춤)</td><td><span class="b e">Ext</span></td></tr><tr><td class="n">T6</td><td>$\dim S_2(\Gamma_0(2))=g(X_0(2))=0$</td><td class="r">종수 공식</td><td><span class="b c">C</span></td></tr><tr class="key"><td class="n">Tp</td><td>$p\ge5\to\mathrm{FLT}(p)$</td><td class="r">T5, T6 ⟹ ⊥</td><td><span class="b e">Ext</span></td></tr><tr class="key"><td class="n">FLT</td><td>$\forall n\ge3\ \mathrm{FLT}(n)$</td><td class="r">T1, T2, F4, E3, Tp</td><td><span class="b e">Ext</span></td></tr></tbody></table></div>
   <p class="note">Tp는 $\Pi_1$ 결론을 반증 가정 ⊥로 얻는 형태다. ¬¬-소거는 $\Delta_0$ 문장에 대해 직관주의적으로도 허용되므로, C 배지의 실질 출처는 W·R 내부(해석적·대수기하적 도구)다.</p>
 </section>
-
-<!-- ───────── L5 ───────── -->
+<section>
+  <div class="lh"><span class="lid">DAG</span><span class="lname">의존 그래프</span></div>
+  <div class="dag"><svg viewBox="0 0 318 482" width="318" style="width:100%;max-width:318px;min-width:318px" role="img" aria-label="정리 사다리 의존 그래프"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L8,4 L0,8 z"/></marker></defs><path class="ed" d="M128.0,40.0 C128.0,68.5 122.6,68.5 122.6,97.0" marker-end="url(#ah)"/><path class="ed" d="M190.0,40.0 C190.0,68.5 133.4,68.5 133.4,97.0" marker-end="url(#ah)"/><path class="ed" d="M128.0,126.0 C128.0,154.5 91.6,154.5 91.6,183.0" marker-end="url(#ah)"/><path class="ed" d="M190.0,126.0 C190.0,154.5 102.4,154.5 102.4,183.0" marker-end="url(#ah)"/><path class="ed" d="M97.0,212.0 C97.0,240.5 120.0,240.5 120.0,269.0" marker-end="url(#ah)"/><path class="ed" d="M159.0,212.0 C159.0,240.5 128.0,240.5 128.0,269.0" marker-end="url(#ah)"/><path class="ed" d="M221.0,212.0 C221.0,240.5 136.1,240.5 136.1,269.0" marker-end="url(#ah)"/><path class="ed" d="M128.0,298.0 C128.0,326.5 91.6,326.5 91.6,355.0" marker-end="url(#ah)"/><path class="ed" d="M190.0,298.0 C190.0,326.5 102.4,326.5 102.4,355.0" marker-end="url(#ah)"/><path class="ed" d="M35.0,384.0 C35.0,412.5 148.3,412.5 148.3,441.0" marker-end="url(#ah)"/><path class="ed" d="M159.0,384.0 C159.0,412.5 159.0,412.5 159.0,441.0" marker-end="url(#ah)"/><path class="ed" d="M221.0,384.0 C221.0,412.5 164.4,412.5 164.4,441.0" marker-end="url(#ah)"/><path class="ed" d="M283.0,384.0 C283.0,412.5 169.7,412.5 169.7,441.0" marker-end="url(#ah)"/><path class="ed" d="M97.0,384.0 C97.0,412.5 153.6,412.5 153.6,441.0" marker-end="url(#ah)"/><g class="nd df"><title>D2</title><rect x="105.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="128.0" y="26.0">D2</text></g><g class="nd df"><title>D3</title><rect x="167.0" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="190.0" y="26.0">D3</text></g><g class="nd"><title>T3: $p\ge5,\ a^p+b^p=c^p,\ \gcd=1\ \Rightarrow\ E_{a,b}$ 준안정</title><rect x="105.0" y="98.0" width="46.0" height="28" rx="6" style="stroke:var(--gold)"/><text x="128.0" y="112.0">T3</text></g><g class="nd ax"><title>W</title><rect x="167.0" y="98.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="190.0" y="112.0">W</text></g><g class="nd"><title>T4: $E_{a,b}$ 모듈러, $f\in S_2(\Gamma_0(N_E))$</title><rect x="74.0" y="184.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="97.0" y="198.0">T4</text></g><g class="nd ax"><title>R</title><rect x="136.0" y="184.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="159.0" y="198.0">R</text></g><g class="nd ax"><title>Mz</title><rect x="198.0" y="184.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="221.0" y="198.0">Mz</text></g><g class="nd"><title>T5: $\bar\rho_{E,p}$ 가 $S_2(\Gamma_0(2))$ 에서 나옴</title><rect x="105.0" y="270.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="128.0" y="284.0">T5</text></g><g class="nd"><title>T6: $\dim S_2(\Gamma_0(2))=g(X_0(2))=0$</title><rect x="167.0" y="270.0" width="46.0" height="28" rx="6" style="stroke:var(--gold)"/><text x="190.0" y="284.0">T6</text></g><g class="nd"><title>T1: $d\mid n\wedge\mathrm{FLT}(d)\to\mathrm{FLT}(n)$  ($x^n=(x^{n/d})^d$)</title><rect x="12.0" y="356.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="35.0" y="370.0">T1</text></g><g class="nd key"><title>Tp: $p\ge5\to\mathrm{FLT}(p)$</title><rect x="74.0" y="356.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="97.0" y="370.0">Tp</text></g><g class="nd"><title>T2: $n\ge3\to 4\mid n\ \vee\ \exists p\ \text{홀수 소수},\ p\mid n$</title><rect x="136.0" y="356.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="159.0" y="370.0">T2</text></g><g class="nd"><title>F4: $x^4+y^4\neq z^2$  ⟹ $\mathrm{FLT}(4)$</title><rect x="198.0" y="356.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="221.0" y="370.0">F4</text></g><g class="nd ax"><title>E3</title><rect x="260.0" y="356.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="283.0" y="370.0">E3</text></g><g class="nd key"><title>FLT: $\forall n\ge3\ \mathrm{FLT}(n)$</title><rect x="136.0" y="442.0" width="46.0" height="28" rx="6" style="stroke:var(--cool)"/><text x="159.0" y="456.0">FLT</text></g></svg></div><div class="dag-legend"><span><i style="border-color:var(--green)"></i>I</span><span><i style="border-color:var(--gold)"></i>C</span><span><i style="border-color:var(--red)"></i>AC · ✗</span><span><i style="border-color:var(--cool)"></i>Ext</span><span><i style="border-color:var(--cool);border-style:dashed"></i>공리</span><span><i style="border-color:var(--faint)"></i>정의</span><span>굵은 테두리 = 핵심 정리 · 화살표 = 의존 → 사용</span></div>
+</section>
 <section>
   <div class="lh"><span class="lid">L5</span><span class="lname">유도 · F4 (무한 강하)</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead>
-    <tbody>
-      <tr><td class="n">[1]</td><td>$x^4+y^4=z^2,\ xyz\neq0$, &nbsp;$z$ 최소</td><td class="r">Hyp ; 최소수 원리 ($\mathsf{I\Sigma_1}$)</td></tr>
-      <tr><td class="n">[2]</td><td>$\gcd(x,y)=1$</td><td class="r">[1] ; 공약수 $d$면 $(x/d,y/d,z/d^2)$ 가 더 작음</td></tr>
-      <tr><td class="n">[3]</td><td>$(x^2)^2+(y^2)^2=z^2$ 원시, &nbsp;$y$ 짝수 (wlog)</td><td class="r">[2] ; mod 4</td></tr>
-      <tr><td class="n">[4]</td><td>$x^2=m^2-n^2,\ y^2=2mn,\ z=m^2+n^2$, &nbsp;$\gcd(m,n)=1,\ m\gt n\gt0$, 홀짝 다름</td><td class="r">[3] ; 피타고라스 매개화</td></tr>
-      <tr><td class="n">[5]</td><td>$m$ 홀수, $n$ 짝수</td><td class="r">[4] ; $x^2+n^2=m^2$, $x$ 홀수, mod 4</td></tr>
-      <tr><td class="n">[6]</td><td>$x=r^2-s^2,\ n=2rs,\ m=r^2+s^2$, &nbsp;$\gcd(r,s)=1$</td><td class="r">[4],[5] ; 매개화 재적용</td></tr>
-      <tr><td class="n">[7]</td><td>$y^2=4\,rs\,(r^2+s^2)$, &nbsp;세 인수 쌍마다 서로소</td><td class="r">[4],[6]</td></tr>
-      <tr><td class="n">[8]</td><td>$r=u^2,\ s=v^2,\ r^2+s^2=w^2$</td><td class="r">[7] ; $ab=\square,\ \gcd(a,b)=1\Rightarrow a,b=\square$</td></tr>
-      <tr><td class="n">[9]</td><td>$u^4+v^4=w^2,\ uvw\neq0$</td><td class="r">[8]</td></tr>
-      <tr><td class="n">[10]</td><td>$w\le w^2=m\le m^2\lt m^2+n^2=z$</td><td class="r">[4],[8] ; $n\gt0$</td></tr>
-      <tr class="key"><td class="n">[11]</td><td>$\bot$</td><td class="r">[1],[9],[10] ; 최소성 모순 &nbsp;∎</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead><tbody><tr><td class="n">[1]</td><td>$x^4+y^4=z^2,\ xyz\neq0$, &nbsp;$z$ 최소</td><td class="r">Hyp ; 최소수 원리 ($\mathsf{I\Sigma_1}$)</td></tr><tr><td class="n">[2]</td><td>$\gcd(x,y)=1$</td><td class="r">[1] ; 공약수 $d$면 $(x/d,y/d,z/d^2)$ 가 더 작음</td></tr><tr><td class="n">[3]</td><td>$(x^2)^2+(y^2)^2=z^2$ 원시, &nbsp;$y$ 짝수 (wlog)</td><td class="r">[2] ; mod 4</td></tr><tr><td class="n">[4]</td><td>$x^2=m^2-n^2,\ y^2=2mn,\ z=m^2+n^2$, &nbsp;$\gcd(m,n)=1,\ m\gt n\gt0$, 홀짝 다름</td><td class="r">[3] ; 피타고라스 매개화</td></tr><tr><td class="n">[5]</td><td>$m$ 홀수, $n$ 짝수</td><td class="r">[4] ; $x^2+n^2=m^2$, $x$ 홀수, mod 4</td></tr><tr><td class="n">[6]</td><td>$x=r^2-s^2,\ n=2rs,\ m=r^2+s^2$, &nbsp;$\gcd(r,s)=1$</td><td class="r">[4],[5] ; 매개화 재적용</td></tr><tr><td class="n">[7]</td><td>$y^2=4\,rs\,(r^2+s^2)$, &nbsp;세 인수 쌍마다 서로소</td><td class="r">[4],[6]</td></tr><tr><td class="n">[8]</td><td>$r=u^2,\ s=v^2,\ r^2+s^2=w^2$</td><td class="r">[7] ; $ab=\square,\ \gcd(a,b)=1\Rightarrow a,b=\square$</td></tr><tr><td class="n">[9]</td><td>$u^4+v^4=w^2,\ uvw\neq0$</td><td class="r">[8]</td></tr><tr><td class="n">[10]</td><td>$w\le w^2=m\le m^2\lt m^2+n^2=z$</td><td class="r">[4],[8] ; $n\gt0$</td></tr><tr class="key"><td class="n">[11]</td><td>$\bot$</td><td class="r">[1],[9],[10] ; 최소성 모순 &nbsp;∎</td></tr></tbody></table></div>
   <p class="note">[1]~[11]의 모든 경우 분리는 결정 가능한 $\Delta_0$ 조건(홀짝, 나머지)이라 HA 안에서 닫힌다 → 배지 I. 필요한 귀납은 [1]의 최소수 원리와 [8]의 서로소 인수 보조정리뿐이므로 $\mathsf{I\Sigma_1}$ 이면 충분하다고 본다 <span class="mono">추정</span>. √2 증명과 같은 강하 골격이다.</p>
 </section>
-
-<!-- ───────── L6 ───────── -->
 <section>
   <div class="lh w"><span class="lid">L6</span><span class="lname">경계</span></div>
-  <div class="tw"><table>
-    <tbody>
-      <tr><td class="n">B1</td><td>W·R·Mz 는 이 페이지에서 증명하지 않은 인용 <span class="b e">Ext</span>. 전체 형식화 미완</td></tr>
-      <tr><td class="n">B2</td><td>Lean: Mathlib 에 $\mathrm{FLT}(3)$, $\mathrm{FLT}(4)$ 형식화 존재. 전체 FLT는 Buzzard 등 프로젝트 진행 중</td></tr>
-      <tr><td class="n">B3</td><td>M2.4: FLT의 최소 증명 이론 미상. EFA 추측이 맞다면 M5의 $T$ 가 크게 약해진다</td></tr>
-      <tr><td class="n">B4</td><td>Lean2SPN 자동화 가능 범위: F4 (코어 Lean 또는 Mathlib 판). 전체 FLT는 불가</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><tbody><tr><td class="n">B1</td><td>W·R·Mz 는 이 페이지에서 증명하지 않은 인용 <span class="b e">Ext</span>. 전체 형식화 미완</td></tr><tr><td class="n">B2</td><td>Lean: Mathlib 에 $\mathrm{FLT}(3)$, $\mathrm{FLT}(4)$ 형식화 존재. 전체 FLT는 Buzzard 등 프로젝트 진행 중</td></tr><tr><td class="n">B3</td><td>M2.4: FLT의 최소 증명 이론 미상. EFA 추측이 맞다면 M5의 $T$ 가 크게 약해진다</td></tr><tr><td class="n">B4</td><td>Lean2SPN 자동화 가능 범위: F4 (코어 Lean 또는 Mathlib 판). 전체 FLT는 불가</td></tr></tbody></table></div>
 </section>
-
 <section class="refs">
   <div class="lh m"><span class="lid">REF</span><span class="lname">APA</span></div>
   <p>Avigad, J. (2003). Number theory and elementary arithmetic. <em>Philosophia Mathematica, 11</em>(3), 257–284. <a href="https://doi.org/10.1093/philmat/11.3.257">https://doi.org/10.1093/philmat/11.3.257</a></p>
@@ -219,9 +152,6 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-g
   <p>Buzzard, K., et al. (2024–). <em>FLT: Formalising Fermat's Last Theorem in Lean</em> [Software]. GitHub. <a href="https://github.com/ImperialCollegeLondon/FLT">https://github.com/ImperialCollegeLondon/FLT</a></p>
   <p style="text-indent:0;padding-left:0;color:var(--faint)">서지와 DOI는 기억 기반이며 웹 대조는 하지 않았다. M2.3(Friedman 번역의 고차 산술 적용)과 F4의 IΣ₁ 충분성은 내 판단이라 불확실.</p>
 </section>
-
-<footer>SPN v0.3 · FLT · ← <a href="https://claude.ai/artifact/F2uqniYWr2bTxoRTdA2UYm" style="color:var(--cool)">√2</a> · <a href="https://claude.ai/artifact/S3LeW9Yvy5hG7CtYXAcCkG" style="color:var(--cool)">Gödel</a></footer>
-</div>
-
+<footer>SPN v0.3 · FLT · ← <a href="https://claude.ai/artifact/F2uqniYWr2bTxoRTdA2UYm" style="color:var(--cool)">√2</a> · <a href="https://claude.ai/artifact/S3LeW9Yvy5hG7CtYXAcCkG" style="color:var(--cool)">Gödel</a></footer></div>
 </body>
 </html>

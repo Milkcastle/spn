@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-</head>
-<body>
 <title>불완전성 정리 SPN</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,8 +15,6 @@ window.MathJax = {
 };
 </script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
-<style>
-/* Layout: 단일 컬럼 기호 원고. M(메타) → L1…L6, 위에서 아래로. EDM 계열 어두운 금·청 단일 테마 */
 <style>
 /* Layout: 단일 컬럼 기호 원고. M(메타) → L1…L6, 위에서 아래로. EDM 계열 어두운 금·청 단일 테마 */
 :root {
@@ -77,11 +73,26 @@ pre .k { color: var(--gold); } pre .c { color: var(--faint); }
 .refs p { font-size: 14.5px; color: var(--dim); padding-left: 2em; text-indent: -2em; margin: 0 0 8px; }
 .refs a { color: var(--cool); }
 footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-gold); font-family: var(--f-mono); font-size: 11.5px; color: var(--faint); letter-spacing: .08em; }
+
+td.m { font-size: 16px; }
+td.lib { font-family: var(--f-mono); color: var(--faint); font-size: 11.5px; }
+.doc { color: var(--faint); font-size: 13.5px; font-style: italic; }
+.dag { margin: 12px 0; border: 1px solid var(--line-cool); border-radius: 4px; padding: 10px; overflow-x: auto;
+       background: linear-gradient(180deg, rgba(127,169,196,.03), transparent); }
+.dag svg { display: block; margin: 0 auto; height: auto; }
+.dag .nd rect { fill: var(--card); stroke-width: 1.3; }
+.dag .nd text { font-family: var(--f-mono); font-size: 12px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.dag .nd.key rect { stroke-width: 2.4; }
+.dag .nd.ax rect { stroke-dasharray: 4 3; }
+.dag .nd.ax text, .dag .nd.df text { fill: var(--dim); }
+.dag .ed { fill: none; stroke: rgba(127,169,196,.38); stroke-width: 1.2; }
+.dag .ah { fill: rgba(127,169,196,.55); }
+.dag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--f-mono); font-size: 11.5px; color: var(--dim); margin-top: 8px; }
+.dag-legend i { display: inline-block; width: 12px; height: 10px; border: 1.5px solid; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 </style>
-
-<div class="wrap">
-
-<header>
+</head>
+<body>
+<div class="wrap"><header>
   <div class="tag">SPN v0.3 · Generalized Incompleteness</div>
   <h1>$\mathrm{Con}(T)\Rightarrow T\nvdash\rho,\ T\nvdash\neg\rho,\ T\nvdash\mathrm{Con}_T$ <em>· 층위 증명</em></h1>
   <p class="gloss">괴델 제1·2 불완전성 정리를 가장 약한 가정(로서: 무모순성만, 바탕 이론은 로빈슨 Q)으로 세우고, 그 위의 일반화 계열(타르스키·로브·튜링·차이틴·로비어)을 한 표로 묶는다. 이 정리는 다른 모든 SPN 페이지 M4 벽의 출처이므로, 여기서는 정리가 자기 자신의 메타층에도 적용된다.</p>
@@ -89,159 +100,54 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-g
     <span><span class="b i">I</span> 직관주의</span><span><span class="b c">C</span> LEM·DNE</span><span><span class="b x">AC</span> 선택공리</span><span><span class="b e">Ext</span> 블랙박스 인용</span>
   </div>
 </header>
-
-<!-- ───────── M ───────── -->
 <section>
   <div class="lh m"><span class="lid">M</span><span class="lname">메타층</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>#</th><th>항목</th><th>값</th><th>근거</th></tr></thead>
-    <tbody>
-      <tr><td class="n">M0</td><td>메타이론</td><td>유한주의 산술. 증명은 구성적: $T\vdash\rho$ 또는 $T\vdash\neg\rho$ 의 증명에서 $\bot$ 의 증명을 계산해 낸다</td><td class="r">Gödel 1931 · Rosser 1936</td></tr>
-      <tr><td class="n">M1</td><td>산술 위계</td><td>고정된 $T$: $\mathrm{Con}_T\to\neg\mathrm{Prov}_T(\ulcorner\rho\urcorner)\wedge\neg\mathrm{Prov}_T(\ulcorner\neg\rho\urcorner)$ 는 $\Pi_1\to\Pi_1$, 즉 $\mathcal{B}(\Sigma_1)$. &nbsp;모든 r.e. 지표 $e$ 에 대해 균일하게: $\Pi_2$</td><td class="r">σ/π 규칙</td></tr>
-      <tr class="key"><td class="n">M2</td><td>최소 이론</td><td>$\mathsf{EA}=\mathsf{I\Delta_0}+\exp$ 가 형식화된 G1·G2 를 증명. &nbsp;$|\mathsf{EA}|=\omega^3$</td><td class="r">Hájek–Pudlák 1993 <span class="mono">불확실</span></td></tr>
-      <tr><td class="n">M3</td><td>신뢰 사슬</td><td>균일판은 $\Pi_2$ → $\mathsf{EA}$ 의 1-무모순성($\Sigma_1$-건전성)으로 참이 보장. &nbsp;$\mathsf{EA}\subset\mathsf{PRA}$ 이므로 힐베르트식 유한주의 안에서 닫힌다</td><td class="r">$\mathrm{RFN}_{\Pi_2}$</td></tr>
-      <tr class="key"><td class="n">M4.1</td><td>자기 적용</td><td>$\mathsf{EA}\nvdash\mathrm{Con}(\mathsf{EA})$. &nbsp;이 페이지의 M3 도 이 정리의 벽 아래 있다</td><td class="r">G2 자신</td></tr>
-      <tr><td class="n">M4.2</td><td>양상 형태</td><td>$\mathsf{GL}\vdash\Diamond\top\to\neg\square\Diamond\top$ (G2), &nbsp;$\mathsf{GL}\vdash\square(\square p\to p)\to\square p$ (Löb)</td><td class="r">Solovay 1976</td></tr>
-      <tr><td class="n">M4.3</td><td>내포성</td><td>G2는 $\mathrm{Prov}_T$ 가 D1–D3 를 만족하는 "표준" 표현일 때만. 비표준 $\mathrm{Prov}^*$ 로는 $T\vdash\mathrm{Con}^*_T$ 가능</td><td class="r">Feferman 1960</td></tr>
-      <tr class="key"><td class="n">M5</td><td>품질 벡터</td><td>$\mathfrak{M}=\langle\Pi_2,\ \mathsf{EA},\ \omega^3,\ \mathbf{I},\ \varnothing\rangle$</td><td class="r">—</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>항목</th><th>값</th><th>근거</th></tr></thead><tbody><tr><td class="n">M0</td><td>메타이론</td><td>유한주의 산술. 증명은 구성적: $T\vdash\rho$ 또는 $T\vdash\neg\rho$ 의 증명에서 $\bot$ 의 증명을 계산해 낸다</td><td class="r">Gödel 1931 · Rosser 1936</td></tr><tr><td class="n">M1</td><td>산술 위계</td><td>고정된 $T$: $\mathrm{Con}_T\to\neg\mathrm{Prov}_T(\ulcorner\rho\urcorner)\wedge\neg\mathrm{Prov}_T(\ulcorner\neg\rho\urcorner)$ 는 $\Pi_1\to\Pi_1$, 즉 $\mathcal{B}(\Sigma_1)$. &nbsp;모든 r.e. 지표 $e$ 에 대해 균일하게: $\Pi_2$</td><td class="r">σ/π 규칙</td></tr><tr class="key"><td class="n">M2</td><td>최소 이론</td><td>$\mathsf{EA}=\mathsf{I\Delta_0}+\exp$ 가 형식화된 G1·G2 를 증명. &nbsp;$|\mathsf{EA}|=\omega^3$</td><td class="r">Hájek–Pudlák 1993 <span class="mono">불확실</span></td></tr><tr><td class="n">M3</td><td>신뢰 사슬</td><td>균일판은 $\Pi_2$ → $\mathsf{EA}$ 의 1-무모순성($\Sigma_1$-건전성)으로 참이 보장. &nbsp;$\mathsf{EA}\subset\mathsf{PRA}$ 이므로 힐베르트식 유한주의 안에서 닫힌다</td><td class="r">$\mathrm{RFN}_{\Pi_2}$</td></tr><tr class="key"><td class="n">M4.1</td><td>자기 적용</td><td>$\mathsf{EA}\nvdash\mathrm{Con}(\mathsf{EA})$. &nbsp;이 페이지의 M3 도 이 정리의 벽 아래 있다</td><td class="r">G2 자신</td></tr><tr><td class="n">M4.2</td><td>양상 형태</td><td>$\mathsf{GL}\vdash\Diamond\top\to\neg\square\Diamond\top$ (G2), &nbsp;$\mathsf{GL}\vdash\square(\square p\to p)\to\square p$ (Löb)</td><td class="r">Solovay 1976</td></tr><tr><td class="n">M4.3</td><td>내포성</td><td>G2는 $\mathrm{Prov}_T$ 가 D1–D3 를 만족하는 "표준" 표현일 때만. 비표준 $\mathrm{Prov}^*$ 로는 $T\vdash\mathrm{Con}^*_T$ 가능</td><td class="r">Feferman 1960</td></tr><tr class="key"><td class="n">M5</td><td>품질 벡터</td><td>$\mathfrak{M}=\langle\Pi_2,\ \mathsf{EA},\ \omega^3,\ \mathbf{I},\ \varnothing\rangle$</td><td class="r">—</td></tr></tbody></table></div>
   <div class="box cool">$$\boxed{\ \text{G1·G2 참}\ \Longleftarrow\ \mathsf{EA}\ \text{가 }\Sigma_1\text{-건전}\ \ \ (\text{그러나 }\mathsf{EA}\nvdash\mathrm{Con}(\mathsf{EA}))\ }$$</div>
 </section>
-
-<!-- ───────── L0/L1 ───────── -->
 <section>
   <div class="lh"><span class="lid">L0 · L1</span><span class="lname">틀과 판정</span></div>
-  <div class="box">
-  $$\textbf{L0}\quad\langle\ \mathcal{L}_A=\{0,S,+,\cdot,\le\},\ \ T\ \text{r.e.},\ T\rhd\mathsf{Q},\ \ \square=\mathrm{Prov}_T\ (\mathsf{GL})\ \rangle$$
+  <div class="box">$$\textbf{L0}\quad\langle\ \mathcal{L}_A=\{0,S,+,\cdot,\le\},\ \ T\ \text{r.e.},\ T\rhd\mathsf{Q},\ \ \square=\mathrm{Prov}_T\ (\mathsf{GL})\ \rangle$$
   $$\textbf{L1}\quad \mathrm{G1^R}:\ \ \mathrm{Con}(T)\ \Rightarrow\ \exists\rho\ \ T\nvdash\rho\ \wedge\ T\nvdash\neg\rho\qquad[\,\mathbf{I}\,]$$
   $$\phantom{\textbf{L1}}\quad \mathrm{G2}:\ \ T\supseteq\mathsf{EA},\ \mathrm{Con}(T)\ \Rightarrow\ T\nvdash\mathrm{Con}_T\qquad[\,\mathbf{I}\,]$$
-  $$\phantom{\textbf{L1}}\quad \mathrm{Löb}:\ \ T\vdash\square\varphi\to\varphi\ \Rightarrow\ T\vdash\varphi\qquad[\,\mathbf{I}\,]$$
-  </div>
+  $$\phantom{\textbf{L1}}\quad \mathrm{Löb}:\ \ T\vdash\square\varphi\to\varphi\ \Rightarrow\ T\vdash\varphi\qquad[\,\mathbf{I}\,]$$</div>
 </section>
-
-<!-- ───────── L2 ───────── -->
 <section>
   <div class="lh"><span class="lid">L2</span><span class="lname">공리 (로빈슨 Q)</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>id</th><th>공리</th><th>강도</th></tr></thead>
-    <tbody>
-      <tr><td class="n">Q1</td><td>$Sx\neq0$</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">Q2</td><td>$Sx=Sy\to x=y$</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">Q3</td><td>$x\neq0\to\exists y\ x=Sy$</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">Q4–5</td><td>$x+0=x,\ \ x+Sy=S(x+y)$</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">Q6–7</td><td>$x\cdot0=0,\ \ x\cdot Sy=x\cdot y+x$</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">Q8</td><td>$x\le y\leftrightarrow\exists z\ z+x=y$</td><td><span class="b i">I</span></td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>공리</th><th>강도</th></tr></thead><tbody><tr><td class="n">Q1</td><td>$Sx\neq0$</td><td><span class="b i">I</span></td></tr><tr><td class="n">Q2</td><td>$Sx=Sy\to x=y$</td><td><span class="b i">I</span></td></tr><tr><td class="n">Q3</td><td>$x\neq0\to\exists y\ x=Sy$</td><td><span class="b i">I</span></td></tr><tr><td class="n">Q4–5</td><td>$x+0=x,\ \ x+Sy=S(x+y)$</td><td><span class="b i">I</span></td></tr><tr><td class="n">Q6–7</td><td>$x\cdot0=0,\ \ x\cdot Sy=x\cdot y+x$</td><td><span class="b i">I</span></td></tr><tr><td class="n">Q8</td><td>$x\le y\leftrightarrow\exists z\ z+x=y$</td><td><span class="b i">I</span></td></tr></tbody></table></div>
   <p class="note">귀납 공리가 없다. G1에는 이것으로 충분하지만, G2의 D3에는 귀납이 필요해서 바탕이 $\mathsf{EA}$ 로 올라간다.</p>
 </section>
-
-<!-- ───────── L3 ───────── -->
 <section>
   <div class="lh"><span class="lid">L3</span><span class="lname">정의</span></div>
-  <div class="tw"><table>
-    <tbody>
-      <tr><td class="n">D1</td><td>$\ulcorner\varphi\urcorner\in\mathbb{N}$: 괴델 수, &nbsp;$\bar n=S^n0$: 수사</td><td class="g">산술화</td></tr>
-      <tr><td class="n">D2</td><td>$\mathrm{Prf}_T(x,y)$: "$x$ 는 $y$ 의 $T$-증명", $\Delta_0(\exp)$</td><td class="g">r.e. 이므로 표현 가능</td></tr>
-      <tr><td class="n">D3</td><td>$\mathrm{Prov}_T(y):\equiv\exists x\,\mathrm{Prf}_T(x,y)$ &nbsp;($\Sigma_1$), &nbsp;$\square\varphi:\equiv\mathrm{Prov}_T(\ulcorner\varphi\urcorner)$</td><td class="g"></td></tr>
-      <tr><td class="n">D4</td><td>$\mathrm{Con}_T:\equiv\neg\square\bot$ &nbsp;($\Pi_1$)</td><td class="g"></td></tr>
-      <tr><td class="n">D5</td><td>$\mathrm{Prov}^R_T(y):\equiv\exists x\,\big(\mathrm{Prf}_T(x,y)\wedge\forall z\le x\ \neg\mathrm{Prf}_T(z,\dot\neg y)\big)$</td><td class="g">로서 증명 가능성</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><tbody><tr><td class="n">D1</td><td>$\ulcorner\varphi\urcorner\in\mathbb{N}$: 괴델 수, &nbsp;$\bar n=S^n0$: 수사</td><td class="g">산술화</td></tr><tr><td class="n">D2</td><td>$\mathrm{Prf}_T(x,y)$: "$x$ 는 $y$ 의 $T$-증명", $\Delta_0(\exp)$</td><td class="g">r.e. 이므로 표현 가능</td></tr><tr><td class="n">D3</td><td>$\mathrm{Prov}_T(y):\equiv\exists x\,\mathrm{Prf}_T(x,y)$ &nbsp;($\Sigma_1$), &nbsp;$\square\varphi:\equiv\mathrm{Prov}_T(\ulcorner\varphi\urcorner)$</td><td class="g"></td></tr><tr><td class="n">D4</td><td>$\mathrm{Con}_T:\equiv\neg\square\bot$ &nbsp;($\Pi_1$)</td><td class="g"></td></tr><tr><td class="n">D5</td><td>$\mathrm{Prov}^R_T(y):\equiv\exists x\,\big(\mathrm{Prf}_T(x,y)\wedge\forall z\le x\ \neg\mathrm{Prf}_T(z,\dot\neg y)\big)$</td><td class="g">로서 증명 가능성</td></tr></tbody></table></div>
 </section>
-
-<!-- ───────── L4 ───────── -->
 <section>
   <div class="lh"><span class="lid">L4</span><span class="lname">정리 사다리</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>id</th><th>진술</th><th>의존</th><th>강도</th></tr></thead>
-    <tbody>
-      <tr><td class="n">Σ1C</td><td>$\sigma$ 참인 $\Sigma_1$ 문장 $\Rightarrow\mathsf{Q}\vdash\sigma$</td><td class="r">Q1–Q8, $\Delta_0$ 위 귀납 (메타)</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">Rep</td><td>재귀 관계는 $\mathsf{Q}$ 에서 표현 가능</td><td class="r">Σ1C</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">Bd</td><td>$\mathsf{Q}\vdash\forall x\,(x\le\bar n\vee\bar n\le x)$, &nbsp;$\mathsf{Q}\vdash\forall x\le\bar n\ \bigvee_{k\le n}x=\bar k$</td><td class="r">Q1–Q8</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">Diag</td><td>$\forall\varphi(x)\ \exists\delta\ \ \mathsf{Q}\vdash\delta\leftrightarrow\varphi(\ulcorner\delta\urcorner)$</td><td class="r">Rep (대각 함수)</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">HBL1</td><td>$T\vdash\varphi\Rightarrow T\vdash\square\varphi$</td><td class="r">Σ1C</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">HBL2</td><td>$T\vdash\square(\varphi\to\psi)\to(\square\varphi\to\square\psi)$</td><td class="r">D2</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">HBL3</td><td>$T\vdash\square\varphi\to\square\square\varphi$ &nbsp;(형식화된 Σ1C)</td><td class="r">$T\supseteq\mathsf{EA}$</td><td><span class="b i">I</span></td></tr>
-      <tr class="key"><td class="n">G1ᴿ</td><td>L1</td><td class="r">Diag(D5), Bd, Rep</td><td><span class="b i">I</span></td></tr>
-      <tr class="key"><td class="n">G2</td><td>L1</td><td class="r">Diag, HBL1–3</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">Löb</td><td>L1</td><td class="r">Diag, HBL1–3</td><td><span class="b i">I</span></td></tr>
-      <tr><td class="n">Tar</td><td>참 술어 $\mathrm{Tr}(x)$ 는 $\mathcal{L}_A$ 로 정의 불가</td><td class="r">Diag ($\varphi:=\neg\mathrm{Tr}$)</td><td><span class="b i">I</span></td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>진술</th><th>의존</th><th>강도</th></tr></thead><tbody><tr><td class="n">Σ1C</td><td>$\sigma$ 참인 $\Sigma_1$ 문장 $\Rightarrow\mathsf{Q}\vdash\sigma$</td><td class="r">Q1–Q8, $\Delta_0$ 위 귀납 (메타)</td><td><span class="b i">I</span></td></tr><tr><td class="n">Rep</td><td>재귀 관계는 $\mathsf{Q}$ 에서 표현 가능</td><td class="r">Σ1C</td><td><span class="b i">I</span></td></tr><tr><td class="n">Bd</td><td>$\mathsf{Q}\vdash\forall x\,(x\le\bar n\vee\bar n\le x)$, &nbsp;$\mathsf{Q}\vdash\forall x\le\bar n\ \bigvee_{k\le n}x=\bar k$</td><td class="r">Q1–Q8</td><td><span class="b i">I</span></td></tr><tr><td class="n">Diag</td><td>$\forall\varphi(x)\ \exists\delta\ \ \mathsf{Q}\vdash\delta\leftrightarrow\varphi(\ulcorner\delta\urcorner)$</td><td class="r">Rep (대각 함수)</td><td><span class="b i">I</span></td></tr><tr><td class="n">HBL1</td><td>$T\vdash\varphi\Rightarrow T\vdash\square\varphi$</td><td class="r">Σ1C</td><td><span class="b i">I</span></td></tr><tr><td class="n">HBL2</td><td>$T\vdash\square(\varphi\to\psi)\to(\square\varphi\to\square\psi)$</td><td class="r">D2</td><td><span class="b i">I</span></td></tr><tr><td class="n">HBL3</td><td>$T\vdash\square\varphi\to\square\square\varphi$ &nbsp;(형식화된 Σ1C)</td><td class="r">$T\supseteq\mathsf{EA}$</td><td><span class="b i">I</span></td></tr><tr class="key"><td class="n">G1ᴿ</td><td>L1</td><td class="r">Diag(D5), Bd, Rep</td><td><span class="b i">I</span></td></tr><tr class="key"><td class="n">G2</td><td>L1</td><td class="r">Diag, HBL1–3</td><td><span class="b i">I</span></td></tr><tr><td class="n">Löb</td><td>L1</td><td class="r">Diag, HBL1–3</td><td><span class="b i">I</span></td></tr><tr><td class="n">Tar</td><td>참 술어 $\mathrm{Tr}(x)$ 는 $\mathcal{L}_A$ 로 정의 불가</td><td class="r">Diag ($\varphi:=\neg\mathrm{Tr}$)</td><td><span class="b i">I</span></td></tr></tbody></table></div>
 </section>
-
-<!-- ───────── L5 G2 ───────── -->
+<section>
+  <div class="lh"><span class="lid">DAG</span><span class="lname">의존 그래프</span></div>
+  <div class="dag"><svg viewBox="0 0 256 310" width="256" style="width:100%;max-width:256px;min-width:256px" role="img" aria-label="정리 사다리 의존 그래프"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L8,4 L0,8 z"/></marker></defs><path class="ed" d="M58.8,40.0 C58.8,68.5 62.4,68.5 62.4,97.0" marker-end="url(#ah)"/><path class="ed" d="M67.8,126.0 C67.8,154.5 190.0,154.5 190.0,183.0" marker-end="url(#ah)"/><path class="ed" d="M69.6,40.0 C69.6,68.5 126.2,68.5 126.2,97.0" marker-end="url(#ah)"/><path class="ed" d="M191.8,40.0 C191.8,68.5 191.8,68.5 191.8,97.0" marker-end="url(#ah)"/><path class="ed" d="M179.6,212.0 C179.6,240.5 44.7,240.5 44.7,269.0" marker-end="url(#ah)"/><path class="ed" d="M126.2,212.0 C126.2,240.5 38.2,240.5 38.2,269.0" marker-end="url(#ah)"/><path class="ed" d="M64.2,212.0 C64.2,240.5 31.8,240.5 31.8,269.0" marker-end="url(#ah)"/><path class="ed" d="M57.0,126.0 C57.0,197.5 25.3,197.5 25.3,269.0" marker-end="url(#ah)"/><path class="ed" d="M186.5,212.0 C186.5,240.5 97.0,240.5 97.0,269.0" marker-end="url(#ah)"/><path class="ed" d="M193.5,212.0 C193.5,240.5 159.0,240.5 159.0,269.0" marker-end="url(#ah)"/><path class="ed" d="M200.4,212.0 C200.4,240.5 221.0,240.5 221.0,269.0" marker-end="url(#ah)"/><g class="nd"><title>Σ1C: $\sigma$ 참인 $\Sigma_1$ 문장 $\Rightarrow\mathsf{Q}\vdash\sigma$</title><rect x="41.2" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="64.2" y="26.0">Σ1C</text></g><g class="nd"><title>HBL3: $T\vdash\square\varphi\to\square\square\varphi$  (형식화된 Σ1C)</title><rect x="103.2" y="12.0" width="49.6" height="28" rx="6" style="stroke:var(--green)"/><text x="128.0" y="26.0">HBL3</text></g><g class="nd df"><title>D2</title><rect x="168.8" y="12.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="191.8" y="26.0">D2</text></g><g class="nd"><title>Rep: 재귀 관계는 $\mathsf{Q}$ 에서 표현 가능</title><rect x="39.4" y="98.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="62.4" y="112.0">Rep</text></g><g class="nd"><title>HBL1: $T\vdash\varphi\Rightarrow T\vdash\square\varphi$</title><rect x="101.4" y="98.0" width="49.6" height="28" rx="6" style="stroke:var(--green)"/><text x="126.2" y="112.0">HBL1</text></g><g class="nd"><title>HBL2: $T\vdash\square(\varphi\to\psi)\to(\square\varphi\to\square\psi)$</title><rect x="167.0" y="98.0" width="49.6" height="28" rx="6" style="stroke:var(--green)"/><text x="191.8" y="112.0">HBL2</text></g><g class="nd"><title>Bd: $\mathsf{Q}\vdash\forall x\,(x\le\bar n\vee\bar n\le x)$,  $\mathsf{Q}\vdash\forall x\le\bar n\ \bigvee_{k\le n}x=\bar k$</title><rect x="41.2" y="184.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="64.2" y="198.0">Bd</text></g><g class="nd df"><title>D5</title><rect x="103.2" y="184.0" width="46.0" height="28" rx="6" style="stroke:var(--faint)"/><text x="126.2" y="198.0">D5</text></g><g class="nd"><title>Diag: $\forall\varphi(x)\ \exists\delta\ \ \mathsf{Q}\vdash\delta\leftrightarrow\varphi(\ulcorner\delta\urcorner)$</title><rect x="165.2" y="184.0" width="49.6" height="28" rx="6" style="stroke:var(--green)"/><text x="190.0" y="198.0">Diag</text></g><g class="nd key"><title>G1ᴿ: L1</title><rect x="12.0" y="270.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="35.0" y="284.0">G1ᴿ</text></g><g class="nd key"><title>G2: L1</title><rect x="74.0" y="270.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="97.0" y="284.0">G2</text></g><g class="nd"><title>Löb: L1</title><rect x="136.0" y="270.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="159.0" y="284.0">Löb</text></g><g class="nd"><title>Tar: 참 술어 $\mathrm{Tr}(x)$ 는 $\mathcal{L}_A$ 로 정의 불가</title><rect x="198.0" y="270.0" width="46.0" height="28" rx="6" style="stroke:var(--green)"/><text x="221.0" y="284.0">Tar</text></g></svg></div><div class="dag-legend"><span><i style="border-color:var(--green)"></i>I</span><span><i style="border-color:var(--gold)"></i>C</span><span><i style="border-color:var(--red)"></i>AC · ✗</span><span><i style="border-color:var(--cool)"></i>Ext</span><span><i style="border-color:var(--cool);border-style:dashed"></i>공리</span><span><i style="border-color:var(--faint)"></i>정의</span><span>굵은 테두리 = 핵심 정리 · 화살표 = 의존 → 사용</span></div>
+</section>
 <section>
   <div class="lh"><span class="lid">L5</span><span class="lname">유도 · G2 (양상 표기)</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead>
-    <tbody>
-      <tr><td class="n">[1]</td><td>$T\vdash G\leftrightarrow\neg\square G$</td><td class="r">Diag ($\varphi:=\neg\mathrm{Prov}_T$)</td></tr>
-      <tr><td class="n">[2]</td><td>$T\vdash\square G\to\square\square G$</td><td class="r">HBL3</td></tr>
-      <tr><td class="n">[3]</td><td>$T\vdash\square G\to\square\neg\square G$</td><td class="r">[1] → HBL1, HBL2</td></tr>
-      <tr><td class="n">[4]</td><td>$T\vdash\square G\to\square\bot$</td><td class="r">[2],[3] ; HBL1($\vdash a\to\neg a\to\bot$), HBL2 ×2</td></tr>
-      <tr><td class="n">[5]</td><td>$T\vdash\neg\square\bot\to\neg\square G$</td><td class="r">[4] 대우 (I)</td></tr>
-      <tr><td class="n">[6]</td><td>$T\vdash\mathrm{Con}_T\to G$</td><td class="r">[5],[1]</td></tr>
-      <tr><td class="n">[7]</td><td>$T\vdash\mathrm{Con}_T\ \Rightarrow\ T\vdash G\ \Rightarrow\ T\vdash\square G$</td><td class="r">Hyp ; [6], HBL1</td></tr>
-      <tr><td class="n">[8]</td><td>$T\vdash\neg\square G$</td><td class="r">[7] 의 $T\vdash G$, [1]</td></tr>
-      <tr class="key"><td class="n">[9]</td><td>$T\vdash\bot$ &nbsp;⟹ &nbsp;$\mathrm{Con}(T)\Rightarrow T\nvdash\mathrm{Con}_T$</td><td class="r">[7],[8] &nbsp;∎</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead><tbody><tr><td class="n">[1]</td><td>$T\vdash G\leftrightarrow\neg\square G$</td><td class="r">Diag ($\varphi:=\neg\mathrm{Prov}_T$)</td></tr><tr><td class="n">[2]</td><td>$T\vdash\square G\to\square\square G$</td><td class="r">HBL3</td></tr><tr><td class="n">[3]</td><td>$T\vdash\square G\to\square\neg\square G$</td><td class="r">[1] → HBL1, HBL2</td></tr><tr><td class="n">[4]</td><td>$T\vdash\square G\to\square\bot$</td><td class="r">[2],[3] ; HBL1($\vdash a\to\neg a\to\bot$), HBL2 ×2</td></tr><tr><td class="n">[5]</td><td>$T\vdash\neg\square\bot\to\neg\square G$</td><td class="r">[4] 대우 (I)</td></tr><tr><td class="n">[6]</td><td>$T\vdash\mathrm{Con}_T\to G$</td><td class="r">[5],[1]</td></tr><tr><td class="n">[7]</td><td>$T\vdash\mathrm{Con}_T\ \Rightarrow\ T\vdash G\ \Rightarrow\ T\vdash\square G$</td><td class="r">Hyp ; [6], HBL1</td></tr><tr><td class="n">[8]</td><td>$T\vdash\neg\square G$</td><td class="r">[7] 의 $T\vdash G$, [1]</td></tr><tr class="key"><td class="n">[9]</td><td>$T\vdash\bot$ &nbsp;⟹ &nbsp;$\mathrm{Con}(T)\Rightarrow T\nvdash\mathrm{Con}_T$</td><td class="r">[7],[8] &nbsp;∎</td></tr></tbody></table></div>
   <p class="note">[5]의 대우($A\to B\ \vdash\ \neg B\to\neg A$)와 [9]의 메타 추론은 직관주의적으로 타당하다. [9]는 "$\mathrm{Con}_T$ 의 증명"을 "$\bot$ 의 증명"으로 바꾸는 계산 절차다.</p>
 </section>
-
-<!-- ───────── L5 G1R ───────── -->
 <section>
   <div class="lh"><span class="lid">L5</span><span class="lname">유도 · G1ᴿ (로서)</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead>
-    <tbody>
-      <tr><td class="n">[1]</td><td>$\mathsf{Q}\vdash\rho\leftrightarrow\neg\mathrm{Prov}^R_T(\ulcorner\rho\urcorner)$</td><td class="r">Diag (D5)</td></tr>
-      <tr><td class="n">[2]</td><td>$p$ 가 $\rho$ 의 증명이라 하자 ⇒ $\mathsf{Q}\vdash\mathrm{Prf}(\bar p,\ulcorner\rho\urcorner)$</td><td class="r">Hyp ; Rep</td></tr>
-      <tr><td class="n">[3]</td><td>$\mathrm{Con}$ ⇒ $\forall k\le p\ \ \mathsf{Q}\vdash\neg\mathrm{Prf}(\bar k,\ulcorner\neg\rho\urcorner)$</td><td class="r">Rep ; 유한 개 $\Delta_0$ 사례</td></tr>
-      <tr><td class="n">[4]</td><td>$T\vdash\mathrm{Prov}^R(\ulcorner\rho\urcorner)$ ⇒ $T\vdash\neg\rho$ ⇒ $T\vdash\bot$</td><td class="r">[2],[3], Bd, [1]</td></tr>
-      <tr><td class="n">[5]</td><td>$q$ 가 $\neg\rho$ 의 증명이라 하자 ⇒ $T\vdash\mathrm{Prov}^R(\ulcorner\rho\urcorner)$</td><td class="r">Hyp ; [1]</td></tr>
-      <tr><td class="n">[6]</td><td>$x\ge\bar q$: $z:=\bar q$ 가 $\mathrm{Prf}(z,\ulcorner\neg\rho\urcorner)$ 증인 ⇒ D5 의 둘째 연언 거짓</td><td class="r">Bd, Rep</td></tr>
-      <tr><td class="n">[7]</td><td>$x\le\bar q$: $\mathrm{Con}$ ⇒ $\bigwedge_{k\le q}\neg\mathrm{Prf}(\bar k,\ulcorner\rho\urcorner)$</td><td class="r">Bd, Rep</td></tr>
-      <tr class="key"><td class="n">[8]</td><td>$T\vdash\neg\mathrm{Prov}^R(\ulcorner\rho\urcorner)$, &nbsp;$T\vdash\rho$ ⇒ $T\vdash\bot$ &nbsp;∎</td><td class="r">[5]–[7], [1]</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>판단</th><th>규칙 ; 의존</th></tr></thead><tbody><tr><td class="n">[1]</td><td>$\mathsf{Q}\vdash\rho\leftrightarrow\neg\mathrm{Prov}^R_T(\ulcorner\rho\urcorner)$</td><td class="r">Diag (D5)</td></tr><tr><td class="n">[2]</td><td>$p$ 가 $\rho$ 의 증명이라 하자 ⇒ $\mathsf{Q}\vdash\mathrm{Prf}(\bar p,\ulcorner\rho\urcorner)$</td><td class="r">Hyp ; Rep</td></tr><tr><td class="n">[3]</td><td>$\mathrm{Con}$ ⇒ $\forall k\le p\ \ \mathsf{Q}\vdash\neg\mathrm{Prf}(\bar k,\ulcorner\neg\rho\urcorner)$</td><td class="r">Rep ; 유한 개 $\Delta_0$ 사례</td></tr><tr><td class="n">[4]</td><td>$T\vdash\mathrm{Prov}^R(\ulcorner\rho\urcorner)$ ⇒ $T\vdash\neg\rho$ ⇒ $T\vdash\bot$</td><td class="r">[2],[3], Bd, [1]</td></tr><tr><td class="n">[5]</td><td>$q$ 가 $\neg\rho$ 의 증명이라 하자 ⇒ $T\vdash\mathrm{Prov}^R(\ulcorner\rho\urcorner)$</td><td class="r">Hyp ; [1]</td></tr><tr><td class="n">[6]</td><td>$x\ge\bar q$: $z:=\bar q$ 가 $\mathrm{Prf}(z,\ulcorner\neg\rho\urcorner)$ 증인 ⇒ D5 의 둘째 연언 거짓</td><td class="r">Bd, Rep</td></tr><tr><td class="n">[7]</td><td>$x\le\bar q$: $\mathrm{Con}$ ⇒ $\bigwedge_{k\le q}\neg\mathrm{Prf}(\bar k,\ulcorner\rho\urcorner)$</td><td class="r">Bd, Rep</td></tr><tr class="key"><td class="n">[8]</td><td>$T\vdash\neg\mathrm{Prov}^R(\ulcorner\rho\urcorner)$, &nbsp;$T\vdash\rho$ ⇒ $T\vdash\bot$ &nbsp;∎</td><td class="r">[5]–[7], [1]</td></tr></tbody></table></div>
   <p class="note">로서의 요령: "먼저 반증이 나오지 않는 증명"으로 바꾸면 ω-무모순성 대신 단순 무모순성만으로 [7]의 경우 분리가 닫힌다. 모든 경우 분리가 Bd로 유한해서 배지는 I.</p>
 </section>
-
-<!-- ───────── G: 일반화 ───────── -->
 <section>
   <div class="lh m"><span class="lid">G</span><span class="lname">일반화 계열</span></div>
-  <div class="tw"><table>
-    <thead><tr><th>id</th><th>형태</th><th>가정</th><th>출처</th></tr></thead>
-    <tbody>
-      <tr><td class="n">G·Q</td><td>$T\rhd\mathsf{R}$ 이고 무모순 ⇒ $T$ 결정 불가(본질적 결정 불가)</td><td class="r">$\mathsf{R}$: Q보다 약한 무한 공리 목록</td><td class="r">Tarski–Mostowski–Robinson 1953</td></tr>
-      <tr><td class="n">G·Tur</td><td>$\{\varphi: T\vdash\varphi\}$ 는 재귀 아님 &nbsp;($\Leftarrow$ 정지 문제)</td><td class="r">$T\supseteq\mathsf{Q}$ 무모순</td><td class="r">Church · Turing 1936</td></tr>
-      <tr><td class="n">G·Tar</td><td>$\neg\exists\mathrm{Tr}\ \forall\varphi\ (\mathrm{Tr}(\ulcorner\varphi\urcorner)\leftrightarrow\varphi)$</td><td class="r">대각 가능</td><td class="r">Tarski 1936</td></tr>
-      <tr><td class="n">G·Löb</td><td>$\square(\square p\to p)\to\square p$; &nbsp;$p:=\bot$ 이면 G2</td><td class="r">HBL1–3</td><td class="r">Löb 1955</td></tr>
-      <tr><td class="n">G·GL</td><td>$T$ 의 증명 가능성 논리 $=\mathsf{GL}$ (산술적 완전성)</td><td class="r">$T\supseteq\mathsf{I\Sigma_1}$, $\Sigma_1$-건전</td><td class="r">Solovay 1976</td></tr>
-      <tr><td class="n">G·Ch</td><td>$\exists c_T\ \forall x\ \ T\nvdash K(x)\gt c_T$</td><td class="r">$T$ r.e. 건전</td><td class="r">Chaitin 1974</td></tr>
-      <tr class="key"><td class="n">G·Law</td><td>$A\to Y^A$ 가 점-전사 ⇒ 모든 $f:Y\to Y$ 는 고정점을 가짐</td><td class="r">데카르트 닫힌 범주</td><td class="r">Lawvere 1969</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><thead><tr><th>id</th><th>형태</th><th>가정</th><th>출처</th></tr></thead><tbody><tr><td class="n">G·Q</td><td>$T\rhd\mathsf{R}$ 이고 무모순 ⇒ $T$ 결정 불가(본질적 결정 불가)</td><td class="r">$\mathsf{R}$: Q보다 약한 무한 공리 목록</td><td class="r">Tarski–Mostowski–Robinson 1953</td></tr><tr><td class="n">G·Tur</td><td>$\{\varphi: T\vdash\varphi\}$ 는 재귀 아님 &nbsp;($\Leftarrow$ 정지 문제)</td><td class="r">$T\supseteq\mathsf{Q}$ 무모순</td><td class="r">Church · Turing 1936</td></tr><tr><td class="n">G·Tar</td><td>$\neg\exists\mathrm{Tr}\ \forall\varphi\ (\mathrm{Tr}(\ulcorner\varphi\urcorner)\leftrightarrow\varphi)$</td><td class="r">대각 가능</td><td class="r">Tarski 1936</td></tr><tr><td class="n">G·Löb</td><td>$\square(\square p\to p)\to\square p$; &nbsp;$p:=\bot$ 이면 G2</td><td class="r">HBL1–3</td><td class="r">Löb 1955</td></tr><tr><td class="n">G·GL</td><td>$T$ 의 증명 가능성 논리 $=\mathsf{GL}$ (산술적 완전성)</td><td class="r">$T\supseteq\mathsf{I\Sigma_1}$, $\Sigma_1$-건전</td><td class="r">Solovay 1976</td></tr><tr><td class="n">G·Ch</td><td>$\exists c_T\ \forall x\ \ T\nvdash K(x)\gt c_T$</td><td class="r">$T$ r.e. 건전</td><td class="r">Chaitin 1974</td></tr><tr class="key"><td class="n">G·Law</td><td>$A\to Y^A$ 가 점-전사 ⇒ 모든 $f:Y\to Y$ 는 고정점을 가짐</td><td class="r">데카르트 닫힌 범주</td><td class="r">Lawvere 1969</td></tr></tbody></table></div>
   <p class="note">G·Law가 가장 일반적인 골격이다. 대우를 취하면 "고정점 없는 $f$ 가 있으면 점-전사 사상은 없다"가 되고, $f=\neg$ 로 두면 칸토어·러셀·타르스키·괴델·튜링이 모두 이 한 줄의 사례가 된다(Yanofsky 2003). Diag는 이 고정점의 산술 판이다.</p>
 </section>
-
-<!-- ───────── L6 ───────── -->
 <section>
   <div class="lh w"><span class="lid">L6</span><span class="lname">경계</span></div>
-  <div class="tw"><table>
-    <tbody>
-      <tr><td class="n">B1</td><td>r.e. 가정이 빠지면 거짓: 참 산술 $\mathrm{Th}(\mathbb{N})$ 은 완전하고 무모순 (재귀 열거 불가)</td></tr>
-      <tr><td class="n">B2</td><td>Q를 해석하지 못하면 거짓: 프레스버거 산술($+$만), 실폐체(Tarski), 단항 1차논리(소크라테스 예시)는 완전하거나 결정 가능</td></tr>
-      <tr><td class="n">B3</td><td>G1은 "참이지만 알 수 없다"가 아니다. $T$ 가 건전하면 $\rho$ 는 참이고, 더 강한 $T+\mathrm{Con}_T$ 가 증명한다</td></tr>
-      <tr><td class="n">B4</td><td>기계 검증: Shankar (Nqthm, G1), O'Connor (Coq, G1), Paulson 2014 (Isabelle, G1·G2)</td></tr>
-    </tbody>
-  </table></div>
+  <div class="tw"><table><tbody><tr><td class="n">B1</td><td>r.e. 가정이 빠지면 거짓: 참 산술 $\mathrm{Th}(\mathbb{N})$ 은 완전하고 무모순 (재귀 열거 불가)</td></tr><tr><td class="n">B2</td><td>Q를 해석하지 못하면 거짓: 프레스버거 산술($+$만), 실폐체(Tarski), 단항 1차논리(소크라테스 예시)는 완전하거나 결정 가능</td></tr><tr><td class="n">B3</td><td>G1은 "참이지만 알 수 없다"가 아니다. $T$ 가 건전하면 $\rho$ 는 참이고, 더 강한 $T+\mathrm{Con}_T$ 가 증명한다</td></tr><tr><td class="n">B4</td><td>기계 검증: Shankar (Nqthm, G1), O'Connor (Coq, G1), Paulson 2014 (Isabelle, G1·G2)</td></tr></tbody></table></div>
 </section>
-
 <section class="refs">
   <div class="lh m"><span class="lid">REF</span><span class="lname">APA</span></div>
   <p>Chaitin, G. J. (1974). Information-theoretic limitations of formal systems. <em>Journal of the ACM, 21</em>(3), 403–424. <a href="https://doi.org/10.1145/321832.321839">https://doi.org/10.1145/321832.321839</a></p>
@@ -257,9 +163,6 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line-g
   <p>Yanofsky, N. S. (2003). A universal approach to self-referential paradoxes, incompleteness and fixed points. <em>Bulletin of Symbolic Logic, 9</em>(3), 362–386. <a href="https://doi.org/10.2178/bsl/1058448677">https://doi.org/10.2178/bsl/1058448677</a></p>
   <p style="text-indent:0;padding-left:0;color:var(--faint)">서지와 DOI는 기억 기반이며 웹 대조는 하지 않았다. M2(EA가 G2까지 증명, ω³)는 표준 결과로 알고 있으나 정확한 출처 쪽수는 확인 못함.</p>
 </section>
-
-<footer>SPN v0.3 · Incompleteness · ← <a href="https://claude.ai/artifact/F2uqniYWr2bTxoRTdA2UYm" style="color:var(--cool)">√2</a> · <a href="https://claude.ai/artifact/S3LeW9Yvy5hG7CtYXAcCkG" style="color:var(--cool)">Gödel</a> · <a href="https://claude.ai/artifact/TK8uHvx77xHeTzPwSHnEcp" style="color:var(--cool)">FLT</a></footer>
-</div>
-
+<footer>SPN v0.3 · Incompleteness · ← <a href="https://claude.ai/artifact/F2uqniYWr2bTxoRTdA2UYm" style="color:var(--cool)">√2</a> · <a href="https://claude.ai/artifact/S3LeW9Yvy5hG7CtYXAcCkG" style="color:var(--cool)">Gödel</a> · <a href="https://claude.ai/artifact/TK8uHvx77xHeTzPwSHnEcp" style="color:var(--cool)">FLT</a></footer></div>
 </body>
 </html>

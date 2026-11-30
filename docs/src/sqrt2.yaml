@@ -1,0 +1,377 @@
+spn: '1.0'
+title: 층위 증명 체계 SPN
+header:
+  tag: SPN v0.2 · Stratified Proof Notation
+  h1: $\sqrt2\notin\mathbb{Q}$ <em>· 층위 증명</em>
+  gloss: M(메타) → L1 판정 → L2 공리 → L3 정의 → L4 보조정리 → L5 유도 → L6 경계. 위층일수록 신뢰 가정, 아래층일수록 기계 검사.
+  legend:
+  - - I
+    - 직관주의
+  - - C
+    - LEM·DNE
+  - - AC
+    - 선택공리
+  - - Ext
+    - T 밖 공리
+  - - ✗
+    - sorry
+sections:
+- blocks:
+  - heading:
+      lid: M
+      name: 메타층
+      kind: m
+  - p:
+      html: 무모순성은 증명 못 한다(Gödel II). 대신 "무엇을 믿으면 충분한가"를 가장 약한 형태로 내린다.
+      class: gloss
+  - table:
+      head:
+      - '#'
+      - 항목
+      - 값
+      - 근거
+      rows:
+      - - M0
+        - 형식 매체
+        - $\square_{\mathsf{Lean}}\,\mathrm{Th}$, &nbsp;axioms $=\{\texttt{propext},\texttt{Quot.sound}\}$, &nbsp;Classical $=\varnothing$
+        - '#print axioms (CI ✓)'
+      - - M1
+        - 산술 위계
+        - $\mathrm{Th}\equiv\forall q\,\forall p{\le}2q.\ \neg(0{\lt}q\wedge p^2{=}2q^2)\ \in\Pi^0_1$
+        - 유계 양화
+      - - M2
+        - 최소 이론
+        - $\mathsf{I\Sigma_1}\vdash\mathrm{Th}$, &nbsp;$|\mathsf{I\Sigma_1}|=\omega^\omega$
+        - L4.3 = Π₁-Ind 1회
+      - key: true
+        cells:
+        - M3.1
+        - 반사
+        - $\mathrm{Con}(\mathsf{I\Sigma_1})\wedge\square_{\mathsf{I\Sigma_1}}\mathrm{Th}\ \Rightarrow\ \mathrm{Th}$
+        - EA ⊢ Con(T) ↔ RFN<sub>Π₁</sub>(T)
+      - - M3.2
+        - 정초
+        - $\mathsf{PRA}+\mathrm{TI}(\omega^\omega)\vdash\mathrm{Con}(\mathsf{I\Sigma_1})$
+        - 서수 분석
+      - - M3.3
+        - 상위 사슬
+        - $\mathsf{PA}\vdash\mathrm{Con}(\mathsf{I\Sigma_1})$, &nbsp;$\mathsf{PRA}+\mathrm{TI}(\varepsilon_0)\vdash\mathrm{Con}(\mathsf{PA})$
+        - Gentzen 1936
+      - - M3.4
+        - 커널
+        - $\mathsf{ZFC}+\{\kappa_n\text{ 도달불가능}\}_{n\lt \omega}\vdash\mathrm{Con}(\mathsf{Lean})$
+        - Carneiro 2019
+      - - M4.1
+        - 벽
+        - $T\nvdash\mathrm{Con}(T)$ &nbsp;($T\in\{\mathsf{I\Sigma_1},\mathsf{PA},\mathsf{ZFC},\mathsf{Lean}\}$) &nbsp;⇐ $\mathsf{GL}\vdash\Diamond\top\to\neg\square\Diamond\top$
+        - Gödel II
+      - - M4.2
+        - 벽
+        - $T\vdash\square\varphi\to\varphi\iff T\vdash\varphi$; &nbsp;$\mathsf{GL}\nvdash\square\varphi\to\varphi$
+        - Löb 1955
+      - - M5
+        - 품질 벡터
+        - $\mathfrak{M}(\mathrm{Th})=\langle\Pi^0_1,\ \mathsf{I\Sigma_1},\ \omega^\omega,\ \mathbf{I},\ \{\texttt{propext},\texttt{Quot.sound}\}\rangle$
+        - 사전식, 낮을수록 좋음
+      cols:
+      - n
+      - ''
+      - ''
+      - r
+  - box:
+      lines:
+      - $$\boxed{\ \mathrm{Th}\ \text{참}\ \Longleftarrow\ \mathsf{PRA}+\mathrm{TI}(\omega^\omega)\ \ (\text{M3.1}\circ\text{M3.2})\ }$$
+      cool: true
+  - note: M3.1은 Π₁ 문장에서만 성립한다. 판정 대상이 Π₂ 이상이면 Con(T) 대신 더 강한 반사 원리가 필요하고, M5의 첫 성분이 그것을 기록한다.
+- blocks:
+  - heading:
+      lid: L0 · L1
+      name: 틀과 판정
+  - box:
+      lines:
+      - $$\textbf{L0}\quad\langle\ \mathcal{L}=\mathsf{IL}^1,\ \ T=\mathsf{I\Sigma_1}\ (\subset\mathsf{HA}\subset\mathsf{PA}),\ \ \square=\mathrm{Prov}_{\mathsf{PA}}\ /\ \mathsf{GL}\ \rangle$$
+      - $$\textbf{L1}\quad \mathrm{Th}:\ \ \square\ \neg\exists q\,\exists p\ \big(0\lt q\ \wedge\ p\cdot p=2\cdot(q\cdot q)\big)\qquad[\,\mathbf{I}\,]$$
+      - $$\phantom{\textbf{L1}}\quad \mathrm{Cor}:\ \ \square_{\mathsf{ZF}}\ \mathrm{Irr}(\sqrt2)\qquad[\,\mathbf{I}+\mathrm{Ext}\,]$$
+- blocks:
+  - heading:
+      lid: L2
+      name: 공리 (사용분만)
+  - table:
+      head:
+      - id
+      - 공리
+      - 강도
+      rows:
+      - - A1
+        - $(\mathbb{N},+,\cdot,0,1,\lt )$ 이산 순서 반환 공리, &nbsp;$2a=2b\to a=b$
+        - '{{I}}'
+      - - A2
+        - $\Pi_1\text{-Ind}:\ \psi(0)\wedge\forall N(\psi(N)\to\psi(N{+}1))\to\forall N\,\psi(N)$, &nbsp;$\psi\in\Pi_1$
+        - '{{I}}'
+      - - A3
+        - $\mathbb{R}$ 완비 순서체 $\Rightarrow\exists!\,x{>}0.\ x^2=2$
+        - '{{Ext}}'
+      cols:
+      - n
+      - ''
+      - ''
+- blocks:
+  - heading:
+      lid: L3
+      name: 정의
+  - table:
+      head:
+      - id
+      - 정의
+      - ''
+      rows:
+      - - D1
+        - $\mathrm{Ev}(n):\equiv n\bmod 2=0$
+        - Δ₀, 결정가능
+      - - D2
+        - $\mathrm{Sol}(q,p):\equiv 0\lt q\wedge p\cdot p=2\cdot(q\cdot q)$
+        - Δ₀ ($p\le2q$)
+      - - D3
+        - $\mathrm{Irr}(x):\equiv\neg\exists p\in\mathbb{Z}\,\exists q{>}0.\ x=p/q$
+        - $T'=\mathsf{ZF}$
+      cols:
+      - n
+      - ''
+      - g
+- blocks:
+  - heading:
+      lid: L4
+      name: 보조정리
+  - ladder:
+      head:
+      - id
+      - 진술
+      - 의존
+      - 강도
+      - Lean
+      extra_cols:
+      - r
+      rows:
+      - id: L4.0
+        stmt: $\forall n.\ n\bmod2=0\ \vee\ n\bmod2=1$
+        deps: A1
+        badge: I
+        extra:
+        - Nat.mod_two_eq_zero_or_one
+      - id: L4.1
+        stmt: $\mathrm{Ev}(n^2)\to\mathrm{Ev}(n)$
+        deps: L4.0, A1
+        badge: I
+        extra:
+        - even_of_sq
+      - id: L4.2
+        stmt: $\mathrm{Sol}(q,p)\to\mathrm{Sol}(\lfloor q/2\rfloor,\lfloor p/2\rfloor)\wedge\lfloor q/2\rfloor\lt q$
+        deps: L4.1, A1
+        badge: I
+        extra:
+        - descent
+      - id: L4.3
+        stmt: $\forall N\,\forall q{\lt}N\,\forall p.\ \neg\mathrm{Sol}(q,p)$
+        deps: L4.2, A2
+        badge: I
+        extra:
+        - no_sol_below
+      - id: L4.4
+        stmt: $\mathrm{Irr}(\sqrt2)\leftrightarrow\neg\exists q\,p.\ \mathrm{Sol}(q,p)$
+        deps: A3, D3
+        badge:
+        - I
+        - Ext
+        extra:
+        - —
+- blocks:
+  - heading:
+      lid: DAG
+      name: 의존 그래프
+  - graph:
+      title: 정리 사다리 의존 그래프
+- blocks:
+  - heading:
+      lid: L5
+      name: 유도 · L4.2 descent
+  - table:
+      head:
+      - '#'
+      - 판단 &nbsp;$\Gamma\vdash\varphi$
+      - 규칙 ; 의존
+      - 항
+      rows:
+      - - '[1]'
+        - $hq:\ 0\lt q$
+        - Hyp
+        - hq
+      - - '[2]'
+        - $hpq:\ p\cdot p=2(q\cdot q)$
+        - Hyp
+        - hpq
+      - - '[3]'
+        - $p\cdot p\bmod 2=0$
+        - Alg ; 2
+        - h3
+      - - '[4]'
+        - $p=2\lfloor p/2\rfloor$
+        - L4.1, Alg ; 3
+        - h4
+      - - '[5]'
+        - $q\cdot q=2(\lfloor p/2\rfloor^2)$
+        - Alg(A1 소거) ; 2, 4
+        - h5
+      - - '[6]'
+        - $q\cdot q\bmod2=0$
+        - Alg ; 5
+        - h6
+      - - '[7]'
+        - $q=2\lfloor q/2\rfloor$
+        - L4.1, Alg ; 6
+        - h7
+      - - '[8]'
+        - $0\lt \lfloor q/2\rfloor\lt q$
+        - Alg ; 1, 7
+        - h8
+      - - '[9]'
+        - $\lfloor p/2\rfloor^2=2\lfloor q/2\rfloor^2$
+        - Alg(A1 소거) ; 5, 7
+        - h9
+      - key: true
+        cells:
+        - ∎
+        - $\mathrm{Sol}(\lfloor q/2\rfloor,\lfloor p/2\rfloor)\wedge\lfloor q/2\rfloor\lt q$
+        - ∧I ; 8, 9
+        - ⟨h8.1, h8.2, h9⟩
+      cols:
+      - n
+      - ''
+      - r
+      - r
+  - heading:
+      lid: L5
+      name: 유도 · L4.3 → Th
+      style: margin-top:28px
+  - table:
+      head:
+      - '#'
+      - 판단
+      - 규칙 ; 의존
+      - 항
+      rows:
+      - - '[1]'
+        - $\forall q{\lt}0\ \forall p.\ \neg\mathrm{Sol}(q,p)$
+        - A1 ($q\lt 0$ ⊥)
+        - zero
+      - - '[2]'
+        - $ih:\ \forall q{\lt}N\,\forall p.\ \neg\mathrm{Sol}(q,p)$
+        - Hyp(Ind)
+        - ih
+      - - '[3]'
+        - $q\lt N{+}1,\ \mathrm{Sol}(q,p)$
+        - Hyp
+        - hN hq hpq
+      - - '[4]'
+        - $\mathrm{Sol}(\lfloor q/2\rfloor,\lfloor p/2\rfloor)$, $\lfloor q/2\rfloor\lt N$
+        - L4.2, Alg ; 3
+        - d, hlt
+      - - '[5]'
+        - $\bot$
+        - →E ; 2, 4
+        - ih …
+      - - '[6]'
+        - $\forall N\,\forall q{\lt}N\,\forall p.\ \neg\mathrm{Sol}(q,p)$
+        - Ind(A2) ; 1, 2–5
+        - no_sol_below
+      - - '[7]'
+        - $h:\ \exists q\,p.\ \mathrm{Sol}(q,p)$
+        - Hyp
+        - h
+      - - '[8]'
+        - $\bot$
+        - ∃E, →E ; 6 ($N{=}q{+}1$), 7
+        - h.elim …
+      - key: true
+        cells:
+        - '[9]'
+        - $\vdash\neg\exists q\,p.\ \mathrm{Sol}(q,p)$ &nbsp;(Th)
+        - ¬I, 7 해제 ; 8
+        - fun h =&gt; …
+      - key: true
+        cells:
+        - '[10]'
+        - $\vdash_{\mathsf{ZF}}\mathrm{Irr}(\sqrt2)$ &nbsp;(Cor)
+        - L4.4 ; 9
+        - —
+      cols:
+      - n
+      - ''
+      - r
+      - r
+  - note: '[9]는 ¬I이다. DNE(귀류법)가 아니므로 배지는 I.'
+- blocks:
+  - heading:
+      lid: L6
+      name: 경계
+      kind: w
+  - table:
+      rows:
+      - - B1
+        - $\square\mathrm{Th}\nRightarrow_T\mathrm{Th}$; 외부 가정은 M3.1–M3.2로 $\mathsf{PRA}+\mathrm{TI}(\omega^\omega)$까지 내림
+      - - B2
+        - 'Ext: Cor만 A3 의존. $\mathbb{R}$ 없이 Th까지가 내용'
+      - - B3
+        - M0의 $\square_{\mathsf{Lean}}\to\square_{\mathsf{I\Sigma_1}}$은 기계 번역이 아니라 수작업 대조
+      - - B3′
+        - <code>omega</code> 사용 시 Classical.choice 유입 → 배지 {{C}} (CI 1차). 제거 후 {{I}} (CI 2차)
+      - - B4
+        - Mathlib <code>irrational_sqrt_two</code>는 $\mathbb{R}$ 구성에 Classical.choice 사용 → 같은 정리라도 배지 {{AC}}. 배지는 수학이 아닌 형식 산출물의 강도
+      cols:
+      - n
+      - ''
+- blocks:
+  - heading:
+      lid: Lean2SPN
+      name: Lean → SPN 변환
+      kind: m
+  - html: |-
+      <pre><span class="c">-- proof-notation/Examples/Sqrt2.lean  (코어 Lean 4.15, Mathlib 없음)</span>
+      <span class="k">theorem</span> Th : ¬ ∃ q p : Nat, 0 &lt; q ∧ p * p = 2 * (q * q) :=
+        fun h =&gt; h.elim fun q hq =&gt; hq.elim fun p hp =&gt;
+          no_sol_below (q + 1) q p (Nat.lt_succ_self q) hp.1 hp.2
+
+      <span class="k">#spn</span> SPN.Sqrt2.Th =&gt; "out/sqrt2.spn.json"</pre>
+  - table:
+      head:
+      - 층
+      - 추출 위치
+      rows:
+      - - M0
+        - <code>collectAxioms</code> + Classical.* 도달 → I / C / AC / ✗
+      - - M1–M5
+        - <code>*.meta.json</code> (수기)
+      - - L1–L4
+        - 대상 · 커널공리/로컬 axiom · 로컬 def · 전이적 로컬 theorem
+      - - L5
+        - '증명항 척추: λ → Hyp, <code>have</code>(letFun) → 스텝, 끝 항 → ∎'
+      cols:
+      - n
+      - ''
+  - note: 'github.com/Milkcastle/Hydrogen-orbitals-visualizer · PR #2 · proof-notation/'
+- class: refs
+  blocks:
+  - heading:
+      lid: REF
+      name: APA
+      kind: m
+  - p: Artemov, S. N. (2001). Explicit provability and constructive semantics. <em>Bulletin of Symbolic Logic, 7</em>(1), 1–36. <a href="https://doi.org/10.2307/2687821">https://doi.org/10.2307/2687821</a>
+  - p: Boolos, G. (1993). <em>The logic of provability</em>. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511625183">https://doi.org/10.1017/CBO9780511625183</a>
+  - p: Carneiro, M. (2019). <em>The type theory of Lean</em> [Master's thesis, Carnegie Mellon University]. <a href="https://github.com/digama0/lean-type-theory">https://github.com/digama0/lean-type-theory</a>
+  - p: Gentzen, G. (1936). Die Widerspruchsfreiheit der reinen Zahlentheorie. <em>Mathematische Annalen, 112</em>, 493–565. <a href="https://doi.org/10.1007/BF01565428">https://doi.org/10.1007/BF01565428</a>
+  - p: Hájek, P., &amp; Pudlák, P. (1993). <em>Metamathematics of first-order arithmetic</em>. Springer. <a href="https://doi.org/10.1007/978-3-662-22156-3">https://doi.org/10.1007/978-3-662-22156-3</a> (IΣ₁, Π₁-반사, PA ⊢ Con(IΣₙ))
+  - p: Löb, M. H. (1955). Solution of a problem of Leon Henkin. <em>Journal of Symbolic Logic, 20</em>(2), 115–118. <a href="https://doi.org/10.2307/2266895">https://doi.org/10.2307/2266895</a>
+  - p: Solovay, R. M. (1976). Provability interpretations of modal logic. <em>Israel Journal of Mathematics, 25</em>, 287–304. <a href="https://doi.org/10.1007/BF02757006">https://doi.org/10.1007/BF02757006</a>
+  - p:
+      html: 서지는 기억 기반, 웹 대조 안 함. M3.2(|IΣ₁|=ω^ω 기반 정초)는 표준 결과로 알고 있으나 정확한 출처 페이지 미확인.
+      style: text-indent:0;padding-left:0;color:var(--faint)
+footer: SPN v0.2 · M0–M5 → L0–L6 · Lean2SPN

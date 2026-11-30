@@ -1,0 +1,373 @@
+spn: '1.0'
+title: 불완전성 정리 SPN
+header:
+  tag: SPN v0.3 · Generalized Incompleteness
+  h1: $\mathrm{Con}(T)\Rightarrow T\nvdash\rho,\ T\nvdash\neg\rho,\ T\nvdash\mathrm{Con}_T$ <em>· 층위 증명</em>
+  gloss: '괴델 제1·2 불완전성 정리를 가장 약한 가정(로서: 무모순성만, 바탕 이론은 로빈슨 Q)으로 세우고, 그 위의 일반화 계열(타르스키·로브·튜링·차이틴·로비어)을 한 표로 묶는다. 이 정리는 다른 모든 SPN 페이지 M4 벽의 출처이므로, 여기서는 정리가 자기 자신의 메타층에도 적용된다.'
+  legend:
+  - - I
+    - 직관주의
+  - - C
+    - LEM·DNE
+  - - AC
+    - 선택공리
+  - - Ext
+    - 블랙박스 인용
+sections:
+- blocks:
+  - heading:
+      lid: M
+      name: 메타층
+      kind: m
+  - table:
+      head:
+      - '#'
+      - 항목
+      - 값
+      - 근거
+      rows:
+      - - M0
+        - 메타이론
+        - '유한주의 산술. 증명은 구성적: $T\vdash\rho$ 또는 $T\vdash\neg\rho$ 의 증명에서 $\bot$ 의 증명을 계산해 낸다'
+        - Gödel 1931 · Rosser 1936
+      - - M1
+        - 산술 위계
+        - '고정된 $T$: $\mathrm{Con}_T\to\neg\mathrm{Prov}_T(\ulcorner\rho\urcorner)\wedge\neg\mathrm{Prov}_T(\ulcorner\neg\rho\urcorner)$ 는 $\Pi_1\to\Pi_1$, 즉 $\mathcal{B}(\Sigma_1)$. &nbsp;모든 r.e. 지표 $e$ 에 대해 균일하게: $\Pi_2$'
+        - σ/π 규칙
+      - key: true
+        cells:
+        - M2
+        - 최소 이론
+        - $\mathsf{EA}=\mathsf{I\Delta_0}+\exp$ 가 형식화된 G1·G2 를 증명. &nbsp;$|\mathsf{EA}|=\omega^3$
+        - Hájek–Pudlák 1993 <span class="mono">불확실</span>
+      - - M3
+        - 신뢰 사슬
+        - 균일판은 $\Pi_2$ → $\mathsf{EA}$ 의 1-무모순성($\Sigma_1$-건전성)으로 참이 보장. &nbsp;$\mathsf{EA}\subset\mathsf{PRA}$ 이므로 힐베르트식 유한주의 안에서 닫힌다
+        - $\mathrm{RFN}_{\Pi_2}$
+      - key: true
+        cells:
+        - M4.1
+        - 자기 적용
+        - $\mathsf{EA}\nvdash\mathrm{Con}(\mathsf{EA})$. &nbsp;이 페이지의 M3 도 이 정리의 벽 아래 있다
+        - G2 자신
+      - - M4.2
+        - 양상 형태
+        - $\mathsf{GL}\vdash\Diamond\top\to\neg\square\Diamond\top$ (G2), &nbsp;$\mathsf{GL}\vdash\square(\square p\to p)\to\square p$ (Löb)
+        - Solovay 1976
+      - - M4.3
+        - 내포성
+        - G2는 $\mathrm{Prov}_T$ 가 D1–D3 를 만족하는 "표준" 표현일 때만. 비표준 $\mathrm{Prov}^*$ 로는 $T\vdash\mathrm{Con}^*_T$ 가능
+        - Feferman 1960
+      - key: true
+        cells:
+        - M5
+        - 품질 벡터
+        - $\mathfrak{M}=\langle\Pi_2,\ \mathsf{EA},\ \omega^3,\ \mathbf{I},\ \varnothing\rangle$
+        - —
+      cols:
+      - n
+      - ''
+      - ''
+      - r
+  - box:
+      lines:
+      - $$\boxed{\ \text{G1·G2 참}\ \Longleftarrow\ \mathsf{EA}\ \text{가 }\Sigma_1\text{-건전}\ \ \ (\text{그러나 }\mathsf{EA}\nvdash\mathrm{Con}(\mathsf{EA}))\ }$$
+      cool: true
+- blocks:
+  - heading:
+      lid: L0 · L1
+      name: 틀과 판정
+  - box:
+      lines:
+      - $$\textbf{L0}\quad\langle\ \mathcal{L}_A=\{0,S,+,\cdot,\le\},\ \ T\ \text{r.e.},\ T\rhd\mathsf{Q},\ \ \square=\mathrm{Prov}_T\ (\mathsf{GL})\ \rangle$$
+      - $$\textbf{L1}\quad \mathrm{G1^R}:\ \ \mathrm{Con}(T)\ \Rightarrow\ \exists\rho\ \ T\nvdash\rho\ \wedge\ T\nvdash\neg\rho\qquad[\,\mathbf{I}\,]$$
+      - $$\phantom{\textbf{L1}}\quad \mathrm{G2}:\ \ T\supseteq\mathsf{EA},\ \mathrm{Con}(T)\ \Rightarrow\ T\nvdash\mathrm{Con}_T\qquad[\,\mathbf{I}\,]$$
+      - $$\phantom{\textbf{L1}}\quad \mathrm{Löb}:\ \ T\vdash\square\varphi\to\varphi\ \Rightarrow\ T\vdash\varphi\qquad[\,\mathbf{I}\,]$$
+- blocks:
+  - heading:
+      lid: L2
+      name: 공리 (로빈슨 Q)
+  - table:
+      head:
+      - id
+      - 공리
+      - 강도
+      rows:
+      - - Q1
+        - $Sx\neq0$
+        - '{{I}}'
+      - - Q2
+        - $Sx=Sy\to x=y$
+        - '{{I}}'
+      - - Q3
+        - $x\neq0\to\exists y\ x=Sy$
+        - '{{I}}'
+      - - Q4–5
+        - $x+0=x,\ \ x+Sy=S(x+y)$
+        - '{{I}}'
+      - - Q6–7
+        - $x\cdot0=0,\ \ x\cdot Sy=x\cdot y+x$
+        - '{{I}}'
+      - - Q8
+        - $x\le y\leftrightarrow\exists z\ z+x=y$
+        - '{{I}}'
+      cols:
+      - n
+      - ''
+      - ''
+  - note: 귀납 공리가 없다. G1에는 이것으로 충분하지만, G2의 D3에는 귀납이 필요해서 바탕이 $\mathsf{EA}$ 로 올라간다.
+- blocks:
+  - heading:
+      lid: L3
+      name: 정의
+  - table:
+      rows:
+      - - D1
+        - '$\ulcorner\varphi\urcorner\in\mathbb{N}$: 괴델 수, &nbsp;$\bar n=S^n0$: 수사'
+        - 산술화
+      - - D2
+        - '$\mathrm{Prf}_T(x,y)$: "$x$ 는 $y$ 의 $T$-증명", $\Delta_0(\exp)$'
+        - r.e. 이므로 표현 가능
+      - - D3
+        - $\mathrm{Prov}_T(y):\equiv\exists x\,\mathrm{Prf}_T(x,y)$ &nbsp;($\Sigma_1$), &nbsp;$\square\varphi:\equiv\mathrm{Prov}_T(\ulcorner\varphi\urcorner)$
+        - ''
+      - - D4
+        - $\mathrm{Con}_T:\equiv\neg\square\bot$ &nbsp;($\Pi_1$)
+        - ''
+      - - D5
+        - $\mathrm{Prov}^R_T(y):\equiv\exists x\,\big(\mathrm{Prf}_T(x,y)\wedge\forall z\le x\ \neg\mathrm{Prf}_T(z,\dot\neg y)\big)$
+        - 로서 증명 가능성
+      cols:
+      - n
+      - ''
+      - g
+- blocks:
+  - heading:
+      lid: L4
+      name: 정리 사다리
+  - ladder:
+      rows:
+      - id: Σ1C
+        stmt: $\sigma$ 참인 $\Sigma_1$ 문장 $\Rightarrow\mathsf{Q}\vdash\sigma$
+        deps: Q1–Q8, $\Delta_0$ 위 귀납 (메타)
+        badge: I
+      - id: Rep
+        stmt: 재귀 관계는 $\mathsf{Q}$ 에서 표현 가능
+        deps: Σ1C
+        badge: I
+      - id: Bd
+        stmt: $\mathsf{Q}\vdash\forall x\,(x\le\bar n\vee\bar n\le x)$, &nbsp;$\mathsf{Q}\vdash\forall x\le\bar n\ \bigvee_{k\le n}x=\bar k$
+        deps: Q1–Q8
+        badge: I
+      - id: Diag
+        stmt: $\forall\varphi(x)\ \exists\delta\ \ \mathsf{Q}\vdash\delta\leftrightarrow\varphi(\ulcorner\delta\urcorner)$
+        deps: Rep (대각 함수)
+        badge: I
+      - id: HBL1
+        stmt: $T\vdash\varphi\Rightarrow T\vdash\square\varphi$
+        deps: Σ1C
+        badge: I
+      - id: HBL2
+        stmt: $T\vdash\square(\varphi\to\psi)\to(\square\varphi\to\square\psi)$
+        deps: D2
+        badge: I
+      - id: HBL3
+        stmt: $T\vdash\square\varphi\to\square\square\varphi$ &nbsp;(형식화된 Σ1C)
+        deps: $T\supseteq\mathsf{EA}$
+        badge: I
+      - id: G1ᴿ
+        stmt: L1
+        deps: Diag(D5), Bd, Rep
+        badge: I
+        key: true
+      - id: G2
+        stmt: L1
+        deps: Diag, HBL1–3
+        badge: I
+        key: true
+      - id: Löb
+        stmt: L1
+        deps: Diag, HBL1–3
+        badge: I
+      - id: Tar
+        stmt: 참 술어 $\mathrm{Tr}(x)$ 는 $\mathcal{L}_A$ 로 정의 불가
+        deps: Diag ($\varphi:=\neg\mathrm{Tr}$)
+        badge: I
+- blocks:
+  - heading:
+      lid: DAG
+      name: 의존 그래프
+  - graph:
+      title: 정리 사다리 의존 그래프
+- blocks:
+  - heading:
+      lid: L5
+      name: 유도 · G2 (양상 표기)
+  - table:
+      head:
+      - '#'
+      - 판단
+      - 규칙 ; 의존
+      rows:
+      - - '[1]'
+        - $T\vdash G\leftrightarrow\neg\square G$
+        - Diag ($\varphi:=\neg\mathrm{Prov}_T$)
+      - - '[2]'
+        - $T\vdash\square G\to\square\square G$
+        - HBL3
+      - - '[3]'
+        - $T\vdash\square G\to\square\neg\square G$
+        - '[1] → HBL1, HBL2'
+      - - '[4]'
+        - $T\vdash\square G\to\square\bot$
+        - '[2],[3] ; HBL1($\vdash a\to\neg a\to\bot$), HBL2 ×2'
+      - - '[5]'
+        - $T\vdash\neg\square\bot\to\neg\square G$
+        - '[4] 대우 (I)'
+      - - '[6]'
+        - $T\vdash\mathrm{Con}_T\to G$
+        - '[5],[1]'
+      - - '[7]'
+        - $T\vdash\mathrm{Con}_T\ \Rightarrow\ T\vdash G\ \Rightarrow\ T\vdash\square G$
+        - Hyp ; [6], HBL1
+      - - '[8]'
+        - $T\vdash\neg\square G$
+        - '[7] 의 $T\vdash G$, [1]'
+      - key: true
+        cells:
+        - '[9]'
+        - $T\vdash\bot$ &nbsp;⟹ &nbsp;$\mathrm{Con}(T)\Rightarrow T\nvdash\mathrm{Con}_T$
+        - '[7],[8] &nbsp;∎'
+      cols:
+      - n
+      - ''
+      - r
+  - note: '[5]의 대우($A\to B\ \vdash\ \neg B\to\neg A$)와 [9]의 메타 추론은 직관주의적으로 타당하다. [9]는 "$\mathrm{Con}_T$ 의 증명"을 "$\bot$ 의 증명"으로 바꾸는 계산 절차다.'
+- blocks:
+  - heading:
+      lid: L5
+      name: 유도 · G1ᴿ (로서)
+  - table:
+      head:
+      - '#'
+      - 판단
+      - 규칙 ; 의존
+      rows:
+      - - '[1]'
+        - $\mathsf{Q}\vdash\rho\leftrightarrow\neg\mathrm{Prov}^R_T(\ulcorner\rho\urcorner)$
+        - Diag (D5)
+      - - '[2]'
+        - $p$ 가 $\rho$ 의 증명이라 하자 ⇒ $\mathsf{Q}\vdash\mathrm{Prf}(\bar p,\ulcorner\rho\urcorner)$
+        - Hyp ; Rep
+      - - '[3]'
+        - $\mathrm{Con}$ ⇒ $\forall k\le p\ \ \mathsf{Q}\vdash\neg\mathrm{Prf}(\bar k,\ulcorner\neg\rho\urcorner)$
+        - Rep ; 유한 개 $\Delta_0$ 사례
+      - - '[4]'
+        - $T\vdash\mathrm{Prov}^R(\ulcorner\rho\urcorner)$ ⇒ $T\vdash\neg\rho$ ⇒ $T\vdash\bot$
+        - '[2],[3], Bd, [1]'
+      - - '[5]'
+        - $q$ 가 $\neg\rho$ 의 증명이라 하자 ⇒ $T\vdash\mathrm{Prov}^R(\ulcorner\rho\urcorner)$
+        - Hyp ; [1]
+      - - '[6]'
+        - '$x\ge\bar q$: $z:=\bar q$ 가 $\mathrm{Prf}(z,\ulcorner\neg\rho\urcorner)$ 증인 ⇒ D5 의 둘째 연언 거짓'
+        - Bd, Rep
+      - - '[7]'
+        - '$x\le\bar q$: $\mathrm{Con}$ ⇒ $\bigwedge_{k\le q}\neg\mathrm{Prf}(\bar k,\ulcorner\rho\urcorner)$'
+        - Bd, Rep
+      - key: true
+        cells:
+        - '[8]'
+        - $T\vdash\neg\mathrm{Prov}^R(\ulcorner\rho\urcorner)$, &nbsp;$T\vdash\rho$ ⇒ $T\vdash\bot$ &nbsp;∎
+        - '[5]–[7], [1]'
+      cols:
+      - n
+      - ''
+      - r
+  - note: '로서의 요령: "먼저 반증이 나오지 않는 증명"으로 바꾸면 ω-무모순성 대신 단순 무모순성만으로 [7]의 경우 분리가 닫힌다. 모든 경우 분리가 Bd로 유한해서 배지는 I.'
+- blocks:
+  - heading:
+      lid: G
+      name: 일반화 계열
+      kind: m
+  - table:
+      head:
+      - id
+      - 형태
+      - 가정
+      - 출처
+      rows:
+      - - G·Q
+        - $T\rhd\mathsf{R}$ 이고 무모순 ⇒ $T$ 결정 불가(본질적 결정 불가)
+        - '$\mathsf{R}$: Q보다 약한 무한 공리 목록'
+        - Tarski–Mostowski–Robinson 1953
+      - - G·Tur
+        - '$\{\varphi: T\vdash\varphi\}$ 는 재귀 아님 &nbsp;($\Leftarrow$ 정지 문제)'
+        - $T\supseteq\mathsf{Q}$ 무모순
+        - Church · Turing 1936
+      - - G·Tar
+        - $\neg\exists\mathrm{Tr}\ \forall\varphi\ (\mathrm{Tr}(\ulcorner\varphi\urcorner)\leftrightarrow\varphi)$
+        - 대각 가능
+        - Tarski 1936
+      - - G·Löb
+        - $\square(\square p\to p)\to\square p$; &nbsp;$p:=\bot$ 이면 G2
+        - HBL1–3
+        - Löb 1955
+      - - G·GL
+        - $T$ 의 증명 가능성 논리 $=\mathsf{GL}$ (산술적 완전성)
+        - $T\supseteq\mathsf{I\Sigma_1}$, $\Sigma_1$-건전
+        - Solovay 1976
+      - - G·Ch
+        - $\exists c_T\ \forall x\ \ T\nvdash K(x)\gt c_T$
+        - $T$ r.e. 건전
+        - Chaitin 1974
+      - key: true
+        cells:
+        - G·Law
+        - $A\to Y^A$ 가 점-전사 ⇒ 모든 $f:Y\to Y$ 는 고정점을 가짐
+        - 데카르트 닫힌 범주
+        - Lawvere 1969
+      cols:
+      - n
+      - ''
+      - r
+      - r
+  - note: G·Law가 가장 일반적인 골격이다. 대우를 취하면 "고정점 없는 $f$ 가 있으면 점-전사 사상은 없다"가 되고, $f=\neg$ 로 두면 칸토어·러셀·타르스키·괴델·튜링이 모두 이 한 줄의 사례가 된다(Yanofsky 2003). Diag는 이 고정점의 산술 판이다.
+- blocks:
+  - heading:
+      lid: L6
+      name: 경계
+      kind: w
+  - table:
+      rows:
+      - - B1
+        - 'r.e. 가정이 빠지면 거짓: 참 산술 $\mathrm{Th}(\mathbb{N})$ 은 완전하고 무모순 (재귀 열거 불가)'
+      - - B2
+        - 'Q를 해석하지 못하면 거짓: 프레스버거 산술($+$만), 실폐체(Tarski), 단항 1차논리(소크라테스 예시)는 완전하거나 결정 가능'
+      - - B3
+        - G1은 "참이지만 알 수 없다"가 아니다. $T$ 가 건전하면 $\rho$ 는 참이고, 더 강한 $T+\mathrm{Con}_T$ 가 증명한다
+      - - B4
+        - '기계 검증: Shankar (Nqthm, G1), O''Connor (Coq, G1), Paulson 2014 (Isabelle, G1·G2)'
+      cols:
+      - n
+      - ''
+- class: refs
+  blocks:
+  - heading:
+      lid: REF
+      name: APA
+      kind: m
+  - p: Chaitin, G. J. (1974). Information-theoretic limitations of formal systems. <em>Journal of the ACM, 21</em>(3), 403–424. <a href="https://doi.org/10.1145/321832.321839">https://doi.org/10.1145/321832.321839</a>
+  - p: Feferman, S. (1960). Arithmetization of metamathematics in a general setting. <em>Fundamenta Mathematicae, 49</em>, 35–92. <a href="https://doi.org/10.4064/fm-49-1-35-92">https://doi.org/10.4064/fm-49-1-35-92</a>
+  - p: Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. <em>Monatshefte für Mathematik und Physik, 38</em>, 173–198. <a href="https://doi.org/10.1007/BF01700692">https://doi.org/10.1007/BF01700692</a>
+  - p: Hájek, P., &amp; Pudlák, P. (1993). <em>Metamathematics of first-order arithmetic</em>. Springer.
+  - p: Lawvere, F. W. (1969). Diagonal arguments and cartesian closed categories. In <em>Category theory, homology theory and their applications II</em> (LNM 92, pp. 134–145). Springer. <a href="https://doi.org/10.1007/BFb0080769">https://doi.org/10.1007/BFb0080769</a>
+  - p: Löb, M. H. (1955). Solution of a problem of Leon Henkin. <em>Journal of Symbolic Logic, 20</em>(2), 115–118. <a href="https://doi.org/10.2307/2266895">https://doi.org/10.2307/2266895</a>
+  - p: Paulson, L. C. (2014). A machine-assisted proof of Gödel's incompleteness theorems for the theory of hereditarily finite sets. <em>Review of Symbolic Logic, 7</em>(3), 484–498. <a href="https://doi.org/10.1017/S1755020314000112">https://doi.org/10.1017/S1755020314000112</a>
+  - p: Rosser, J. B. (1936). Extensions of some theorems of Gödel and Church. <em>Journal of Symbolic Logic, 1</em>(3), 87–91. <a href="https://doi.org/10.2307/2269028">https://doi.org/10.2307/2269028</a>
+  - p: Solovay, R. M. (1976). Provability interpretations of modal logic. <em>Israel Journal of Mathematics, 25</em>, 287–304. <a href="https://doi.org/10.1007/BF02757006">https://doi.org/10.1007/BF02757006</a>
+  - p: Tarski, A., Mostowski, A., &amp; Robinson, R. M. (1953). <em>Undecidable theories</em>. North-Holland.
+  - p: Yanofsky, N. S. (2003). A universal approach to self-referential paradoxes, incompleteness and fixed points. <em>Bulletin of Symbolic Logic, 9</em>(3), 362–386. <a href="https://doi.org/10.2178/bsl/1058448677">https://doi.org/10.2178/bsl/1058448677</a>
+  - p:
+      html: 서지와 DOI는 기억 기반이며 웹 대조는 하지 않았다. M2(EA가 G2까지 증명, ω³)는 표준 결과로 알고 있으나 정확한 출처 쪽수는 확인 못함.
+      style: text-indent:0;padding-left:0;color:var(--faint)
+footer: SPN v0.3 · Incompleteness · ← <a href="https://claude.ai/artifact/F2uqniYWr2bTxoRTdA2UYm" style="color:var(--cool)">√2</a> · <a href="https://claude.ai/artifact/S3LeW9Yvy5hG7CtYXAcCkG" style="color:var(--cool)">Gödel</a> · <a href="https://claude.ai/artifact/TK8uHvx77xHeTzPwSHnEcp" style="color:var(--cool)">FLT</a>

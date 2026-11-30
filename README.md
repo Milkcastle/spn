@@ -3,6 +3,7 @@
 모든 증명을 메타층(M0–M5)과 대상층(L0–L6)으로 요약하는 표기 체계와, Lean 4 증명에서 그 층을 자동으로 뽑는 **Lean2SPN**.
 
 - 설명서: 프로젝트 Claude Doc "SPN 층위 증명 체계 설명서"
+- 원문 형식: [`docs/FORMAT.md`](docs/FORMAT.md) — 모든 페이지는 `docs/src/*.yaml` 에서 `render/spn_doc.py` 로 생성 (의존 그래프 포함)
 - 예시 페이지: `docs/sqrt2.html` (√2 ∉ ℚ, Π₁ · IΣ₁ · I), `docs/godel.html` (괴델–스콧 / Anderson 존재론적 논증)
 
 이 저장소는 `Milkcastle/Hydrogen-orbitals-visualizer` 의 `proof-notation/` 에서 커밋 이력을 보존해 분리했다.

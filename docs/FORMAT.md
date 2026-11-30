@@ -1,0 +1,54 @@
+# SPN/1.0 원문 형식
+
+모든 SPN 페이지는 YAML 원문 하나에서 코드로 만들어진다. 손으로 쓴 증명(`docs/src/*.yaml`)과
+Lean2SPN 자동 출력(`render/spn_render.py --yaml`)이 같은 스키마·같은 렌더러(`render/spn_doc.py`)를 쓴다.
+
+```
+docs/src/X.yaml ──spn_doc.py──▶ docs/X.html          (손으로 쓴 증명)
+Lean ─#spn─▶ X.spn.json ──spn_render.py──▶ SPN/1.0 ──spn_doc.py──▶ X.spn.html
+```
+
+## 최상위
+
+| 키 | 뜻 |
+|---|---|
+| `spn` | `"1.0"` |
+| `title` | 브라우저 제목 |
+| `header` | `tag`, `h1`, `gloss`(문자열 또는 목록), `legend`(`[[배지, 설명], …]`, 생략 시 기본) |
+| `sections` | 섹션 목록. 각 섹션은 `blocks` 와 선택적 `class`(`refs`) |
+| `footer` | 꼬리말 |
+
+## 블록
+
+| 블록 | 필드 | 출력 |
+|---|---|---|
+| `heading` | `lid`, `name`, `kind`(`m` 메타·청, `w` 경계·적, 생략 금), `style` | 층 머리표 |
+| `table` | `head`, `cols`(열마다 셀 클래스 `n`·`r`·`g`·`m`·`lib`), `rows` | 표. 행은 셀 목록 또는 `{key: true, cells: […]}`. 셀은 문자열 또는 `{c: 클래스, v: 값}` |
+| `ladder` | `rows: [{id, stmt, deps, badge, key, extra}]`, (`head`, `extra_cols`) | 정리 사다리 표 (id·진술·의존·강도) — **의존 그래프의 원천** |
+| `graph` | `title` | 문서의 모든 `ladder` 로 그린 의존 그래프(SVG) |
+| `box` | `lines`, `cool` | 판정 상자 (보통 `$$…$$`) |
+| `note` | 문자열 | 작은 기울임 주석 |
+| `p` | 문자열 또는 `{html, style, class}` | 문단 (참고문헌) |
+| `html` | 문자열 | 원문 그대로 (Lean 코드 블록 등) |
+
+인라인: `{{I}}` `{{C}}` `{{AC}}` `{{Ext}}` `{{✗}}` 는 배지. `$…$`·`$$…$$` 는 MathJax. 그 밖의 인라인 HTML 허용.
+MathJax 안에서는 `<` 대신 `\lt` 를 쓴다 (브라우저가 `<q` 를 태그로 읽는다).
+
+## 의존 그래프 규칙 (코드로 결정, 사람 손 없음)
+
+1. 노드: 모든 `ladder` 행의 `id`. `deps` 칸에 L2(공리)·L3(정의) 표 첫 칸의 id 가 보이면 그것도 노드.
+2. 간선: `deps` 칸을 `, ; ( ) ⟹ ⇒ →` 와 공백으로 자른 토큰 중 문서에 정의된 id → 그 행.
+3. 층: 최장 경로(원천 = 0층), 원천은 가장 이른 사용처 바로 위 층으로 내림.
+4. 순서: 무게중심법 6회 왕복. 간선 끝점은 노드 폭에 고르게 분산.
+5. 색: 테두리 = 배지(I 녹 · C 금 · AC/✗ 적 · Ext 청), 공리 = 청 점선, 정의 = 회색, `key` = 굵은 테두리.
+
+## 명령
+
+```
+python3 render/spn_doc.py --build docs/src docs                 # 원문 → 페이지 전부
+python3 render/spn_doc.py docs/src/godel.yaml -o /tmp/g.html    # 하나
+python3 render/html2spn.py OLD.html -o docs/src/new.yaml        # 옛 HTML 페이지 이전
+python3 render/spn_render.py out/x.spn.json --yaml out/x.yaml -o out/x.html
+```
+
+CI 는 `docs/*.html` 이 `docs/src/*.yaml` 의 렌더 결과와 같은지 검사한다. 페이지를 고칠 때는 YAML 을 고치고 다시 빌드한다.

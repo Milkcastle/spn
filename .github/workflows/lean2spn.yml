@@ -23,10 +23,12 @@ jobs:
         run: |
           lake env lean Examples/Sqrt2.lean
           lake env lean Examples/Classes.lean > /dev/null
-      - name: Test lean2tex
+      - name: Python deps
+        run: python3 -m pip install --quiet pyyaml
+      - name: Test renderer (lean2tex, SPN/1.0, docs in sync)
         run: python3 -m unittest discover -s render -p 'test_*.py'
       - name: Render HTML
-        run: python3 render/spn_render.py out/sqrt2.spn.json --meta Examples/Sqrt2.meta.json -o out/sqrt2.spn.html
+        run: python3 render/spn_render.py out/sqrt2.spn.json --meta Examples/Sqrt2.meta.json --yaml out/sqrt2.spn.yaml -o out/sqrt2.spn.html
       - name: Dump full SPN JSON
         run: for f in out/*.spn.json; do echo "== $f"; cat "$f"; echo; done
       - name: Show meta layer
