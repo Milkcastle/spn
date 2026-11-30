@@ -47,13 +47,13 @@ end Lv
 
 def isNat (e : Expr) : Bool := e.consumeMData.isConstOf ``Nat
 
-/-- ℕ 으로 Δ₀ 부호화되는 타입: ℕ, ℤ, ℚ, Bool, 그리고 이들의 List·곱·Σ. 이 위의 양화는 ℕ 양화와 같은 층. -/
 /-- 구문상 명제 꼴 (비교·등식·부정). 부분형의 증명 성분 판별용. -/
 def isPropLike (e : Expr) : Bool :=
   let e := e.consumeMData
   e.isAppOf ``Eq || e.isAppOf ``Ne || e.isAppOf ``LT.lt || e.isAppOf ``LE.le || e.isAppOf ``Not ||
   e.isAppOf ``Dvd.dvd
 
+/-- ℕ 으로 Δ₀ 부호화되는 타입: ℕ, ℤ, ℚ, Bool, 그리고 이들의 List·곱·Σ. 이 위의 양화는 ℕ 양화와 같은 층. -/
 partial def isCodable (e : Expr) (param : Bool := false) : Bool :=
   let e := e.consumeMData
   (param && e.isFVar) || isNat e || e.isConstOf ``Int || e.isConstOf ``Bool || e.isConstOf `Rat ||
