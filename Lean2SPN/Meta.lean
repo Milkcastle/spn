@@ -10,7 +10,9 @@ Lean2SPN.Meta: SPN 메타층(M1–M5) 자동 판정.
 
 판정의 한계 (출력 JSON 의 "caveats" 에도 기록)
   · 정의(def)의 본문으로는 내려가지 않는다: 정의 등식은 공리로 취급.
-  · ℕ 이외 타입(List, Int …)의 귀납과 WellFounded 재귀는 수준을 매기지 않고 따로 센다.
+  · ℤ·ℚ·List·곱 은 ℕ 으로 부호화해 같은 층으로 본다. ℕ 밖 귀납자(List.rec, Nat.le.rec …)와
+    부호화 가능 타입 위 WellFounded.fix 는 동기를 분류해 같은 층(ℕ 밖은 최소 Σ₁)으로 센다.
+  · † 매개 구조(모노이드 등) 위 등식, ‡ 매개 술어(도식)는 조건부 수준으로 표시한다.
   · 유계 양화는 `∀ x, x < t → …` / `∃ x, x < t ∧ …` (≤ 포함) 와
     암묵적 유계 `∃ k, a + k = t` 만 인식한다. 그 밖의 의미상 유계는 놓친다(수준 과대평가 방향).
   · 동기 속 함수 매개변수(f : ℕ → ℕ)는 원자로 본다 (상대화된 판정).
@@ -45,6 +47,20 @@ end Lv
 
 def isNat (e : Expr) : Bool := e.consumeMData.isConstOf ``Nat
 
+/-- ℕ 으로 Δ₀ 부호화되는 타입: ℕ, ℤ, ℚ, Bool, 그리고 이들의 List·곱·Σ. 이 위의 양화는 ℕ 양화와 같은 층. -/
+partial def isCodable (e : Expr) : Bool :=
+  let e := e.consumeMData
+  isNat e || e.isConstOf ``Int || e.isConstOf ``Bool || e.isConstOf `Rat ||
+  (e.isAppOfArity ``List 1 && isCodable e.appArg!) ||
+  (e.isAppOfArity ``Prod 2 && isCodable e.appFn!.appArg! && isCodable e.appArg!) ||
+  ((e.isAppOfArity ``PSigma 2 || e.isAppOfArity ``Sigma 2) && isCodable e.appFn!.appArg! &&
+    (match e.appArg!.consumeMData with
+     | .lam _ _ b _ => !b.hasLooseBVars && isCodable b
+     | _ => false))
+
+/-- 원자 술어의 운반 타입: 부호화 가능하거나, 매개 타입 변수(†: 모노이드·환 등 일반 구조). -/
+def isCarrier (t : Expr) : Bool := isCodable t || t.consumeMData.isFVar
+
 /-- `x < t` 또는 `x ≤ t` (t 에 x 없음) 인가. -/
 def isBoundOn (x : Expr) (e : Expr) : Bool :=
   let e := e.consumeMData
@@ -71,9 +87,11 @@ def isImplicitBound (x body : Expr) : Bool :=
 def isNatAtom (e : Expr) : Bool :=
   let e := e.consumeMData
   e.isConstOf ``True || e.isConstOf ``False ||
-  ((e.isAppOfArity ``Eq 3 || e.isAppOfArity ``Ne 3) && isNat e.getAppArgs[0]!) ||
-  ((e.isAppOfArity ``LT.lt 4 || e.isAppOfArity ``LE.le 4 ||
-    e.isAppOfArity ``GT.gt 4 || e.isAppOfArity ``GE.ge 4) && isNat e.getAppArgs[0]!)
+  ((e.isAppOfArity ``Eq 3 || e.isAppOfArity ``Ne 3) && isCarrier e.getAppArgs[0]!) ||
+  ((e.isAppOfArity ``LT.lt 4 || e.isAppOfArity ``LE.le 4 || e.isAppOfArity ``Dvd.dvd 4 ||
+    e.isAppOfArity ``GT.gt 4 || e.isAppOfArity ``GE.ge 4) && isCarrier e.getAppArgs[0]!) ||
+  -- ‡ 도식: 바깥 매개 술어 P 의 적용 `P a b` (수준은 대입되는 P 에 따름)
+  e.getAppFn.isFVar
 
 /-- 산술 위계 판정. `none` = 비산술(ℕ 밖의 대상, 고차 양화 등). -/
 partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
@@ -91,7 +109,7 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
     return some ((a.imp b).join (b.imp a))
   if e.isAppOfArity ``Exists 2 then
     let args := e.getAppArgs
-    unless isNat args[0]! do return none
+    unless isCodable args[0]! do return none
     match args[1]!.consumeMData with
     | .lam n ty b bi =>
       return ← withLocalDecl n bi ty fun x => do
@@ -106,7 +124,7 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
   match e with
   | .forallE n ty b bi =>
     if b.hasLooseBVars then
-      unless isNat ty do return none
+      unless isCodable ty do return none
       withLocalDecl n bi ty fun x => do
         let body := b.instantiate1 x
         let some a ← classify body | return none
@@ -217,15 +235,37 @@ structure IndUse where
   isLocal : Bool
   deriving ToJson
 
-/-- 동기 `fun n … => body` 를 분류. body 가 Prop 이 아니면(데이터 재귀) `none`. -/
-def classifyMotive (m : Expr) : MetaM (Option (String × Option Nat × String)) := do
+/-- 논리 연결사 아래의 원자들 (명제 자리). -/
+partial def propAtoms (e : Expr) (acc : Array Expr := #[]) : Array Expr :=
+  let e := e.consumeMData
+  if e.isAppOfArity ``Not 1 then propAtoms e.appArg! acc
+  else if e.isAppOfArity ``And 2 || e.isAppOfArity ``Or 2 || e.isAppOfArity ``Iff 2 then
+    propAtoms e.appArg! (propAtoms e.appFn!.appArg! acc)
+  else if e.isAppOfArity ``Exists 2 then
+    match e.appArg!.consumeMData with
+    | .lam _ _ b _ => propAtoms b acc
+    | _ => acc.push e
+  else match e with
+    | .forallE _ t b _ => propAtoms b (if b.hasLooseBVars then acc else propAtoms t acc)
+    | _ => acc.push e
+
+/-- 동기 `fun n … => body` 를 분류. body 가 Prop 이 아니면(데이터 재귀) `none`.
+    표시: † = 매개 구조 위 등식, ‡ = 매개 술어(도식). `bump` = ℕ 밖 귀납자 → 최소 1. -/
+def classifyMotive (m : Expr) (bump : Bool := false) : MetaM (Option (String × Option Nat × String)) := do
   let m := m.consumeMData
   unless m.isLambda do return some ("unknown", none, toString (← ppExpr m))
   lambdaTelescope m fun _ body => do
     unless ← isProp body do return none
     let s := toString (← ppExpr m)
+    let ats := propAtoms body
+    let param := ats.any fun a => a.getAppNumArgs ≥ 3 && a.getAppArgs[0]!.consumeMData.isFVar &&
+      (a.isAppOf ``Eq || a.isAppOf ``Ne || a.isAppOf ``LE.le || a.isAppOf ``LT.lt || a.isAppOf ``Dvd.dvd)
+    let schema := ats.any (·.getAppFn.isFVar)
+    let mark := (if param then "†" else "") ++ (if schema then "‡" else "")
     match ← classify body with
-    | some lv => return some (lv.label, some lv.level, s)
+    | some lv =>
+      let l := if bump then max 1 lv.level else lv.level
+      return some (lv.label ++ mark, some l, s)
     | none => return some ("non-arithmetic", none, s)
 
 structure Scan where
@@ -239,13 +279,17 @@ structure Scan where
 
 abbrev ScanM := StateRefT Scan MetaM
 
-def recordInd (decl : Name) (loc : Bool) (app : Expr) : ScanM Unit := do
-  let some (cl, lvl, s) ← classifyMotive app.getAppArgs[0]! | return
+def recordInd (decl : Name) (loc : Bool) (app : Expr) (mi : Nat := 0) (bump : Bool := false) :
+    ScanM Bool := do
+  let some m := app.getAppArgs[mi]? | return false
+  let some (cl, lvl, s) ← classifyMotive m bump | return false
+  if lvl.isNone && bump then return false
   let st ← get
   let u : IndUse := { decl := decl.toString, elim := app.getAppFn.constName!.toString,
                       motive := s, cls := cl, level := lvl, isLocal := loc }
   unless st.uses.any (fun v => v.decl == u.decl && v.motive == s) do
     set { st with uses := st.uses.push u }
+  return true
 
 /-- 재귀적 귀납 타입의 `T.rec` 인가 (And/Eq/Exists 같은 비재귀 타입 제외). -/
 def isOtherRec (env : Environment) (n : Name) : Bool :=
@@ -260,12 +304,18 @@ partial def scanExpr (decl : Name) (loc : Bool) (e : Expr) : ScanM Unit := do
   | .app .. =>
     let env ← getEnv
     let fn := e.getAppFn
-    if e.getAppNumArgs ≥ 1 && isNatElim env e then recordInd decl loc e
+    if e.getAppNumArgs ≥ 1 && isNatElim env e then discard <| recordInd decl loc e
     if let .const n _ := fn then
       if n == ``WellFounded.fix || n == ``WellFounded.fixF then
-        modify fun st => { st with wf := st.wf.insert decl }
-      else if isOtherRec env n then
-        modify fun st => { st with otherRec := st.otherRec.insert n }
+        -- ℕ(부호화 가능 타입) 위 정초 재귀 = 강한 귀납 ≡ 같은 층의 보통 귀납 (IΣₙ ⊢ 강한 Σₙ-귀납)
+        let ok ← if e.getAppNumArgs ≥ 2 && isCodable e.getAppArgs[0]! then
+            recordInd decl loc e 1 else pure false
+        unless ok do modify fun st => { st with wf := st.wf.insert decl }
+      else if isOtherRec env n || (lastStr n == "brecOn" && isOtherRec env (n.getPrefix ++ `rec)) then
+        -- ℕ 밖 귀납자: 부호화 가능한 유한 대상의 귀납 → 같은 층 (최소 Σ₁)
+        let some (.recInfo r) := env.find? (n.getPrefix ++ `rec) | pure ()
+        let ok ← recordInd decl loc e r.numParams (bump := true)
+        unless ok do modify fun st => { st with otherRec := st.otherRec.insert n }
     unless fn.isConst do scanExpr decl loc fn
     for a in e.getAppArgs do scanExpr decl loc a
   | .lam n t b bi =>
@@ -285,6 +335,8 @@ def primOps : List Name :=
 /-- 산술과 무관한 일반 정리(정초 재귀의 일반론)와 기본 연산의 정의 등식은 훑지 않는다. -/
 def exempt (c : Name) : Bool :=
   c.getPrefix == `WellFounded || c.getPrefix == `Acc ||
+  -- omega 결정 절차 내부 (Presburger 증명서 검사기의 보조 정리)
+  (`Lean.Omega).isPrefixOf c ||
   (primOps.contains c.getPrefix && (lastStr c).startsWith "eq_")
 
 /-- 대상에서 도달하는 정리들을 훑는다. 정의 본문으로는 내려가지 않는다. -/
@@ -368,6 +420,11 @@ def buildMeta (target : Name) (locals : Array Name) (badge : String) (axs : Arra
       [s!"비산술 동기 {unk.size}건 (예: {(unk.toList.take 2).map (·.decl)}) → 수준 미상"]) ++
     (if st.wf.isEmpty then [] else [s!"WellFounded 재귀 {st.wf.size}건: {names st.wf}"]) ++
     (if st.otherRec.isEmpty then [] else [s!"ℕ 밖 귀납자: {names st.otherRec}"]) ++
+    (let k := (uses.filter (·.cls.contains '†')).size
+     if k == 0 then [] else [s!"† 매개 구조 위 등식 {k}건: 모노이드·환 등 일반 구조의 정리. 이 증명에서 쓰이는 ℕ/ℤ 에 대입했을 때의 수준"]) ++
+    (let k := (uses.filter (·.cls.contains '‡')).size
+     if k == 0 then [] else [s!"‡ 도식 {k}건: 매개 술어 P 는 원자로 셈 → 실제 수준 = 대입되는 P 의 수준 (조건부)"]) ++
+    ["ℤ·ℚ·List·곱 위 양화와 ℕ 밖 귀납은 ℕ 부호화로 같은 층에 둠 (ℕ 밖 귀납은 최소 Σ₁); omega 내부 정리는 공리 취급"] ++
     (if cls.isNone then ["진술이 산술 위계 밖 → M3 는 커널 무모순으로 후퇴"] else [])
   let Tshow := if sound then T else T ++ " (미상 항목 있음)"
   return Json.mkObj [
