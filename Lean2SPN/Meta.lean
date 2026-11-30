@@ -11,7 +11,8 @@ Lean2SPN.Meta: SPN 메타층(M1–M5) 자동 판정.
 판정의 한계 (출력 JSON 의 "caveats" 에도 기록)
   · 정의(def)의 본문으로는 내려가지 않는다: 정의 등식은 공리로 취급.
   · ℕ 이외 타입(List, Int …)의 귀납과 WellFounded 재귀는 수준을 매기지 않고 따로 센다.
-  · 유계 양화는 `∀ x, x < t → …` / `∃ x, x < t ∧ …` (≤ 포함) 꼴만 인식한다.
+  · 유계 양화는 `∀ x, x < t → …` / `∃ x, x < t ∧ …` (≤ 포함) 와
+    암묵적 유계 `∃ k, a + k = t` 만 인식한다. 그 밖의 의미상 유계는 놓친다(수준 과대평가 방향).
   · 동기 속 함수 매개변수(f : ℕ → ℕ)는 원자로 본다 (상대화된 판정).
 -/
 import Lean
@@ -53,6 +54,20 @@ def isBoundOn (x : Expr) (e : Expr) : Bool :=
     a == x && !t.containsFVar x.fvarId!
   else false
 
+/-- `a + x` 또는 `x + a` (a 에 x 없음). -/
+def isAddOf (x e : Expr) : Bool :=
+  let e := e.consumeMData
+  e.isAppOfArity ``HAdd.hAdd 6 && isNat e.getAppArgs[0]! &&
+  (let a := e.getAppArgs[4]!; let b := e.getAppArgs[5]!
+   (b == x && !a.containsFVar x.fvarId!) || (a == x && !b.containsFVar x.fvarId!))
+
+/-- 암묵적 유계: `a + x = t` (t 에 x 없음) 이면 x ≤ t. `∃ k, n + k = m` 꼴(≤ 의 정의). -/
+def isImplicitBound (x body : Expr) : Bool :=
+  let e := body.consumeMData
+  e.isAppOfArity ``Eq 3 && isNat e.getAppArgs[0]! &&
+  (let l := e.getAppArgs[1]!; let r := e.getAppArgs[2]!
+   (isAddOf x l && !r.containsFVar x.fvarId!) || (isAddOf x r && !l.containsFVar x.fvarId!))
+
 def isNatAtom (e : Expr) : Bool :=
   let e := e.consumeMData
   e.isConstOf ``True || e.isConstOf ``False ||
@@ -83,8 +98,9 @@ partial def classify (e : Expr) : MetaM (Option Lv) := do
         let body := b.instantiate1 x
         let some a ← classify body | return none
         -- 유계: ∃ x, x < t ∧ ψ  (ψ 가 Δ₀)
-        let bnd := body.consumeMData.isAppOfArity ``And 2 &&
-                   isBoundOn x body.consumeMData.appFn!.appArg!
+        let bnd := (body.consumeMData.isAppOfArity ``And 2 &&
+                    isBoundOn x body.consumeMData.appFn!.appArg!) ||
+                   isImplicitBound x body
         return some (if bnd && a.isD0 then Lv.atom else a.ex)
     | _ => return none
   match e with
@@ -162,6 +178,7 @@ structure Scan where
   wf       : NameSet := {}     -- WellFounded.fix 를 쓰는 정리
   otherRec : NameSet := {}     -- ℕ 이외의 재귀 귀납자 (List.rec, Int.rec …)
   usesPow  : Bool := false
+  exempted : Nat := 0          -- 공리 취급으로 건너뛴 정리
 
 abbrev ScanM := StateRefT Scan MetaM
 
@@ -204,6 +221,15 @@ partial def scanExpr (decl : Name) (loc : Bool) (e : Expr) : ScanM Unit := do
   | .const n _ => if n == ``Nat.pow then modify fun st => { st with usesPow := true }
   | _ => pure ()
 
+/-- 산술 기본 연산. 이들의 정의 등식(`eq_1` …)은 Q/EA 의 공리로 취급한다. -/
+def primOps : List Name :=
+  [``Nat.add, ``Nat.mul, ``Nat.sub, ``Nat.pow, ``Nat.div, ``Nat.mod, ``Nat.modCore, ``Nat.pred]
+
+/-- 산술과 무관한 일반 정리(정초 재귀의 일반론)와 기본 연산의 정의 등식은 훑지 않는다. -/
+def exempt (c : Name) : Bool :=
+  c.getPrefix == `WellFounded || c.getPrefix == `Acc ||
+  (primOps.contains c.getPrefix && (lastStr c).startsWith "eq_")
+
 /-- 대상에서 도달하는 정리들을 훑는다. 정의 본문으로는 내려가지 않는다. -/
 def scanClosure (roots : Array Name) (isLoc : Name → Bool) (cap : Nat := 20000) : ScanM Unit := do
   let env ← getEnv
@@ -215,6 +241,9 @@ def scanClosure (roots : Array Name) (isLoc : Name → Bool) (cap : Nat := 20000
     if st.seen.contains c || st.thms ≥ cap then continue
     set { st with seen := st.seen.insert c }
     let some (.thmInfo t) := env.find? c | continue
+    if exempt c then
+      modify fun st => { st with exempted := st.exempted + 1 }
+      continue
     modify fun st => { st with thms := st.thms + 1 }
     scanExpr c (isLoc c) t.value
     let seen := (← get).seen
@@ -273,7 +302,7 @@ def buildMeta (target : Name) (locals : Array Name) (badge : String) (axs : Arra
     ", ".intercalate ((s.toList.take k).map toString) ++ (if s.size > k then " …" else "")
   let caveats : List String :=
     [s!"M2 는 이 증명이 쓰는 귀납의 상한 (정리 자체의 최소 이론 ≤ {T})",
-     s!"훑은 정리 {st.thms}개 (라이브러리 포함), ℕ 귀납 {uses.size}건"] ++
+     s!"훑은 정리 {st.thms}개 (라이브러리 포함), ℕ 귀납 {uses.size}건, 공리 취급 {st.exempted}개"] ++
     (if st.thms ≥ cap then [s!"탐색 상한 {cap} 도달 → 결과 불완전"] else []) ++
     (if unk.isEmpty then [] else
       [s!"비산술 동기 {unk.size}건 (예: {(unk.toList.take 2).map (·.decl)}) → 수준 미상"]) ++
@@ -287,7 +316,7 @@ def buildMeta (target : Name) (locals : Array Name) (badge : String) (axs : Arra
     ("ordinal", Json.str ord),
     ("inductions", toJson shown),
     ("scan", Json.mkObj [("theorems", toJson st.thms), ("nat_inductions", toJson uses.size),
-                         ("max_level", toJson n), ("unk", toJson unk.size),
+                         ("max_level", toJson n), ("unknown_level", toJson unk.size), ("exempted", toJson st.exempted),
                          ("wf", toJson st.wf.size), ("other_rec", toJson st.otherRec.size),
                          ("uses_pow", toJson st.usesPow)]),
     ("chain", toJson chain),
