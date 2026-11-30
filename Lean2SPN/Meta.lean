@@ -48,6 +48,12 @@ end Lv
 def isNat (e : Expr) : Bool := e.consumeMData.isConstOf ``Nat
 
 /-- ℕ 으로 Δ₀ 부호화되는 타입: ℕ, ℤ, ℚ, Bool, 그리고 이들의 List·곱·Σ. 이 위의 양화는 ℕ 양화와 같은 층. -/
+/-- 구문상 명제 꼴 (비교·등식·부정). 부분형의 증명 성분 판별용. -/
+def isPropLike (e : Expr) : Bool :=
+  let e := e.consumeMData
+  e.isAppOf ``Eq || e.isAppOf ``Ne || e.isAppOf ``LT.lt || e.isAppOf ``LE.le || e.isAppOf ``Not ||
+  e.isAppOf ``Dvd.dvd
+
 partial def isCodable (e : Expr) (param : Bool := false) : Bool :=
   let e := e.consumeMData
   (param && e.isFVar) || isNat e || e.isConstOf ``Int || e.isConstOf ``Bool || e.isConstOf `Rat ||
@@ -57,7 +63,9 @@ partial def isCodable (e : Expr) (param : Bool := false) : Bool :=
   (e.isAppOfArity ``Prod 2 && isCodable e.appFn!.appArg! param && isCodable e.appArg! param) ||
   ((e.isAppOfArity ``PSigma 2 || e.isAppOfArity ``Sigma 2) && isCodable e.appFn!.appArg! param &&
     (match e.appArg!.consumeMData with
-     | .lam _ _ b _ => !b.hasLooseBVars && isCodable b param
+     | .lam _ _ b _ =>
+       -- 둘째 성분이 명제(부분형 {x // P x})이면 첫 성분만 부호화
+       (!b.hasLooseBVars && isCodable b param) || isPropLike b
      | _ => false))
 
 /-- 원자 술어의 운반 타입: 부호화 가능하거나, 매개 타입 변수(†: 모노이드·환 등 일반 구조). -/
@@ -138,6 +146,9 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
       return ← withLocalDecl n bi ty fun x => do
         let some c ← classify (b.instantiate1 x) | return none
         return some (a.imp c)
+    if b.hasLooseBVars && ty.consumeMData.isProp then
+      -- 명제 변수 ∀ p : Prop (도식, ‡) → 양화 없이 본문의 층
+      return ← withLocalDecl n bi ty fun x => classify (b.instantiate1 x)
     if b.hasLooseBVars then
       unless isCodable ty (param := true) do return none
       withLocalDecl n bi ty fun x => do
