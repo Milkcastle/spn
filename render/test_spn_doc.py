@@ -20,7 +20,7 @@ class Doc(unittest.TestCase):
             doc = spn_doc.load(src)
             again = convert(spn_doc.render(doc))
             self.assertEqual(again["sections"], doc["sections"], src.name)
-            for k in ("modal", "provenance", "revmath"):
+            for k in ("modal", "provenance", "revmath", "logic", "nontrivial"):
                 self.assertEqual(again.get(k), doc.get(k), f"{src.name}: {k}")
 
     def test_layout(self):
@@ -62,6 +62,25 @@ class Doc(unittest.TestCase):
         st = spn_doc.open_state(self._lad(rows))
         self.assertEqual((st["holes"], st["front"], st["cond"], st["bound"]), (["h", "g"], ["h"], ["t"], "C"))
         self.assertIsNone(spn_doc.open_state(self._lad(rows[2:3])))
+
+    def test_paraconsistent(self):
+        rows = [{"id": "g", "stmt": "", "badge": "C", "value": "b"},
+                {"id": "u", "stmt": "", "deps": "g", "badge": "I"},
+                {"id": "k", "stmt": "", "badge": "I", "key": True},
+                {"id": "x", "stmt": "", "deps": "g", "badge": "I", "rules": ["EFQ"]}]
+        doc = {**self._lad(rows), "logic": "LP"}
+        with self.assertRaisesRegex(ValueError, "LP 에서 무효한 추론 폭발"):
+            spn_doc.para_state(doc)
+        doc["logic"] = "LFI"
+        with self.assertRaisesRegex(ValueError, "consistent"):
+            spn_doc.para_state(doc)
+        rows[3]["consistent"] = ["A"]
+        st = spn_doc.para_state(doc)
+        self.assertEqual((st["gluts"], st["touch"], st["clean"], st["gentle"]), (["g"], ["u", "x"], ["k"], ["x"]))
+        doc["logic"] = "K3"
+        with self.assertRaisesRegex(ValueError, "값 'b'"):
+            spn_doc.para_state(doc)
+        self.assertIsNone(spn_doc.para_state(self._lad(rows[1:3])))
 
     def test_modal_lint(self):
         doc = {"header": {"h1": "x"}, "sections": [{"blocks": [{"box": ["$\\square_T p\\to\\Diamond_T p$"]}]}]}

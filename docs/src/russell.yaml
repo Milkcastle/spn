@@ -1,0 +1,170 @@
+spn: '1.0'
+title: 초일관 · 러셀 집합
+header:
+  tag: SPN v0.3 · 초일관 모드
+  h1: $\exists x\,(x\in x\wedge x\notin x)$ <em>· LP 소박한 집합론</em>
+  gloss: 무제한 내포 공리를 LP 위에 두면 러셀 집합이 실제 모순(값 b)이 된다. 그래도 폭발이 막혀 있어 이론은 자명해지지 않는다.
+  legend:
+  - - I
+    - 직관주의
+  - - C
+    - LEM·DNE
+  - - AC
+    - 선택공리
+  - - Ext
+    - T 밖 공리
+  - - ✗
+    - sorry
+provenance: cite
+logic: LP
+nontrivial: "정초 공리는 정리가 아니다 (Restall, 1992, Lemma 4) — 적어도 한 문장이 도출되지 않음"
+revmath:
+  why: "초일관 이론은 고전 역수학의 척도(RCA₀ 위의 하위체계) 밖에 있다"
+  kind: derived
+modal:
+- sym: \square_{\mathsf{NST}}
+  reading: LP 위 소박한 집합론 NST 에서 도출 가능 (지정값 보존)
+  logic: 미상 (LP 의 증명가능성 논리는 GL 이 아님 — 불확실)
+sections:
+- blocks:
+  - heading:
+      lid: M
+      name: 메타층
+      kind: m
+  - p:
+      html: 고전 M3 의 "무모순 ⇒ 참" 사슬은 끊긴다. 이 이론은 모순을 증명하기 때문이다. 대신 묻는 것은 "모순이 어디까지 번지는가"와 "자명하지 않은가"이다.
+      class: gloss
+  - table:
+      head:
+      - '#'
+      - 항목
+      - 값
+      - 근거
+      rows:
+      - - M0
+        - 형식 매체
+        - 손 증명 · LP 1차 논리 + 무제한 내포
+        - Priest 1979; Restall 1992
+      - key: true
+        cells:
+        - M3′
+        - 비자명성
+        - $\mathsf{NST}\nvdash\mathrm{Found}$ &nbsp;⟹ &nbsp;$\mathsf{NST}\neq\mathrm{Sent}$
+        - Restall 1992, Lemma 4
+      - - M4
+        - 벽
+        - LP 의 $\supset$ 는 전건 긍정을 지키지 않는다 → 이론이 약하다
+        - Restall 1992, §3
+      cols:
+      - n
+      - ''
+      - ''
+      - r
+- blocks:
+  - heading:
+      lid: L0 · L1
+      name: 틀과 판정
+  - box:
+      lines:
+      - $$\textbf{L0}\quad\langle\ \mathcal{L}=\mathsf{LP},\ \ T=\mathsf{NST}\ (\text{무제한 내포}),\ \ \text{지정값}=\{t,b\}\ \rangle$$
+      - $$\textbf{L1}\quad \mathrm{Th}:\ \ \square_{\mathsf{NST}}\ \exists x\,(x\in x\wedge x\notin x)\qquad[\,\mathbf{C}\,]$$
+- blocks:
+  - heading:
+      lid: L2
+      name: 공리
+  - table:
+      head:
+      - id
+      - 공리
+      - 강도
+      rows:
+      - - A1
+        - $\exists y\,\forall x\,(x\in y\equiv\varphi(x))$ &nbsp;($\varphi$ 임의, $y$ 비자유)
+        - '{{Ext}}'
+      cols:
+      - n
+      - ''
+      - ''
+- blocks:
+  - heading:
+      lid: L3
+      name: 정의
+  - table:
+      head:
+      - id
+      - 정의
+      - ''
+      rows:
+      - - D1
+        - $r:\ \forall x\,(x\in r\equiv x\notin x)$
+        - A1, $\varphi:=x\notin x$
+      - - D2
+        - $V:\ \forall x\,(x\in V\equiv x=x)$
+        - A1
+      cols:
+      - n
+      - ''
+      - g
+- blocks:
+  - heading:
+      lid: L4
+      name: 사다리
+  - ladder:
+      rows:
+      - id: R1
+        stmt: $r\in r\equiv r\notin r$
+        deps: A1, D1
+        badge: I
+      - id: R2
+        stmt: $r\in r\wedge r\notin r$ &nbsp;<span class="doc">(LP 의 진리표에서 $A\equiv\neg A$ 의 지정값은 b 뿐)</span>
+        deps: R1
+        badge: C
+        rules: [LEM]
+        value: b
+      - id: R3
+        stmt: $\exists x\,\forall y\,(y\in x)$ &nbsp;<span class="doc">(보편 집합 · Restall Lemma 5)</span>
+        deps: A1, D2
+        badge: I
+        key: true
+      - id: Th
+        stmt: $\exists x\,(x\in x\wedge x\notin x)$ &nbsp;<span class="doc">(L1 · Restall Thm 1)</span>
+        deps: R2
+        badge: C
+        value: b
+        key: true
+      - id: R4
+        stmt: $\exists x\,\exists y\,(x\neq y)$ &nbsp;<span class="doc">(Restall Thm 7 · 러셀 집합에서)</span>
+        deps: R2
+        badge: C
+- blocks:
+  - heading:
+      lid: DAG
+      name: 의존 그래프
+  - graph:
+      title: 모순 전파 그래프
+- blocks:
+  - heading:
+      lid: L6
+      kind: w
+      name: 경계 · 막힌 고전 추론
+  - table:
+      head:
+      - 시도
+      - 규칙
+      - LP 반례 (값)
+      rows:
+      - - $r\in r,\ r\notin r\ \vdash\ 0=1$
+        - EFQ
+        - $r\in r=b,\ 0{=}1=f$ — 전제 지정, 결론 비지정
+      - - $r\in r\vee 0{=}1,\ r\notin r\ \vdash\ 0=1$
+        - DS
+        - 같은 값매김
+      - - $r\in r,\ r\in r\supset 0{=}1\ \vdash\ 0=1$
+        - MP
+        - $A\supset B:=\neg A\vee B=b$ 지정, $B=f$
+      cols:
+      - ''
+      - r
+      - g
+  - note: 이 행들을 사다리에 넣고 rules 에 EFQ·DS·MP 를 적으면 린트가 "LP 에서 무효한 추론" 오류로 렌더를 막는다.
+footer: "손 페이지 예시. 문헌 — Priest, G. (1979). The logic of paradox. Journal of Philosophical Logic, 8(1), 219–241. https://doi.org/10.1007/BF00258428 · Restall, G. (1992). A note on naive set theory in LP. Notre Dame Journal of Formal Logic, 33(3), 422–432. https://doi.org/10.1305/ndjfl/1093634406"

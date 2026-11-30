@@ -76,6 +76,10 @@ tr.sub details[open] > summary { color: var(--cool); }
 tr.sub .tw { margin: 2px 0 0; border: 0; }
 sup.src { font-family: var(--f-mono); font-size: 10px; margin-left: 3px; cursor: help; }
 sup.prog { color: var(--cool); font-size: 11px; margin-left: 2px; cursor: help; }
+sup.pv { font-family: var(--f-mono); font-size: 10px; margin-left: 3px; color: var(--cool); cursor: help; }
+sup.pv.glut { color: var(--red); }
+.dag .nd.glut rect { stroke-width: 3.5; stroke: var(--red) !important; stroke-dasharray: 1 0; paint-order: stroke; }
+.dag .nd.touch rect { fill: rgba(194,84,84,.14); }
 sup.src.k { color: var(--green); } sup.src.h { color: var(--gold); } sup.src.e { color: var(--cool); } sup.src.x { color: var(--red); }
 .srcbar { display: inline-flex; width: 140px; height: 8px; border-radius: 4px; overflow: hidden; vertical-align: 0; margin: 0 8px; background: rgba(127,169,196,.15); }
 .srcbar i { display: block; height: 100%; } .srcbar .k { background: var(--green); } .srcbar .h { background: var(--gold); } .srcbar .e { background: var(--cool); } .srcbar .x { background: var(--red); }
@@ -189,6 +193,40 @@ def src_share(doc: dict) -> str | None:
 PROG = '<sup class="prog" title="진행점: 순환이 이 행을 지날 때마다 측도가 엄격히 줄어든다">↻</sup>'
 
 
+VAL_TIP = {"t": "참", "f": "거짓", "b": "둘 다 (모순 · glut)", "n": "둘 다 아님 (gap)"}
+
+
+def pv_mark(r: dict) -> str:
+    """초일관 행 표시: 값 · 쓴 고전 규칙 · 무모순 전제(∘A). data-pv 로 원문 복원."""
+    pv = {k: r[k] for k in ("value", "rules", "consistent") if r.get(k)}
+    if not pv:
+        return ""
+    vis = " ".join(filter(None, [pv.get("value", ""), "·".join(pv.get("rules", [])),
+                                 " ".join(f"∘{c}" for c in pv.get("consistent", []))]))
+    tip = "; ".join(filter(None, [VAL_TIP.get(pv.get("value", ""), ""),
+                                  ", ".join(RULE_NAME.get(x, x) for x in pv.get("rules", []))]))
+    data = html.escape(json.dumps(pv, ensure_ascii=False), quote=True)
+    cls = "pv glut" if pv.get("value") == "b" else "pv"
+    return f'<sup class="{cls}" title="{html.escape(tip)}" data-pv="{data}">{html.escape(vis)}</sup>'
+
+
+def r_para(doc: dict) -> str | None:
+    st = para_state(doc)
+    if not st:
+        return None
+    lg = st["logic"]
+    data = html.escape(json.dumps({k: doc[k] for k in ("logic", "nontrivial") if doc.get(k)}, ensure_ascii=False), quote=True)
+    vals = "{" + ", ".join(f"<b>{v}</b>" if v in lg["des"] else v for v in lg["values"]) + "}"
+    inv = ", ".join(sorted(lg["invalid"])) or "없음"
+    glut = ", ".join(st["gluts"]) or "없음"
+    clean = ", ".join(st["clean"]) or "없음"
+    gentle = f' · 온건한 폭발(∘) {", ".join(st["gentle"])}' if st["gentle"] else ""
+    nt = f' · 비자명성: {doc["nontrivial"]}' if doc.get("nontrivial") else " · 비자명성: <b>미상</b>"
+    return inline(f'<p class="note auto" data-logic="{data}"><b>M9 초일관</b> &nbsp;{lg["name"]} · 값 {vals} (굵게 = 지정값) · '
+                  f'무효 규칙 {inv} (린트 통과){gentle} · 모순(b) {glut} · 모순 접촉 {len(st["touch"])}/{st["n"]} · '
+                  f'모순에서 격리된 핵심 정리 {clean}{nt}. M3의 "Con ⇒ 참"은 쓸 수 없고, "비자명 ⇒ 의미 있음"으로 대체한다.</p>')
+
+
 def r_open(doc: dict) -> str | None:
     st = open_state(doc)
     if not st:
@@ -287,7 +325,7 @@ def r_ladder(doc: dict, b: dict) -> str:
     for r in b["rows"]:
         bd = r.get("badge")
         rows.append({"key": r.get("key", False),
-                     "cells": [r["id"] + src_mark(doc, r) + (PROG if r.get("progress") else ""), r["stmt"], r.get("deps", "—"),
+                     "cells": [r["id"] + src_mark(doc, r) + (PROG if r.get("progress") else "") + pv_mark(r), r["stmt"], r.get("deps", "—"),
                                "".join(badge(x) for x in ([bd] if isinstance(bd, str) else bd or []))]
                               + r.get("extra", [])})
     return r_table({"head": b.get("head", LADDER_HEAD), "cols": ["n", "", "r", ""] + b.get("extra_cols", []),
@@ -337,7 +375,8 @@ def collect_graph(doc: dict) -> tuple[dict, list[tuple[str, str]]]:
                     nodes[plain(r["id"])] = {"kind": "th", "badge": bd[-1] if isinstance(bd, list) else bd, "key": r.get("key", False),
                                              "tip": plain(r["stmt"]), "deps_raw": r.get("deps", ""),
                                              "src": row_src(doc, r), "progress": bool(r.get("progress")),
-                                             "badges": badges_of(r)}
+                                             "badges": badges_of(r), "value": r.get("value"), "rules": r.get("rules", []),
+                                             "consistent": r.get("consistent", [])}
     ids = set(nodes) | set(known)
     edges: list[tuple[str, str]] = []
     for nid, n in list(nodes.items()):
@@ -436,6 +475,62 @@ def open_state(doc: dict) -> dict | None:
             "bound": {v: k for k, v in BADGE_RANK.items()}.get(worst)}
 
 
+# ── 초일관 모드 ───────────────────────────────────────────────
+# 값: t 참 · f 거짓 · b 둘 다(모순 glut) · n 둘 다 아님(gap). 지정값 = 증명이 "참"으로 보존하는 값.
+LOGICS = {
+    "classical": {"name": "고전 논리", "values": "tf", "des": "t", "invalid": set()},
+    "LP":  {"name": "LP (Priest, 1979)", "values": "tbf", "des": "tb", "invalid": {"EFQ", "DS", "MP"}},
+    "FDE": {"name": "FDE (Belnap–Dunn)", "values": "tbnf", "des": "tb", "invalid": {"EFQ", "DS", "MP", "LEM"}},
+    "K3":  {"name": "K3 (Kleene 강)", "values": "tnf", "des": "t", "invalid": {"LEM"}},
+    "LFI": {"name": "LFI (Carnielli–Coniglio–Marcos)", "values": "tbf", "des": "tb", "invalid": {"EFQ", "DS"},
+            "gentle": True},
+}
+RULE_NAME = {"EFQ": "폭발 A, ¬A ⊢ B", "DS": "선언 삼단 A∨B, ¬A ⊢ B", "MP": "전건 긍정 (실질 ⊃)",
+             "LEM": "배중률 ⊢ A∨¬A"}
+
+
+def logic_of(doc: dict) -> dict:
+    lg = doc.get("logic") or "classical"
+    name = lg if isinstance(lg, str) else lg["name"]
+    if name not in LOGICS:
+        raise ValueError(f"logic {name!r}: {' | '.join(LOGICS)} 중 하나")
+    return {"key": name, **LOGICS[name]}
+
+
+def para_state(doc: dict) -> dict | None:
+    """초일관 린트 + 모순 격리. 규칙 린트: 행의 rules 가 논리에서 무효면 오류
+    (LFI 는 consistent: [∘A] 를 단 행의 EFQ·DS 를 허용 — 온건한 폭발). 값 린트: value ∈ 논리의 값.
+    격리: b(glut) 행에 전이적으로 의존하는 정리 = 모순 접촉."""
+    lg = logic_of(doc)
+    nodes, edges = collect_graph(doc)
+    ths = {n: d for n, d in nodes.items() if d["kind"] == "th"}
+    for n, d in ths.items():
+        if d.get("value") and d["value"] not in lg["values"]:
+            raise ValueError(f"{n}: 값 {d['value']!r} 은 {lg['key']} 의 값 {set(lg['values'])} 밖")
+        if d.get("value") and d["value"] not in lg["des"]:
+            raise ValueError(f"{n}: 증명된 행의 값 {d['value']!r} 이 지정값 {set(lg['des'])} 이 아님")
+        bad = [r for r in d.get("rules", []) if r in lg["invalid"]
+               and not (lg.get("gentle") and r in ("EFQ", "DS") and d.get("consistent"))]
+        if bad:
+            raise ValueError(f"{n}: {lg['key']} 에서 무효한 추론 {', '.join(RULE_NAME.get(r, r) for r in bad)}"
+                             + (" — LFI 라면 consistent: [∘A] 로 무모순 전제를 명시" if lg.get("gentle") else ""))
+    if lg["key"] == "classical" and not any(d.get("value") for d in ths.values()):
+        return None
+    gluts = [n for n, d in ths.items() if d.get("value") == "b"]
+    succ: dict[str, list[str]] = {n: [] for n in nodes}
+    for a, b in edges:
+        succ[a].append(b)
+    touch, st = set(), list(gluts)
+    while st:
+        for m in succ[st.pop()]:
+            if m not in touch and m not in gluts:
+                touch.add(m); st.append(m)
+    used = sorted({r for d in ths.values() for r in d.get("rules", [])})
+    gentle = [n for n, d in ths.items() if d.get("consistent")]
+    return {"logic": lg, "gluts": gluts, "touch": sorted(touch), "n": len(ths), "rules": used, "gentle": gentle,
+            "clean": [n for n, d in ths.items() if d["key"] and n not in gluts and n not in touch]}
+
+
 def layout(nodes: dict, edges: list[tuple[str, str]]) -> tuple[dict, dict]:
     """Sugiyama 배치: 최장 경로 층 → 긴 간선에 가상 노드 → 무게중심 정렬.
     가상 노드가 자리를 차지하므로 여러 층을 건너는 간선이 다른 노드를 관통하지 않는다."""
@@ -514,6 +609,7 @@ def r_graph(doc: dict, b: dict) -> str:
         return ""
     edges, back = split_back(nodes, all_edges)
     ost = open_state(doc) or {"holes": [], "front": [], "cond": []}
+    pst = para_state(doc) or {"gluts": [], "touch": []}
     _, lay = layout(nodes, edges)
     rows = lay["rows"]
     H, VG, HG, PAD = 28.0, 58.0, 16.0, 12.0
@@ -578,7 +674,8 @@ def r_graph(doc: dict, b: dict) -> str:
         w = node_w(n)
         cls = "nd" + (" key" if d["key"] else "") + (f' {d["kind"]}' if d["kind"] != "th" else "") + \
             (" open" if n in ost["holes"] else "") + (" front" if n in ost["front"] else "") + \
-            (" cond" if n in ost["cond"] else "") + (" prog" if d.get("progress") else "")
+            (" cond" if n in ost["cond"] else "") + (" prog" if d.get("progress") else "") + \
+            (" glut" if n in pst["gluts"] else "") + (" touch" if n in pst["touch"] else "")
         stroke = BADGE_STROKE.get(d["badge"], "var(--gold)") if d["kind"] == "th" else \
             ("var(--cool)" if d["kind"] == "ax" else "var(--faint)")
         tip = html.escape(f'{n}: {d["tip"]}' if d["tip"] else n)
@@ -597,7 +694,10 @@ def r_graph(doc: dict, b: dict) -> str:
                  '<span><i style="border-color:var(--red);box-shadow:0 0 4px var(--red)"></i>전선 (바로 착수)</span>'
                  '<span><i style="border-color:var(--faint);opacity:.5"></i>조건부</span>' if ost["holes"] else "")
               + ('<span><i style="border-color:var(--cool);border-radius:10px"></i>↻ 진행점 · 점선 호 = 되돌이</span>'
-                 if back else "") +
+                 if back else "")
+              + ('<span><i style="border-color:var(--red);border-style:double;border-width:3px"></i>b 모순</span>'
+                 '<span><i style="border-color:var(--faint);background:rgba(194,84,84,.18)"></i>모순 접촉</span>'
+                 if pst["gluts"] else "") +
               '<span>굵은 테두리 = 핵심 정리 · 화살표 = 의존 → 사용</span></div>')
     return f'<div class="dag">{"".join(out)}</div>{legend}'
 
@@ -649,6 +749,7 @@ def _lid(sec: dict) -> str:
 def render(doc: dict) -> str:
     used = modal_lint(doc)
     cycle_check(doc)
+    para_state(doc)
     secs = doc.get("sections", [])
     l0 = next((i for i, s in enumerate(secs) if "L0" in _lid(s)),
               next((i for i, s in enumerate(secs) if "L1" in _lid(s)), 0))
@@ -663,7 +764,7 @@ def render(doc: dict) -> str:
         if i == m_sec and doc.get("revmath"):
             parts.append(r_revmath(doc))
         if i == m_sec:
-            parts += [x for x in (r_open(doc), r_cycle(doc)) if x]
+            parts += [x for x in (r_open(doc), r_cycle(doc), r_para(doc)) if x]
         if doc.get("modal") and i == l0:
             parts.append(r_modal(doc, used))
         inner = "\n  ".join(parts)

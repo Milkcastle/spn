@@ -39,6 +39,14 @@ jobs:
             --yaml out/sqrt2-compare.yaml -o out/sqrt2-compare.html
       - name: Draft with sorry (incomplete mode)
         run: python3 render/spn_render.py out/draft.spn.json --yaml out/draft.spn.yaml -o out/draft.spn.html
+      - name: Paraconsistent check (LP / K3)
+        run: |
+          for f in sqrt2 sqrt2b draft; do
+            for L in LP K3; do
+              if python3 render/spn_render.py out/$f.spn.json --logic $L -o out/$f.$L.html; then echo "PARA $f $L: OK"; else echo "PARA $f $L: REJECTED"; fi
+            done
+          done
+          python3 -c "import json; [print('EFQ', f, [d['name'] for d in json.load(open(f'out/{f}.spn.json'))['decls'] if d.get('efq')]) for f in ('sqrt2','sqrt2b','draft')]"
       - name: Dump full SPN JSON
         run: for f in out/*.spn.json; do echo "== $f"; cat "$f"; echo; done
       - name: Show meta layer

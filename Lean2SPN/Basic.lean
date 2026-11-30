@@ -46,6 +46,7 @@ structure Decl where
   steps  : Array Step
   hole   : Bool := false  -- 본문이 sorryAx 를 직접 씀 (✗ 의 출처)
   base   : String := ""   -- sorry 를 무시한 강도 (미완성 모드의 하한)
+  efq    : Bool := false  -- 본문이 폭발(⊥ 제거)을 직접 씀 (초일관 모드 린트)
   deriving ToJson
 
 /-- 대상과 같은 모듈(`home`; 현재 파일이면 none)에서 선언된 사용자 상수인가.
@@ -84,6 +85,11 @@ def classicalReach (env : Environment) (root : Name) (cap : Nat := 200000) : Nam
 def choiceLike : List Name :=
   [``Classical.choice, ``Classical.choose, ``Classical.indefiniteDescription,
    ``Classical.epsilon, ``Classical.choose_spec, ``Classical.axiomOfChoice]
+
+/-- 폭발 원리 (ex falso): ⊥ 또는 빈 타입의 제거. -/
+def efqConsts : List Name :=
+  [``False.elim, ``False.rec, ``False.casesOn, ``absurd, ``Not.elim, ``Empty.elim, ``Empty.rec,
+   ``Empty.casesOn, ``PEmpty.elim, ``PEmpty.rec]
 
 def badgeOf (env : Environment) (c : Name) (axs : Array Name) (ignoreSorry := false) : String :=
   if !ignoreSorry && axs.contains ``sorryAx then "✗" else
@@ -206,7 +212,8 @@ def mkDecl (target c : Name) : MetaM Decl := do
   return { name := c.toString, layer, kind, stmt := ← pp ci.type,
            doc := ← findDocString? env c, badge := badgeOf env c axs,
            axioms := axs.map (·.toString), uses, steps,
-           hole := (usedConsts ci).contains ``sorryAx, base := badgeOf env c axs true }
+           hole := (usedConsts ci).contains ``sorryAx, base := badgeOf env c axs true,
+           efq := efqConsts.any ((ci.value?.map (·.getUsedConstants)).getD #[]).contains }
 
 def build (target : Name) : MetaM Json := do
   let env ← getEnv

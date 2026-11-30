@@ -97,6 +97,7 @@ def heading(n: Node) -> dict:
 
 
 _PROG = '<sup class="prog" title="진행점: 순환이 이 행을 지날 때마다 측도가 엄격히 줄어든다">↻</sup>'
+_PV = re.compile(r'<sup class="pv(?: glut)?" title="[^"]*" data-pv="([^"]*)">[^<]*</sup>')
 _SRC = re.compile(r'<sup class="src [khex]" title="[^"]*"(?: data-src="(\w+)")?>.</sup>')
 
 
@@ -155,6 +156,8 @@ def table(n: Node) -> dict:
             idc = cells[0][1]
             prog = _PROG in idc
             idc = idc.replace(_PROG, "")
+            mp = _PV.search(idc)
+            idc = _PV.sub("", idc)
             r = {"id": _SRC.sub("", idc), "stmt": cells[1][1], "deps": cells[2][1],
                  "badge": bds[0] if len(bds) == 1 else bds}
             if len(cells) > 4:
@@ -165,6 +168,8 @@ def table(n: Node) -> dict:
                 r["src"] = ms.group(1)
             if prog:
                 r["progress"] = True
+            if mp:
+                r.update(json.loads(html.unescape(mp.group(1))))
             rows.append(r)
         else:
             lad = {"rows": rows}
@@ -248,6 +253,9 @@ def convert(text: str) -> dict:
     share = find(wrap, lambda k: k.attrs.get("data-default") is not None)
     if share is not None:
         doc["provenance"] = share.attrs["data-default"]
+    lg = find(wrap, lambda k: k.attrs.get("data-logic") is not None)
+    if lg is not None:
+        doc.update(json.loads(lg.attrs["data-logic"]))
     rv = find(wrap, lambda k: k.attrs.get("data-revmath") is not None)
     if rv is not None:
         doc["revmath"] = json.loads(rv.attrs["data-revmath"])

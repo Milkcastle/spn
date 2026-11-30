@@ -60,7 +60,7 @@ def short(n: str) -> str:
     return n.split(".")[-1]
 
 
-def to_doc(spn: dict, meta: dict, use_tex: bool = True) -> dict:
+def to_doc(spn: dict, meta: dict, use_tex: bool = True, logic: str | None = None) -> dict:
     """Lean2SPN JSON → SPN/1.0 원문(dict). 손으로 쓴 페이지와 같은 블록 구조를 쓴다."""
     r = R(use_tex)
     decls, m = spn["decls"], spn["meta"]
@@ -117,7 +117,9 @@ def to_doc(spn: dict, meta: dict, use_tex: bool = True) -> dict:
         return {"id": esc(short(d["name"])), "stmt": r.m(d["stmt"]) + doc,
                 "deps": esc(", ".join(short(u) for u in d["uses"]) or "—"), "key": key,
                 "badge": [d["base"], "✗"] if d["badge"] == "✗" and d.get("base") else d["badge"],
-                **({"src": "open"} if d.get("hole", d["badge"] == "✗") else {})}
+                **({"src": "open"} if d.get("hole", d["badge"] == "✗") else {}),
+                **({"rules": rules} if (rules := [r for r, on in (("EFQ", d.get("efq")),
+                    ("LEM", (d.get("base") or d["badge"]) in ("C", "AC"))) if on]) and logic else {})}
     if by.get("L3"):
         sections.append(sec("L3", LAYER_NAME["L3"], {"table": {"head": ["id", "정의"], "cols": ["n", "m"],
                         "rows": [[esc(short(d["name"])), r.m(d["stmt"])] for d in by["L3"]]}}))
@@ -169,6 +171,7 @@ def to_doc(spn: dict, meta: dict, use_tex: bool = True) -> dict:
     return {"spn": "1.0", "title": f"SPN {short(spn['target'])}", "provenance": "kernel",
             "revmath": derive(spn["target"], meta),
             **({"modal": modal} if modal else {}),
+            **({"logic": logic} if logic else {}),
             "header": {"tag": f'SPN · Lean2SPN 자동 출력 · {esc(spn.get("format", ""))}',
                        "h1": r.m(target["stmt"]),
                        "gloss": f'{esc(spn["target"])} — Lean 증명항에서 자동 추출. 식은 lean2tex 로 번역.',
@@ -188,17 +191,22 @@ def main() -> int:
     ap.add_argument("-o", "--output", type=Path)
     ap.add_argument("--plain", action="store_true", help="LaTeX 번역 없이 Lean 원문 출력")
     ap.add_argument("--yaml", type=Path, help="SPN/1.0 원문(YAML)도 함께 저장")
+    ap.add_argument("--logic", help="초일관 검사: LP | FDE | K3 | LFI (행마다 EFQ·LEM 사용을 표시하고 린트)")
     a = ap.parse_args()
     spn = json.loads(a.input.read_text(encoding="utf-8"))
     meta = dict(spn["meta"].get("auto", {}))
     if a.meta:  # 사람이 채운 값이 자동값을 덮어쓴다
         meta.update(json.loads(a.meta.read_text(encoding="utf-8")))
-    src = to_doc(spn, meta, use_tex=not a.plain)
+    src = to_doc(spn, meta, use_tex=not a.plain, logic=a.logic)
     if a.yaml:
         from html2spn import dump_yaml
         a.yaml.parent.mkdir(parents=True, exist_ok=True)
         a.yaml.write_text(dump_yaml(src), encoding="utf-8")
-    doc = spn_doc.render(src)
+    try:
+        doc = spn_doc.render(src)
+    except ValueError as e:
+        print(f"SPN 린트: {e}", file=sys.stderr)
+        return 1
     if a.output:
         a.output.parent.mkdir(parents=True, exist_ok=True)
         a.output.write_text(doc, encoding="utf-8")
