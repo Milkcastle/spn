@@ -2,15 +2,17 @@
 Lean2SPN.Meta: SPN 메타층(M1–M5) 자동 판정.
 
   M1  산술 위계   : 진술 Expr 를 σ/π 두 수로 분류 (Δ₀ / Σₙ / Πₙ / 비산술)
-  M2  최소 이론   : 로컬 증명 안의 모든 Nat.rec 동기(motive)를 M1 로 분류 → IΣₙ
+  M2  최소 이론   : 대상에서 전이적으로 도달하는 모든 정리(라이브러리 포함)의
+                   ℕ 귀납 동기(motive)를 M1 로 분류 → IΣₙ
   M3  신뢰 사슬   : M1·M2 로 표 조회 (Π₁ ⇒ Con(T) 충분 …)
   M4  벽          : 고정 (Gödel II, Löb)
   M5  품질 벡터   : ⟨위계, T, |T|, 배지, 공리⟩
 
 판정의 한계 (출력 JSON 의 "caveats" 에도 기록)
-  · 라이브러리 정리의 귀납은 분석하지 않는다 (로컬 선언만).
+  · 정의(def)의 본문으로는 내려가지 않는다: 정의 등식은 공리로 취급.
+  · ℕ 이외 타입(List, Int …)의 귀납과 WellFounded 재귀는 수준을 매기지 않고 따로 센다.
   · 유계 양화는 `∀ x, x < t → …` / `∃ x, x < t ∧ …` (≤ 포함) 꼴만 인식한다.
-  · 동기가 바깥 변수에 의존하면(loose bvar) "unknown" 으로 둔다.
+  · 동기 속 함수 매개변수(f : ℕ → ℕ)는 원자로 본다 (상대화된 판정).
 -/
 import Lean
 
@@ -133,37 +135,92 @@ def isNatElim (env : Environment) (e : Expr) : Bool :=
     (natElims.contains (lastStr n) || (firstArgIsNatMotive e && kindOk))
   | _ => false
 
-/-- e 안의 모든 ℕ 귀납 동기 (첫 인자 = motive). -/
-partial def recApps (env : Environment) (e : Expr) (acc : Array Expr := #[]) : Array Expr :=
-  let acc := if e.isApp && isNatElim env e && e.getAppNumArgs ≥ 1
-             then acc.push e else acc
-  match e with
-  | .app f a => recApps env a (recApps env f acc)
-  | .lam _ t b _ | .forallE _ t b _ => recApps env b (recApps env t acc)
-  | .letE _ t v b _ => recApps env b (recApps env v (recApps env t acc))
-  | .mdata _ b => recApps env b acc
-  | .proj _ _ b => recApps env b acc
-  | _ => acc
-
 structure IndUse where
-  decl   : String
-  elim   : String
-  motive : String
-  cls    : String     -- "Π1", "Δ₀", "unknown" …
-  level  : Option Nat
+  decl    : String
+  elim    : String
+  motive  : String
+  cls     : String     -- "Π1", "Δ₀", "non-arithmetic" …
+  level   : Option Nat
+  isLocal : Bool
   deriving ToJson
 
-def classifyMotive (m : Expr) : MetaM (String × Option Nat × String) := do
+/-- 동기 `fun n … => body` 를 분류. body 가 Prop 이 아니면(데이터 재귀) `none`. -/
+def classifyMotive (m : Expr) : MetaM (Option (String × Option Nat × String)) := do
   let m := m.consumeMData
-  if m.hasLooseBVars then return ("unknown (open motive)", none, "?")
-  let s := toString (← ppExpr m)
-  match m with
-  | .lam n ty b bi =>
-    withLocalDecl n bi ty fun x => do
-      match ← classify (b.instantiate1 x) with
-      | some lv => return (lv.label, some lv.level, s)
-      | none => return ("non-arithmetic", none, s)
-  | _ => return ("unknown", none, s)
+  unless m.isLambda do return some ("unknown", none, toString (← ppExpr m))
+  lambdaTelescope m fun _ body => do
+    unless ← isProp body do return none
+    let s := toString (← ppExpr m)
+    match ← classify body with
+    | some lv => return some (lv.label, some lv.level, s)
+    | none => return some ("non-arithmetic", none, s)
+
+structure Scan where
+  uses     : Array IndUse := #[]
+  seen     : NameSet := {}
+  thms     : Nat := 0
+  wf       : NameSet := {}     -- WellFounded.fix 를 쓰는 정리
+  otherRec : NameSet := {}     -- ℕ 이외의 재귀 귀납자 (List.rec, Int.rec …)
+  usesPow  : Bool := false
+
+abbrev ScanM := StateRefT Scan MetaM
+
+def recordInd (decl : Name) (loc : Bool) (app : Expr) : ScanM Unit := do
+  let some (cl, lvl, s) ← classifyMotive app.getAppArgs[0]! | return
+  let st ← get
+  unless st.uses.any (fun u => u.decl == decl.toString && u.motive == s) do
+    set { st with uses := st.uses.push
+      { decl := decl.toString, elim := app.getAppFn.constName!.toString,
+        motive := s, cls := cl, level := lvl, isLocal := loc } }
+
+/-- 재귀적 귀납 타입의 `T.rec` 인가 (And/Eq/Exists 같은 비재귀 타입 제외). -/
+def isOtherRec (env : Environment) (n : Name) : Bool :=
+  lastStr n == "rec" && n.getPrefix != `Nat &&
+  (match env.find? n.getPrefix with
+   | some (.inductInfo i) => i.isRec
+   | _ => false)
+
+/-- 증명항을 바인더 아래까지 내려가며 ℕ 귀납 사용을 기록. -/
+partial def scanExpr (decl : Name) (loc : Bool) (e : Expr) : ScanM Unit := do
+  match e with
+  | .app .. =>
+    let env ← getEnv
+    let fn := e.getAppFn
+    if e.getAppNumArgs ≥ 1 && isNatElim env e then recordInd decl loc e
+    if let .const n _ := fn then
+      if n == ``WellFounded.fix || n == ``WellFounded.fixF then
+        modify fun st => { st with wf := st.wf.insert decl }
+      else if isOtherRec env n then
+        modify fun st => { st with otherRec := st.otherRec.insert n }
+    unless fn.isConst do scanExpr decl loc fn
+    for a in e.getAppArgs do scanExpr decl loc a
+  | .lam n t b bi =>
+    withLocalDecl n bi t fun x => scanExpr decl loc (b.instantiate1 x)
+  | .letE n t v b _ =>
+    scanExpr decl loc v
+    withLetDecl n t v fun x => scanExpr decl loc (b.instantiate1 x)
+  | .mdata _ b => scanExpr decl loc b
+  | .proj _ _ b => scanExpr decl loc b
+  | .const n _ => if n == ``Nat.pow then modify fun st => { st with usesPow := true }
+  | _ => pure ()
+
+/-- 대상에서 도달하는 정리들을 훑는다. 정의 본문으로는 내려가지 않는다. -/
+def scanClosure (roots : Array Name) (isLoc : Name → Bool) (cap : Nat := 20000) : ScanM Unit := do
+  let env ← getEnv
+  let mut queue := roots
+  while queue.size > 0 do
+    let c := queue.back!
+    queue := queue.pop
+    let st ← get
+    if st.seen.contains c || st.thms ≥ cap then continue
+    set { st with seen := st.seen.insert c }
+    let some (.thmInfo t) := env.find? c | continue
+    modify fun st => { st with thms := st.thms + 1 }
+    scanExpr c (isLoc c) t.value
+    let seen := (← get).seen
+    for d in t.value.getUsedConstants do
+      unless seen.contains d do
+        if let some (.thmInfo _) := env.find? d then queue := queue.push d
 
 def ordinalOf : Nat → String
   | 0 => "—  (IΔ₀: 서수 규약 의존, 기재 생략)"
@@ -184,46 +241,58 @@ def reflectionNeed (c : Option Lv) (T : String) : String × String :=
     else if lv.π == 2 then (s!"1-Con({T})", "RFN_Π₂(T) ↔ 1-Con(T)")
     else (s!"건전성({T})", s!"{lv.label}: 고차 반사")
 
-/-- M 층 JSON. `badge`, `axioms` 는 Basic 이 넘긴다. -/
+/-- M 층 JSON. `badge`, `axioms` 는 Basic 이 넘긴다.
+    M2 는 "이 증명이 실제로 쓰는 귀납" 의 강도이므로 정리 자체의 최소 이론에 대한 **상한**이다. -/
 def buildMeta (target : Name) (locals : Array Name) (badge : String) (axs : Array Name) :
     MetaM Json := do
-  let env ← getEnv
   let ci ← getConstInfo target
   let cls ← classify ci.type
-  -- M2: 로컬 정리들의 귀납 동기
-  let mut uses : Array IndUse := #[]
-  for c in locals do
-    if let some (.thmInfo t) := env.find? c then
-      for app in recApps env t.value do
-        let (cl, lvl, s) ← classifyMotive app.getAppArgs[0]!
-        -- 부분 적용(f a₁ … aₖ)도 같은 소거자로 잡히므로 (decl, motive) 로 중복 제거
-        unless uses.any (fun u => u.decl == c.toString && u.motive == s) do
-          uses := uses.push { decl := c.toString, elim := app.getAppFn.constName!.toString,
-                              motive := s, cls := cl, level := lvl }
+  let cap := 20000
+  let ((), st) ← (scanClosure (locals.push target) (locals.contains ·) cap).run {}
+  let uses := st.uses
   let known := uses.filterMap (·.level)
-  let unknown := uses.any (·.level.isNone)
+  let opaque := uses.filter (·.level.isNone)
   let n := known.foldl max 0
-  let T := if uses.isEmpty then "IΔ₀ 이하 (로컬 귀납 없음)" else theoryOf n
-  let ord := if uses.isEmpty then "—" else ordinalOf n
-  let (need, why) := reflectionNeed cls (if uses.isEmpty then "IΔ₀" else theoryOf n)
+  let exp := n == 0 && st.usesPow
+  let T := if known.isEmpty && !st.usesPow then "IΔ₀"
+           else if exp then "EA (IΔ₀ + exp)" else theoryOf n
+  let ord := if exp then "ω^3" else if known.isEmpty then "—" else ordinalOf n
+  let sound := opaque.isEmpty && st.wf.isEmpty && st.otherRec.isEmpty
+  let (need, why) := reflectionNeed cls T
   let clsLabel := (cls.map Lv.label).getD "비산술"
+  -- 강도를 결정한 귀납: 최고 수준 + 수준 미상, 로컬 우선
+  let top := uses.filter (fun u => u.level == some n || u.level.isNone)
+  let shown := (top.filter (·.isLocal) ++ top.filter (!·.isLocal) ++
+                uses.filter (fun u => u.isLocal && u.level != some n && u.level.isSome)).toList.take 24
   let chain : List (List String) :=
     [ [s!"{need} ∧ □_T φ", "φ", why] ] ++
     (if n ≥ 1 then [[s!"PRA + TI({ord})", s!"Con({theoryOf n})", "서수 분석"]] else []) ++
     [ ["PRA + TI(ε₀)", "Con(PA)", "Gentzen 1936"],
       ["ZFC + ω 개의 도달불가능 기수", "Con(Lean)", "Carneiro 2019"] ]
+  let names (s : NameSet) (k : Nat := 6) : String :=
+    ", ".intercalate ((s.toList.take k).map toString) ++ (if s.size > k then " …" else "")
   let caveats : List String :=
-    ["라이브러리 정리의 귀납은 분석하지 않음 (로컬 선언만)"] ++
-    (if unknown then ["동기 일부가 비산술/열린 식 → M2 는 하한"] else []) ++
+    [s!"M2 는 이 증명이 쓰는 귀납의 상한 (정리 자체의 최소 이론 ≤ {T})",
+     s!"훑은 정리 {st.thms}개 (라이브러리 포함), ℕ 귀납 {uses.size}건"] ++
+    (if st.thms ≥ cap then [s!"탐색 상한 {cap} 도달 → 결과 불완전"] else []) ++
+    (if opaque.isEmpty then [] else
+      [s!"비산술 동기 {opaque.size}건 (예: {(opaque.toList.take 2).map (·.decl)}) → 수준 미상"]) ++
+    (if st.wf.isEmpty then [] else [s!"WellFounded 재귀 {st.wf.size}건: {names st.wf}"]) ++
+    (if st.otherRec.isEmpty then [] else [s!"ℕ 밖 귀납자: {names st.otherRec}"]) ++
     (if cls.isNone then ["진술이 산술 위계 밖 → M3 는 커널 무모순으로 후퇴"] else [])
+  let Tshow := if sound then T else T ++ " (미상 항목 있음)"
   return Json.mkObj [
     ("class", Json.str clsLabel),
-    ("min_theory", Json.str (if unknown then T ++ " (하한)" else T)),
+    ("min_theory", Json.str Tshow),
     ("ordinal", Json.str ord),
-    ("inductions", toJson uses),
+    ("inductions", toJson shown),
+    ("scan", Json.mkObj [("theorems", toJson st.thms), ("nat_inductions", toJson uses.size),
+                         ("max_level", toJson n), ("opaque", toJson opaque.size),
+                         ("wf", toJson st.wf.size), ("other_rec", toJson st.otherRec.size),
+                         ("uses_pow", toJson st.usesPow)]),
     ("chain", toJson chain),
     ("walls", toJson ["T ⊬ Con(T)   ⇐ GL ⊢ ◇⊤ → ¬□◇⊤", "T ⊢ □φ → φ ⟺ T ⊢ φ   (Löb)"]),
-    ("vector", Json.str ("⟨" ++ clsLabel ++ ", " ++ T ++ ", " ++ ord ++ ", " ++ badge ++ ", {" ++
+    ("vector", Json.str ("⟨" ++ clsLabel ++ ", " ++ Tshow ++ ", " ++ ord ++ ", " ++ badge ++ ", {" ++
                          ", ".intercalate (axs.toList.map toString) ++ "}⟩")),
     ("caveats", toJson caveats)]
 
