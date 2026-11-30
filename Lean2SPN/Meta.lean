@@ -71,7 +71,6 @@ partial def isCodable (e : Expr) (param : Bool := false) : Bool :=
 /-- 원자 술어의 운반 타입: 부호화 가능하거나, 매개 타입 변수(†: 모노이드·환 등 일반 구조). -/
 def isCarrier (t : Expr) : Bool := isCodable t (param := true)
 
-/-- `x < t` 또는 `x ≤ t` (t 에 x 없음) 인가. -/
 /-- 1 이상인 숫자 리터럴. -/
 def isPosNumeral (e : Expr) : Bool :=
   match e.consumeMData.nat? with
@@ -87,6 +86,7 @@ partial def polyIn (x s : Expr) : Bool :=
     ((polyIn x s.getAppArgs[4]! && isPosNumeral s.getAppArgs[5]!) ||
      (polyIn x s.getAppArgs[5]! && isPosNumeral s.getAppArgs[4]!)))
 
+/-- 유계 전건인가: `x < t`·`x ≤ t`·`x ∈ l`·`t = p(x)` (t 에 x 없음). -/
 def isBoundOn (x : Expr) (e : Expr) : Bool :=
   let e := e.consumeMData
   -- x ∈ l  (유한 모음의 원소) : 부호 l 로 유계
