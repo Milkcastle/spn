@@ -26,13 +26,19 @@ jobs:
       - name: Build Lean2SPN
         run: lake build Lean2SPN
       - name: Export fermatLastTheoremFour
-        run: time lake env lean MathlibExamples/FLT4.lean > /dev/null
+        run: |
+          time lake env lean MathlibExamples/FLT4.lean > /dev/null
+          time lake env lean MathlibExamples/LS.lean | head -c 2000
       - name: Render
         run: |
           python3 -m pip install --quiet pyyaml
           python3 ../render/spn_render.py out/flt4.spn.json --yaml out/flt4.spn.yaml -o out/flt4.spn.html
+          python3 ../render/spn_render.py out/ls.spn.json --yaml out/ls.spn.yaml -o out/ls.spn.html
       - name: Dump full SPN JSON
-        run: cat out/flt4.spn.json
+        run: |
+          cat out/flt4.spn.json
+          echo "== out/ls.spn.json"
+          cat out/ls.spn.json
       - name: Show meta layer
         run: python3 -c "import json; d=json.load(open('out/flt4.spn.json')); print(json.dumps({k:d['meta']['auto'].get(k) for k in ('class','analytic','vector','scan','inductions','caveats')}, ensure_ascii=False)); print([x['name'] for x in d['decls']])"
       - uses: actions/upload-artifact@v4
