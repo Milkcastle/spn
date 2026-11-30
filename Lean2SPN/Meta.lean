@@ -168,10 +168,10 @@ abbrev ScanM := StateRefT Scan MetaM
 def recordInd (decl : Name) (loc : Bool) (app : Expr) : ScanM Unit := do
   let some (cl, lvl, s) ← classifyMotive app.getAppArgs[0]! | return
   let st ← get
-  unless st.uses.any (fun u => u.decl == decl.toString && u.motive == s) do
-    set { st with uses := st.uses.push
-      { decl := decl.toString, elim := app.getAppFn.constName!.toString,
-        motive := s, cls := cl, level := lvl, isLocal := loc } }
+  let u : IndUse := { decl := decl.toString, elim := app.getAppFn.constName!.toString,
+                      motive := s, cls := cl, level := lvl, isLocal := loc }
+  unless st.uses.any (fun v => v.decl == u.decl && v.motive == s) do
+    set { st with uses := st.uses.push u }
 
 /-- 재귀적 귀납 타입의 `T.rec` 인가 (And/Eq/Exists 같은 비재귀 타입 제외). -/
 def isOtherRec (env : Environment) (n : Name) : Bool :=
@@ -251,13 +251,13 @@ def buildMeta (target : Name) (locals : Array Name) (badge : String) (axs : Arra
   let ((), st) ← (scanClosure (locals.push target) (locals.contains ·) cap).run {}
   let uses := st.uses
   let known := uses.filterMap (·.level)
-  let opaque := uses.filter (·.level.isNone)
+  let unk := uses.filter (·.level.isNone)
   let n := known.foldl max 0
   let exp := n == 0 && st.usesPow
   let T := if known.isEmpty && !st.usesPow then "IΔ₀"
            else if exp then "EA (IΔ₀ + exp)" else theoryOf n
   let ord := if exp then "ω^3" else if known.isEmpty then "—" else ordinalOf n
-  let sound := opaque.isEmpty && st.wf.isEmpty && st.otherRec.isEmpty
+  let sound := unk.isEmpty && st.wf.isEmpty && st.otherRec.isEmpty
   let (need, why) := reflectionNeed cls T
   let clsLabel := (cls.map Lv.label).getD "비산술"
   -- 강도를 결정한 귀납: 최고 수준 + 수준 미상, 로컬 우선
@@ -275,8 +275,8 @@ def buildMeta (target : Name) (locals : Array Name) (badge : String) (axs : Arra
     [s!"M2 는 이 증명이 쓰는 귀납의 상한 (정리 자체의 최소 이론 ≤ {T})",
      s!"훑은 정리 {st.thms}개 (라이브러리 포함), ℕ 귀납 {uses.size}건"] ++
     (if st.thms ≥ cap then [s!"탐색 상한 {cap} 도달 → 결과 불완전"] else []) ++
-    (if opaque.isEmpty then [] else
-      [s!"비산술 동기 {opaque.size}건 (예: {(opaque.toList.take 2).map (·.decl)}) → 수준 미상"]) ++
+    (if unk.isEmpty then [] else
+      [s!"비산술 동기 {unk.size}건 (예: {(unk.toList.take 2).map (·.decl)}) → 수준 미상"]) ++
     (if st.wf.isEmpty then [] else [s!"WellFounded 재귀 {st.wf.size}건: {names st.wf}"]) ++
     (if st.otherRec.isEmpty then [] else [s!"ℕ 밖 귀납자: {names st.otherRec}"]) ++
     (if cls.isNone then ["진술이 산술 위계 밖 → M3 는 커널 무모순으로 후퇴"] else [])
@@ -287,7 +287,7 @@ def buildMeta (target : Name) (locals : Array Name) (badge : String) (axs : Arra
     ("ordinal", Json.str ord),
     ("inductions", toJson shown),
     ("scan", Json.mkObj [("theorems", toJson st.thms), ("nat_inductions", toJson uses.size),
-                         ("max_level", toJson n), ("opaque", toJson opaque.size),
+                         ("max_level", toJson n), ("unk", toJson unk.size),
                          ("wf", toJson st.wf.size), ("other_rec", toJson st.otherRec.size),
                          ("uses_pow", toJson st.usesPow)]),
     ("chain", toJson chain),
