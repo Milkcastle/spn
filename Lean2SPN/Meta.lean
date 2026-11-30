@@ -51,6 +51,7 @@ def isNat (e : Expr) : Bool := e.consumeMData.isConstOf ``Nat
 partial def isCodable (e : Expr) (param : Bool := false) : Bool :=
   let e := e.consumeMData
   (param && e.isFVar) || isNat e || e.isConstOf ``Int || e.isConstOf ``Bool || e.isConstOf `Rat ||
+  (e.isAppOfArity ``Option 1 && isCodable e.appArg! param) ||
   e.isAppOfArity ``Fin 1 || e.isAppOfArity `ZMod 1 ||
   (e.isAppOfArity ``List 1 && isCodable e.appArg! param) ||
   (e.isAppOfArity ``Prod 2 && isCodable e.appFn!.appArg! param && isCodable e.appArg! param) ||
@@ -100,6 +101,11 @@ def isNatAtom (e : Expr) : Bool :=
 partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
   let e := e.consumeMData
   if isNatAtom e then return some Lv.atom
+  -- 귀납 술어 (List.Sublist, List.Perm, Nat.le …): 유도 존재 = Σ₁ (보수적 상한)
+  if let .const c _ := e.getAppFn then
+    if let some (.inductInfo _) := (← getEnv).find? c then
+      if (← isProp e) && c != ``And && c != ``Or && c != ``Exists && c != ``Iff && c != ``Eq then
+        return some ⟨1, 2⟩
   if e.isAppOfArity ``Not 1 then
     return (← classify e.appArg!).map Lv.neg
   if e.isAppOfArity ``And 2 || e.isAppOfArity ``Or 2 then
@@ -112,7 +118,7 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
     return some ((a.imp b).join (b.imp a))
   if e.isAppOfArity ``Exists 2 then
     let args := e.getAppArgs
-    unless isCodable args[0]! do return none
+    unless isCodable args[0]! (param := true) do return none
     match args[1]!.consumeMData with
     | .lam n ty b bi =>
       return ← withLocalDecl n bi ty fun x => do
@@ -133,7 +139,7 @@ partial def classify (e : Expr) (fuel : Nat := 8) : MetaM (Option Lv) := do
         let some c ← classify (b.instantiate1 x) | return none
         return some (a.imp c)
     if b.hasLooseBVars then
-      unless isCodable ty do return none
+      unless isCodable ty (param := true) do return none
       withLocalDecl n bi ty fun x => do
         let body := b.instantiate1 x
         let some a ← classify body | return none
@@ -337,7 +343,11 @@ partial def scanExpr (decl : Name) (loc : Bool) (e : Expr) : ScanM Unit := do
         unless dataMotive do
           let ok ← if e.getAppNumArgs ≥ 2 && isCodable e.getAppArgs[0]! then
               recordInd decl loc e 1 else pure false
-          unless ok do modify fun st => { st with wf := st.wf.insert decl }
+          unless ok do
+            let t ← match e.getAppArgs[0]? with
+              | some a => do pure (toString (← ppExpr a))
+              | none => pure "?"
+            modify fun st => { st with wf := st.wf.insert (Name.mkSimple s!"{decl} ⟨α = {t.take 50}⟩") }
       else if isOtherRec env n || (lastStr n == "brecOn" && isOtherRec env (n.getPrefix ++ `rec)) then
         -- ℕ 밖 귀납자: 부호화 가능한 유한 대상의 귀납 → 같은 층 (최소 Σ₁)
         -- 구조적 재귀의 내부 장치(`x.below` 를 만드는 rec)는 귀납이 아님
